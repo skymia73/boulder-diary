@@ -217,8 +217,8 @@ function closeSheet(){sheetClose&&sheetClose();sheetClose=null;resetScroll()}
 /* iOS scrolls the whole page up when the keyboard opens and leaves it there; put it back */
 /* iOS Home Screen apps can keep a shrunken screen height after the keyboard closes; hiding and showing the page makes iOS measure it again */
 /* screen fit: auto = 100%, lvh = largest viewport, screen = physical screen height */
-const FITS={auto:'Standard',lvh:'Large viewport',screen:'Full screen'};
-function getFit(){try{return localStorage.getItem('bd-fit')||'auto'}catch(e){return'auto'}}
+const FITS={auto:'Standard',lvh:'Large viewport',screen:'Full screen'};const isStandalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+function getFit(){try{return localStorage.getItem('bd-fit')||(isStandalone()?'lvh':'auto')}catch(e){return'auto'}}
 function applyFit(){const f=getFit(),b=document.body,r=document.documentElement;if(!b)return;let v='';if(f==='lvh')v='100lvh';else if(f==='screen')v=(innerHeight>innerWidth?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height))+'px';b.style.height=v;r.style.height=v}
 addEventListener('resize',applyFit);
 let maxH=innerHeight;addEventListener('resize',()=>{maxH=Math.max(maxH,innerHeight)});
@@ -656,7 +656,7 @@ views.settings=()=>header('Settings','Everything stays on this phone.')+`<main>
   <div class="seg">${Object.entries(FITS).map(([k,v])=>`<button data-fit="${k}" class="${getFit()===k?'on':''}">${v}</button>`).join('')}</div>
   <details style="margin-top:8px"><summary>Screen details for Claude</summary><pre id="diag" class="small" style="white-space:pre-wrap;margin:0"></pre></details></div>
   <div class="row" style="margin-top:20px"><button class="danger" id="wipe">Erase everything</button></div>
-  <p class="mute small" style="margin:24px 0">Boulder diary · version 14 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
+  <p class="mute small" style="margin:24px 0">Boulder diary · version 15 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
 views.settings.mount=()=>{
   $$('[data-gn]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gn].name=e.value.trim()||'Grade';save()});
   $$('[data-gc]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gc].color=e.value;save()});
