@@ -371,13 +371,17 @@ const PRESETS=[['Red',[2,.75,.8]],['Orange',[25,.8,.92]],['Yellow',[52,.8,.92]],
 /* Hold detection: colour mask at up to 720px, clean-up, split touching holds at their
    narrow "necks" (distance-transform peaks), then trace each hold's outline as 36 radii. */
 function detectHolds(src,target,tol){const W=Math.min(720,src.width),H=Math.round(src.height*W/src.width),N=W*H;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,W,H);
-  const px=x.getImageData(0,0,W,H).data,[th,ts,tv]=target,neutral=ts<0.22,hueTol=8+tol*30;let m=new Uint8Array(N);
+  const px=x.getImageData(0,0,W,H).data,[th,ts,tv]=target,neutral=ts<0.22,hueTol=8+tol*30;let m=new Uint8Array(N);const w=new Uint8Array(N);
   for(let i=0,j=0;i<px.length;i+=4,j++){const[h,s,v]=rgb2hsv(px[i],px[i+1],px[i+2]);
     if(neutral)m[j]=s<0.14+tol*0.16&&Math.abs(v-tv)<0.08+tol*0.26?1:0;
-    else{let dh=Math.abs(h-th);if(dh>180)dh=360-dh;m[j]=dh<hueTol&&s>Math.max(0.2,ts*(0.8-tol*0.5))&&v>Math.max(0.12,tv*(0.6-tol*0.45))?1:0}}
+    else{let dh=Math.abs(h-th);if(dh>180)dh=360-dh;w[j]=dh<hueTol*1.5&&s>0.08&&v>0.25?1:0;m[j]=dh<hueTol&&s>Math.max(0.2,ts*(0.8-tol*0.5))&&v>Math.max(0.12,tv*(0.6-tol*0.45))?1:0}}
   const nb8=(a,i,xx,yy)=>{let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=xx+dx,Y=yy+dy;if(X>=0&&Y>=0&&X<W&&Y<H)n+=a[Y*W+X]}return n};
   /* 3x3 majority filter removes speckle without growing shapes */
   let o=new Uint8Array(N);for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++)o[y*W+xx]=nb8(m,y*W+xx,xx,y)>=5?1:0;m=o;
+  /* chalk: grow from clear hold colour into washed-out pixels of the same hue, at most 12px */
+  if(!neutral){const dep=new Uint8Array(N);let fr=[];for(let i=0;i<N;i++)if(m[i])fr.push(i);for(let d=1;d<=12&&fr.length;d++){const nx=[];for(const i of fr){const ix=i%W,iy=(i-ix)/W;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=ix+dx,Y=iy+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const n=Y*W+X;if(!m[n]&&w[n]){m[n]=1;dep[n]=d;nx.push(n)}}}fr=nx}}
+  /* closing (radius 2) bridges thin chalk cracks inside a hold */
+  {const mo=(a,dil)=>{const r=new Uint8Array(N);for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++){const n=nb8(a,0,xx,y);r[y*W+xx]=dil?(n>0?1:0):(n===9?1:0)}return r};m=mo(mo(mo(mo(m,1),1),0),0)}
   /* opening (erode then dilate) cuts thin bridges between neighbouring holds */
   o=new Uint8Array(N);for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++)o[y*W+xx]=nb8(m,0,xx,y)===9?1:0;
   const d1=new Uint8Array(N);for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++)d1[y*W+xx]=nb8(o,0,xx,y)>0?1:0;
@@ -397,7 +401,7 @@ function detectHolds(src,target,tol){const W=Math.min(720,src.width),H=Math.roun
     /* peaks of the distance map; keep a second peak only if a clear neck separates it */
     let cand=pix.filter(k=>{const v=D[k];if(v<2)return false;const kx=k%W,ky=(k-kx)/W;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=kx+dx,Y=ky+dy;if((dx||dy)&&X>=0&&Y>=0&&X<W&&Y<H&&D[Y*W+X]>v)return false}return true}).sort((a,b)=>D[b]-D[a]).slice(0,60);
     const peaks=[];for(const k of cand){const kx=k%W,ky=(k-kx)/W;let sep=true;for(const p of peaks){const ppx=p%W,ppy=(p-ppx)/W,len=Math.hypot(kx-ppx,ky-ppy),steps=Math.max(2,Math.ceil(len));let mn=1e9;for(let t=0;t<=steps;t++){const X=Math.round(ppx+(kx-ppx)*t/steps),Y=Math.round(ppy+(ky-ppy)*t/steps);mn=Math.min(mn,D[Y*W+X])}
-        if(mn>=0.5*Math.min(D[k],D[p])||len<0.8*(D[k]+D[p])){sep=false;break}}if(sep)peaks.push(k)}
+        if(mn>=0.38*Math.min(D[k],D[p])||len<0.85*(D[k]+D[p])||Math.min(D[k],D[p])<0.3*Math.max(D[k],D[p])){sep=false;break}}if(sep)peaks.push(k)}
     if(!peaks.length)peaks.push(pix.reduce((a,b)=>D[b]>D[a]?b:a));
     const parts=peaks.map(()=>[]);
     if(peaks.length===1)parts[0]=pix;else for(const k of pix){const kx=k%W,ky=(k-kx)/W;let best=0,bv=1e9;peaks.forEach((p,j)=>{const ppx=p%W,ppy=(p-ppx)/W,v=Math.hypot(kx-ppx,ky-ppy)-D[p];if(v<bv){bv=v;best=j}});parts[best].push(k)}
@@ -477,7 +481,8 @@ function edDraw(){const m=$('#edMain');if(!m)return;
   const n=ed.holds.length;
   m.innerHTML=`<div class="seg" style="margin-top:16px"><button data-mode="pick" class="${ed.mode==='pick'?'on':''}">1 · Colour</button><button data-mode="edit" class="${ed.mode==='edit'?'on':''}">2 · Holds</button><button data-mode="ends" class="${ed.mode==='ends'?'on':''}" ${n?'':'disabled'}>3 · Start/top</button></div>
     ${ed.mode==='ends'?`<div class="seg" style="margin-top:8px"><button data-em="start" class="${ed.em!=='top'?'on':''}">Start holds (${ed.starts.length}/2)</button><button data-em="top" class="${ed.em==='top'?'on':''}">Top hold${ed.top?' ✓':''}</button></div>`:''}
-    <p class="small" style="margin:10px 0" id="edHint">${{pick:'Tap one hold of your route on the photo, or choose its colour below.',edit:'Tap a circle to remove it. Tap anywhere else to add a hold there. Then go to step 3.',ends:ed.em==='top'?'Tap the top hold.':'Tap one or two start holds. Tap again to unmark.'}[ed.mode]}</p>
+    ${ed.mode==='edit'&&n?`<div class="seg" style="margin-top:8px"><button data-sub="add" class="${ed.sub!=='join'?'on':''}">Add / remove</button><button data-sub="join" class="${ed.sub==='join'?'on':''}">Join pieces</button></div>`:''}
+    <p class="small" style="margin:10px 0" id="edHint">${ed.mode==='edit'&&ed.sub==='join'?(ed.joinA?'Now tap the other piece of the same hold.':'Tap two pieces that belong to the same hold to join them.'):{pick:'Tap one hold of your route on the photo, or choose its colour below.',edit:'Tap a circle to remove it. Tap anywhere else to add a hold there. Then go to step 3.',ends:ed.em==='top'?'Tap the top hold.':'Tap one or two start holds. Tap again to unmark.'}[ed.mode]}</p>
     <div class="stage"><canvas id="edCv"></canvas></div>
     <p class="small" style="margin:8px 0"><b id="edCount">${plural(n,'hold')}</b> ${ed.target?'found':''}</p>
     ${ed.mode==='pick'?`<div class="swatches">${PRESETS.map(([nm,hsv],i)=>`<button data-p="${i}" aria-label="${nm}" title="${nm}" style="background:${holdHex(hsv)}"></button>`).join('')}</div>`:''}
@@ -492,8 +497,9 @@ function edDraw(){const m=$('#edMain');if(!m)return;
       if(ed.mode==='ends'){if(hit<0){toast('Tap right on a hold.');return}const id=ed.holds[hit].id;
         if(ed.em==='top'){ed.top=ed.top===id?null:id;ed.starts=ed.starts.filter(z=>z!==id)}
         else{if(ed.starts.includes(id))ed.starts=ed.starts.filter(z=>z!==id);else{ed.starts.push(id);if(ed.starts.length>2)ed.starts.shift();if(ed.top===id)ed.top=null}}}
+      else if(ed.sub==='join'){if(hit<0){toast('Tap right on a piece.');return}const id=ed.holds[hit].id;if(!ed.joinA||ed.joinA===id)ed.joinA=ed.joinA===id?null:id;else{mergeHolds(ed.joinA,id,ar);ed.joinA=null}}
       else if(hit>=0){const id=ed.holds[hit].id;ed.holds.splice(hit,1);ed.starts=ed.starts.filter(z=>z!==id);if(ed.top===id)ed.top=null}else{const rs=ed.holds.map(h=>h.r).sort((a,b)=>a-b);ed.holds.push({x,y,r:rs.length?rs[rs.length>>1]:.03,id:uid()})}edDraw()}};
-  $$('[data-mode]',m).forEach(b=>b.onclick=()=>{ed.mode=b.dataset.mode;edDraw()});$$('[data-em]',m).forEach(b=>b.onclick=()=>{ed.em=b.dataset.em;edDraw()});
+  $$('[data-mode]',m).forEach(b=>b.onclick=()=>{ed.mode=b.dataset.mode;edDraw()});$$('[data-sub]',m).forEach(b=>b.onclick=()=>{ed.sub=b.dataset.sub;ed.joinA=null;edDraw()});$$('[data-em]',m).forEach(b=>b.onclick=()=>{ed.em=b.dataset.em;edDraw()});
   $$('[data-p]',m).forEach(b=>b.onclick=()=>{ed.target=PRESETS[+b.dataset.p][1].slice();runDetect();ed.mode='edit';edDraw()});
   const tol=$('#tol');if(tol)tol.onchange=()=>{ed.tol=+tol.value;runDetect();edDraw()};
   $('#newPhoto').onclick=()=>{ed.img=null;ed.holds=[];ed.starts=[];ed.top=null;ed.target=null;ed.mode='pick';edDraw()};
@@ -501,8 +507,17 @@ function edDraw(){const m=$('#edMain');if(!m)return;
   const pv=$('#pv');if(pv){const r={id:ed.id,holds:ed.holds,hex:ed.hex,ar:ed.img.height/ed.img.width,starts:ed.starts,top:ed.top};sizeCanvas(pv,r,Math.min(800,Math.round(pv.parentElement.clientWidth*devicePixelRatio)||500));drawRoute(pv,r)}
   edFormMount()}
 function runDetect(){if(!ed.target)return;ed.starts=[];ed.top=null;ed.hex=holdHex(ed.target);ed.holds=detectHolds(ed.img,ed.target,ed.tol).map(h=>({...h,id:uid()}))}
+/* join two pieces: new outline = farthest outline point per direction from the combined centre */
+function mergeHolds(a,b,ar){const A=ed.holds.find(h=>h.id===a),B=ed.holds.find(h=>h.id===b);if(!A||!B)return;const NA=36,pts=[];
+  for(const h of[A,B]){const pr=h.poly||Array(NA).fill(h.r),n=pr.length;for(let i=0;i<n;i++){const an=i/n*Math.PI*2;pts.push([h.x+Math.cos(an)*pr[i],h.y*ar+Math.sin(an)*pr[i]])}}
+  const wa=A.r*A.r,wb=B.r*B.r,cx=(A.x*wa+B.x*wb)/(wa+wb),cy=(A.y*ar*wa+B.y*ar*wb)/(wa+wb),bins=Array(NA).fill(0);
+  for(const[px2,py2]of pts){const an=(Math.atan2(py2-cy,px2-cx)+Math.PI*2)%(Math.PI*2),i=Math.round(an/(Math.PI*2)*NA)%NA;bins[i]=Math.max(bins[i],Math.hypot(px2-cx,py2-cy))}
+  for(let k=0;k<3;k++)for(let i=0;i<NA;i++)if(!bins[i])bins[i]=Math.max(bins[(i+NA-1)%NA],bins[(i+1)%NA])*.95;
+  const sm=bins.map((v,i)=>+((bins[(i+NA-1)%NA]+2*v+bins[(i+1)%NA])/4).toFixed(5)),nh={id:uid(),x:cx,y:cy/ar,r:Math.sqrt(wa+wb),poly:sm};
+  const wasS=ed.starts.includes(a)||ed.starts.includes(b),wasT=ed.top===a||ed.top===b;ed.holds=ed.holds.filter(h=>h!==A&&h!==B);ed.holds.push(nh);
+  ed.starts=ed.starts.filter(z=>z!==a&&z!==b);if(wasS)ed.starts.push(nh.id);if(wasT)ed.top=nh.id}
 function edPaint(){const cv=$('#edCv'),c=cv.getContext('2d');c.drawImage(ed.img,0,0);const W=cv.width,H=cv.height;
-  const lw=Math.max(2,W/300),fs=Math.max(14,W/26);ed.holds.forEach(h=>{const R0=Math.max(ext(h)*W,8),S0=ed.starts.includes(h.id),T0=ed.top===h.id;if(h.poly)blob(c,h.x*W,h.y*H,0,null,h.poly,W);else{c.beginPath();c.arc(h.x*W,h.y*H,R0,0,7)}c.lineWidth=Math.max(3,W/180);c.strokeStyle='#000';c.stroke();c.lineWidth=lw;c.strokeStyle='#fff';c.stroke();
+  const lw=Math.max(2,W/300),fs=Math.max(14,W/26);ed.holds.forEach(h=>{const R0=Math.max(ext(h)*W,8),S0=ed.starts.includes(h.id),T0=ed.top===h.id;if(h.poly)blob(c,h.x*W,h.y*H,0,null,h.poly,W);else{c.beginPath();c.arc(h.x*W,h.y*H,R0,0,7)}c.lineWidth=Math.max(3,W/180);c.strokeStyle='#000';c.stroke();c.lineWidth=lw;c.strokeStyle=h.id===ed.joinA?'#ffd166':'#fff';if(h.id===ed.joinA)c.lineWidth=lw*2.5;c.stroke();
     if(S0||T0){const cc=S0?'#8fe0b8':'#ffc48a';c.beginPath();c.arc(h.x*W,h.y*H,R0+lw*3,0,7);c.lineWidth=lw*2.2;c.strokeStyle=cc;c.stroke();c.font=`700 ${fs}px Rubik,sans-serif`;c.textAlign='center';const ty=S0?h.y*H+R0+fs*1.4:h.y*H-R0-fs*.6;c.lineWidth=lw*2.5;c.strokeStyle='#000';c.strokeText(S0?'START':'TOP',h.x*W,ty);c.fillStyle=cc;c.fillText(S0?'START':'TOP',h.x*W,ty)}})}
 function edForm(){return `<h2>Details</h2><label for="rName">Name</label><input id="rName" value="${esc(ed.name)}" placeholder="e.g. Blue overhang by the window">
   <label>Grade</label><div class="gradepick">${S.grades.map(g=>`<button data-rg="${esc(g.id)}" class="${g.id===ed.grade?'on':''}">${dot(g.color)}${esc(g.name)}</button>`).join('')}</div>
