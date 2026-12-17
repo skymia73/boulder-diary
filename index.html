@@ -368,23 +368,50 @@ function hsv2hex(h,s,v){const f=n=>{const k=(n+h/60)%6;return Math.round(255*(v-
 function holdHex([h,s,v]){if(s<0.22)return v>0.62?'#f4f4f2':v<0.3?'#2a2a30':'#9a9ca3';return hsv2hex(h,Math.max(s,.68),Math.max(v,.85))}
 const PRESETS=[['Red',[2,.75,.8]],['Orange',[25,.8,.92]],['Yellow',[52,.8,.92]],['Green',[130,.6,.6]],['Teal',[175,.6,.6]],['Blue',[215,.7,.75]],['Purple',[275,.5,.55]],['Pink',[330,.5,.92]],['White',[0,.05,.92]],['Grey',[0,.05,.55]],['Black',[0,.1,.15]]];
 
-function detectHolds(src,target,tol){const W=360,H=Math.round(src.height*W/src.width);const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,W,H);
-  const px=x.getImageData(0,0,W,H).data,[th,ts,tv]=target,neutral=ts<0.22,hueTol=8+tol*34,m=new Uint8Array(W*H);
+/* Hold detection: colour mask at up to 720px, clean-up, split touching holds at their
+   narrow "necks" (distance-transform peaks), then trace each hold's outline as 36 radii. */
+function detectHolds(src,target,tol){const W=Math.min(720,src.width),H=Math.round(src.height*W/src.width),N=W*H;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,W,H);
+  const px=x.getImageData(0,0,W,H).data,[th,ts,tv]=target,neutral=ts<0.22,hueTol=8+tol*30;let m=new Uint8Array(N);
   for(let i=0,j=0;i<px.length;i+=4,j++){const[h,s,v]=rgb2hsv(px[i],px[i+1],px[i+2]);
     if(neutral)m[j]=s<0.14+tol*0.16&&Math.abs(v-tv)<0.08+tol*0.26?1:0;
-    else{let dh=Math.abs(h-th);if(dh>180)dh=360-dh;m[j]=dh<hueTol&&s>Math.max(0.2,ts*(0.8-tol*0.5))&&v>Math.max(0.12,tv*(0.65-tol*0.45))?1:0}}
-  const cs=3,gw=Math.ceil(W/cs),gh=Math.ceil(H/cs);let g=new Uint8Array(gw*gh);
-  for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){let n=0,t=0;for(let y=gy*cs;y<Math.min(H,gy*cs+cs);y++)for(let xx=gx*cs;xx<Math.min(W,gx*cs+cs);xx++){t++;n+=m[y*W+xx]}g[gy*gw+gx]=n/t>=0.45?1:0}
-  const morph=(a,dil)=>{const o=new Uint8Array(a.length);for(let y=0;y<gh;y++)for(let x2=0;x2<gw;x2++){const i=y*gw+x2;const nb=[a[i],x2>0?a[i-1]:a[i],x2<gw-1?a[i+1]:a[i],y>0?a[i-gw]:a[i],y<gh-1?a[i+gw]:a[i]];o[i]=dil?(nb.some(Boolean)?1:0):(nb.every(Boolean)?1:0)}return o};
-  g=morph(morph(g,1),0);
-  const lab=new Int32Array(gw*gh),out=[],minA=Math.max(4,gw*gh*0.0005),maxA=gw*gh*0.05;let L=0;
-  for(let i=0;i<g.length;i++){if(!g[i]||lab[i])continue;L++;const st=[i];lab[i]=L;let a=0,sx=0,sy=0;
-    while(st.length){const k=st.pop(),kx=k%gw,ky=(k-kx)/gw;a++;sx+=kx;sy+=ky;for(const n of[kx>0?k-1:-1,kx<gw-1?k+1:-1,ky>0?k-gw:-1,ky<gh-1?k+gw:-1])if(n>=0&&g[n]&&!lab[n]){lab[n]=L;st.push(n)}}
-    if(a>=minA&&a<=maxA)out.push({x:(sx/a+.5)*cs/W,y:(sy/a+.5)*cs/H,r:Math.sqrt(a/Math.PI)*cs/W*1.25})}
-  return out.sort((a,b)=>b.y-a.y).slice(0,40)}
+    else{let dh=Math.abs(h-th);if(dh>180)dh=360-dh;m[j]=dh<hueTol&&s>Math.max(0.2,ts*(0.8-tol*0.5))&&v>Math.max(0.12,tv*(0.6-tol*0.45))?1:0}}
+  const nb8=(a,i,xx,yy)=>{let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=xx+dx,Y=yy+dy;if(X>=0&&Y>=0&&X<W&&Y<H)n+=a[Y*W+X]}return n};
+  /* 3x3 majority filter removes speckle without growing shapes */
+  let o=new Uint8Array(N);for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++)o[y*W+xx]=nb8(m,y*W+xx,xx,y)>=5?1:0;m=o;
+  /* opening (erode then dilate) cuts thin bridges between neighbouring holds */
+  o=new Uint8Array(N);for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++)o[y*W+xx]=nb8(m,0,xx,y)===9?1:0;
+  const d1=new Uint8Array(N);for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++)d1[y*W+xx]=nb8(o,0,xx,y)>0?1:0;
+  for(let i=0;i<N;i++)m[i]=m[i]&&d1[i]?1:0;
+  /* fill holes (bolts, shadows, chalk spots) inside holds */
+  const bg=new Uint8Array(N),q=[];for(let xx=0;xx<W;xx++){q.push(xx,(H-1)*W+xx)}for(let y=0;y<H;y++){q.push(y*W,y*W+W-1)}
+  while(q.length){const i=q.pop();if(bg[i]||m[i])continue;bg[i]=1;const xx=i%W;if(xx>0)q.push(i-1);if(xx<W-1)q.push(i+1);if(i>=W)q.push(i-W);if(i<N-W)q.push(i+W)}
+  for(let i=0;i<N;i++)if(!bg[i])m[i]=1;
+  /* chamfer distance transform */
+  const D=new Float32Array(N);for(let i=0;i<N;i++)D[i]=m[i]?1e6:0;
+  for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++){const i=y*W+xx;if(!D[i])continue;let v=D[i];if(xx>0)v=Math.min(v,D[i-1]+1);if(y>0){v=Math.min(v,D[i-W]+1);if(xx>0)v=Math.min(v,D[i-W-1]+1.414);if(xx<W-1)v=Math.min(v,D[i-W+1]+1.414)}D[i]=v}
+  for(let y=H-1;y>=0;y--)for(let xx=W-1;xx>=0;xx--){const i=y*W+xx;if(!D[i])continue;let v=D[i];if(xx<W-1)v=Math.min(v,D[i+1]+1);if(y<H-1){v=Math.min(v,D[i+W]+1);if(xx<W-1)v=Math.min(v,D[i+W+1]+1.414);if(xx>0)v=Math.min(v,D[i+W-1]+1.414)}D[i]=v}
+  const lab=new Int32Array(N),out=[],minA=Math.max(14,N*0.00005),maxA=N*0.05,NA=36;let L=0;
+  for(let i0=0;i0<N;i0++){if(!m[i0]||lab[i0])continue;L++;const st=[i0],pix=[];lab[i0]=L;
+    while(st.length){const k=st.pop();pix.push(k);const kx=k%W;for(const n of[kx>0?k-1:-1,kx<W-1?k+1:-1,k>=W?k-W:-1,k<N-W?k+W:-1])if(n>=0&&m[n]&&!lab[n]){lab[n]=L;st.push(n)}}
+    if(pix.length<minA)continue;
+    /* peaks of the distance map; keep a second peak only if a clear neck separates it */
+    let cand=pix.filter(k=>{const v=D[k];if(v<2)return false;const kx=k%W,ky=(k-kx)/W;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=kx+dx,Y=ky+dy;if((dx||dy)&&X>=0&&Y>=0&&X<W&&Y<H&&D[Y*W+X]>v)return false}return true}).sort((a,b)=>D[b]-D[a]).slice(0,60);
+    const peaks=[];for(const k of cand){const kx=k%W,ky=(k-kx)/W;let sep=true;for(const p of peaks){const ppx=p%W,ppy=(p-ppx)/W,len=Math.hypot(kx-ppx,ky-ppy),steps=Math.max(2,Math.ceil(len));let mn=1e9;for(let t=0;t<=steps;t++){const X=Math.round(ppx+(kx-ppx)*t/steps),Y=Math.round(ppy+(ky-ppy)*t/steps);mn=Math.min(mn,D[Y*W+X])}
+        if(mn>=0.5*Math.min(D[k],D[p])||len<0.8*(D[k]+D[p])){sep=false;break}}if(sep)peaks.push(k)}
+    if(!peaks.length)peaks.push(pix.reduce((a,b)=>D[b]>D[a]?b:a));
+    const parts=peaks.map(()=>[]);
+    if(peaks.length===1)parts[0]=pix;else for(const k of pix){const kx=k%W,ky=(k-kx)/W;let best=0,bv=1e9;peaks.forEach((p,j)=>{const ppx=p%W,ppy=(p-ppx)/W,v=Math.hypot(kx-ppx,ky-ppy)-D[p];if(v<bv){bv=v;best=j}});parts[best].push(k)}
+    parts.forEach((pp,j)=>{if(pp.length<minA||pp.length>maxA)return;let sx=0,sy=0;for(const k of pp){sx+=k%W;sy+=Math.floor(k/W)}const cx=sx/pp.length,cy=sy/pp.length,set=new Set(pp),rEq=Math.sqrt(pp.length/Math.PI);
+      const rad=[];for(let a=0;a<NA;a++){const an=a/NA*Math.PI*2,ca=Math.cos(an),sa=Math.sin(an);let last=0,miss=0;for(let t=0;t<rEq*4;t+=.75){const X=Math.round(cx+ca*t),Y=Math.round(cy+sa*t);if(X<0||Y<0||X>=W||Y>=H)break;if(set.has(Y*W+X)){last=t;miss=0}else if(++miss>3)break}rad.push(last+.7)}
+      const sm=rad.map((v,i)=>(rad[(i+NA-1)%NA]+2*v+rad[(i+1)%NA])/4);
+      out.push({x:(cx+.5)/W,y:(cy+.5)/H,r:rEq/W,poly:sm.map(v=>+(v/W).toFixed(5))})})}
+  return out.sort((a,b)=>b.y-a.y).slice(0,60)}
 
-function blob(ctx,x,y,r,rand){const n=7,pts=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,k=0.78+rand()*0.38;pts.push([x+Math.cos(a)*r*k,y+Math.sin(a)*r*k])}
-  ctx.beginPath();for(let i=0;i<=n;i++){const p=pts[i%n],q=pts[(i+1)%n],mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;i?ctx.quadraticCurveTo(p[0],p[1],mx,my):ctx.moveTo(mx,my)}ctx.closePath()}
+const ext=h=>h.poly?Math.max(...h.poly):h.r;
+function blob(ctx,x,y,r,rand,poly,k){const pts=[];
+  if(poly){const n=poly.length;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;pts.push([x+Math.cos(a)*poly[i]*k,y+Math.sin(a)*poly[i]*k])}}
+  else{for(let i=0;i<7;i++){const a=i/7*Math.PI*2,f=0.78+rand()*0.38;pts.push([x+Math.cos(a)*r*f,y+Math.sin(a)*r*f])}}
+  const n=pts.length;ctx.beginPath();for(let i=0;i<=n;i++){const p=pts[i%n],q=pts[(i+1)%n],mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;i?ctx.quadraticCurveTo(p[0],p[1],mx,my):ctx.moveTo(mx,my)}ctx.closePath()}
 
 const hexRgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255]};
 const mixC=(h,t,k)=>{const a=hexRgb(h);return`rgb(${a.map((v,i)=>Math.round(v+(t[i]-v)*k)).join(',')})`};
@@ -394,16 +421,16 @@ function drawRoute(cv,route){const W=cv.width,H=cv.height,x=cv.getContext('2d'),
   x.strokeStyle='rgba(0,0,0,.28)';x.lineWidth=1.5*sc;const pw=W/3;x.beginPath();for(let i=1;i<3;i++){x.moveTo(i*pw,0);x.lineTo(i*pw,H)}for(let yy=pw;yy<H;yy+=pw){x.moveTo(0,yy);x.lineTo(W,yy)}x.stroke();
   const st=W/12;for(let yy=st/2;yy<H;yy+=st)for(let xx=st/2;xx<W;xx+=st){x.fillStyle='rgba(255,255,255,.06)';x.beginPath();x.arc(xx,yy+sc,1.8*sc,0,7);x.fill();x.fillStyle='rgba(0,0,0,.4)';x.beginPath();x.arc(xx,yy,1.8*sc,0,7);x.fill()}
   const hs=route.holds||[];if(!hs.length)return;const ar=route.ar||1.33,col=route.hex||'#e8845a',dark=hexRgb(col).reduce((a,b)=>a+b)<200;
-  const x0=Math.min(...hs.map(h=>h.x-h.r)),x1=Math.max(...hs.map(h=>h.x+h.r)),y0=Math.min(...hs.map(h=>h.y*ar-h.r)),y1=Math.max(...hs.map(h=>h.y*ar+h.r));
+  const x0=Math.min(...hs.map(h=>h.x-ext(h))),x1=Math.max(...hs.map(h=>h.x+ext(h))),y0=Math.min(...hs.map(h=>h.y*ar-ext(h))),y1=Math.max(...hs.map(h=>h.y*ar+ext(h)));
   const padX=26*sc,padY=40*sc,s=Math.min((W-2*padX)/Math.max(x1-x0,.05),(H-2*padY)/Math.max(y1-y0,.05),W*2.2),ox=(W-(x1-x0)*s)/2-x0*s,oy=(H-(y1-y0)*s)/2-y0*s;
-  const pts=hs.map(h=>({h,px:ox+h.x*s,py:oy+h.y*ar*s,r:Math.max(6*sc,Math.min(h.r*s,70*sc))}));
+  const pts=hs.map(h=>{const e=ext(h)*s,r=Math.max(5*sc,Math.min(e,90*sc));return{h,px:ox+h.x*s,py:oy+h.y*ar*s,r,k:s*r/Math.max(e,1e-6)}});
   const starts=route.starts||[],light=[255,255,255],black=[0,0,0];
-  pts.forEach(({h,px,py,r},i)=>{const r1=rnd((h.id||'h'+i)+route.id),r2=rnd((h.id||'h'+i)+route.id);
-    x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=r*.7;x.shadowOffsetX=r*.28;x.shadowOffsetY=r*.38;x.fillStyle=mixC(col,black,.3);blob(x,px,py,r,r1);x.fill();x.restore();
+  pts.forEach(({h,px,py,r,k},i)=>{const r1=rnd((h.id||'h'+i)+route.id),r2=rnd((h.id||'h'+i)+route.id);
+    x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=r*.7;x.shadowOffsetX=r*.28;x.shadowOffsetY=r*.38;x.fillStyle=mixC(col,black,.3);blob(x,px,py,r,r1,h.poly,k);x.fill();x.restore();
     const g=x.createRadialGradient(px-r*.35,py-r*.4,r*.08,px,py,r*1.25);g.addColorStop(0,mixC(col,light,dark?.35:.5));g.addColorStop(.5,col);g.addColorStop(1,mixC(col,black,.5));
-    x.fillStyle=g;blob(x,px,py,r,r2);x.fill();x.lineWidth=1.5*sc;x.strokeStyle=dark?'rgba(255,255,255,.35)':'rgba(0,0,0,.35)';x.stroke();
-    x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(px-r*.34,py-r*.4,r*.22,r*.14,-.6,0,7);x.fill();
-    x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.arc(px,py,Math.max(1.6*sc,r*.11),0,7);x.fill()});
+    x.fillStyle=g;blob(x,px,py,r,r2,h.poly,k);x.fill();x.lineWidth=1.5*sc;x.strokeStyle=dark?'rgba(255,255,255,.35)':'rgba(0,0,0,.35)';x.stroke();
+    x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(px-r*.3,py-r*.32,r*.18,r*.11,-.6,0,7);x.fill();
+    x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.arc(px,py,Math.max(1.4*sc,Math.min(r*.11,4*sc)),0,7);x.fill()});
   const tag=(t,px,py,c)=>{x.font=`700 ${12*sc}px Rubik,system-ui,sans-serif`;const w=x.measureText(t).width+14*sc,hh=20*sc;x.fillStyle=c;x.beginPath();x.roundRect(px-w/2,py-hh/2,w,hh,hh/2);x.fill();x.fillStyle='#14201f';x.textAlign='center';x.textBaseline='middle';x.fillText(t,px,py+.5*sc)};
   pts.forEach(({h,px,py,r})=>{const isS=starts.includes(h.id),isT=route.top===h.id;if(!isS&&!isT)return;x.strokeStyle=isS?'#8fe0b8':'#ffc48a';x.lineWidth=3*sc;x.setLineDash([6*sc,4*sc]);x.beginPath();x.arc(px,py,r+6*sc,0,7);x.stroke();x.setLineDash([]);
     if(isS)tag('START',px,Math.min(H-12*sc,py+r+18*sc),'#8fe0b8');else tag('TOP',px,Math.max(12*sc,py-r-18*sc),'#ffc48a')})}
@@ -461,7 +488,7 @@ function edDraw(){const m=$('#edMain');if(!m)return;
   cv.onclick=e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;
     if(ed.mode==='pick'){const c=cv.getContext('2d');c.drawImage(ed.img,0,0);const px=Math.round(x*cv.width),py=Math.round(y*cv.height),R=4,d=c.getImageData(Math.max(0,px-R),Math.max(0,py-R),R*2,R*2).data;let r=0,g=0,bl=0,k=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];bl+=d[i+2];k++}
       ed.target=rgb2hsv(r/k,g/k,bl/k);runDetect();ed.mode='edit';edDraw();toast(ed.holds.length?`Found ${plural(ed.holds.length,'hold')}. Fix any misses by tapping.`:'No holds found. Try the sensitivity slider or tap holds in by hand.',3200)}
-    else{const ar=cv.height/cv.width;const hit=ed.holds.findIndex(h=>Math.hypot(h.x-x,(h.y-y)*ar)<Math.max(h.r*1.1,.035));
+    else{const ar=cv.height/cv.width;const hit=ed.holds.findIndex(h=>{const dx=x-h.x,dy=(y-h.y)*ar,d=Math.hypot(dx,dy);if(!h.poly)return d<Math.max(h.r*1.1,.035);const n=h.poly.length,a=(Math.atan2(dy,dx)+Math.PI*2)%(Math.PI*2)/(Math.PI*2)*n,i=Math.floor(a)%n,f=a-Math.floor(a),rr=h.poly[i]*(1-f)+h.poly[(i+1)%n]*f;return d<Math.max(rr*1.15,.02)});
       if(ed.mode==='ends'){if(hit<0){toast('Tap right on a hold.');return}const id=ed.holds[hit].id;
         if(ed.em==='top'){ed.top=ed.top===id?null:id;ed.starts=ed.starts.filter(z=>z!==id)}
         else{if(ed.starts.includes(id))ed.starts=ed.starts.filter(z=>z!==id);else{ed.starts.push(id);if(ed.starts.length>2)ed.starts.shift();if(ed.top===id)ed.top=null}}}
@@ -475,7 +502,7 @@ function edDraw(){const m=$('#edMain');if(!m)return;
   edFormMount()}
 function runDetect(){if(!ed.target)return;ed.starts=[];ed.top=null;ed.hex=holdHex(ed.target);ed.holds=detectHolds(ed.img,ed.target,ed.tol).map(h=>({...h,id:uid()}))}
 function edPaint(){const cv=$('#edCv'),c=cv.getContext('2d');c.drawImage(ed.img,0,0);const W=cv.width,H=cv.height;
-  const lw=Math.max(2,W/300),fs=Math.max(14,W/26);ed.holds.forEach(h=>{const R0=Math.max(h.r*W,8),S0=ed.starts.includes(h.id),T0=ed.top===h.id;c.beginPath();c.arc(h.x*W,h.y*H,R0,0,7);c.lineWidth=Math.max(3,W/180);c.strokeStyle='#000';c.stroke();c.lineWidth=lw;c.strokeStyle='#fff';c.stroke();
+  const lw=Math.max(2,W/300),fs=Math.max(14,W/26);ed.holds.forEach(h=>{const R0=Math.max(ext(h)*W,8),S0=ed.starts.includes(h.id),T0=ed.top===h.id;if(h.poly)blob(c,h.x*W,h.y*H,0,null,h.poly,W);else{c.beginPath();c.arc(h.x*W,h.y*H,R0,0,7)}c.lineWidth=Math.max(3,W/180);c.strokeStyle='#000';c.stroke();c.lineWidth=lw;c.strokeStyle='#fff';c.stroke();
     if(S0||T0){const cc=S0?'#8fe0b8':'#ffc48a';c.beginPath();c.arc(h.x*W,h.y*H,R0+lw*3,0,7);c.lineWidth=lw*2.2;c.strokeStyle=cc;c.stroke();c.font=`700 ${fs}px Rubik,sans-serif`;c.textAlign='center';const ty=S0?h.y*H+R0+fs*1.4:h.y*H-R0-fs*.6;c.lineWidth=lw*2.5;c.strokeStyle='#000';c.strokeText(S0?'START':'TOP',h.x*W,ty);c.fillStyle=cc;c.fillText(S0?'START':'TOP',h.x*W,ty)}})}
 function edForm(){return `<h2>Details</h2><label for="rName">Name</label><input id="rName" value="${esc(ed.name)}" placeholder="e.g. Blue overhang by the window">
   <label>Grade</label><div class="gradepick">${S.grades.map(g=>`<button data-rg="${esc(g.id)}" class="${g.id===ed.grade?'on':''}">${dot(g.color)}${esc(g.name)}</button>`).join('')}</div>
