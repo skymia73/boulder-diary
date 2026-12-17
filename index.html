@@ -216,8 +216,13 @@ function sheet(html,mount){closeSheet();const bg=document.createElement('div');b
 function closeSheet(){sheetClose&&sheetClose();sheetClose=null;resetScroll()}
 /* iOS scrolls the whole page up when the keyboard opens and leaves it there; put it back */
 /* iOS Home Screen apps can keep a shrunken screen height after the keyboard closes; hiding and showing the page makes iOS measure it again */
+/* screen fit: auto = 100%, lvh = largest viewport, screen = physical screen height */
+const FITS={auto:'Standard',lvh:'Large viewport',screen:'Full screen'};
+function getFit(){try{return localStorage.getItem('bd-fit')||'auto'}catch(e){return'auto'}}
+function applyFit(){const f=getFit(),b=document.body,r=document.documentElement;if(!b)return;let v='';if(f==='lvh')v='100lvh';else if(f==='screen')v=(innerHeight>innerWidth?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height))+'px';b.style.height=v;r.style.height=v}
+addEventListener('resize',applyFit);
 let maxH=innerHeight;addEventListener('resize',()=>{maxH=Math.max(maxH,innerHeight)});
-function heal(){if(maxH-innerHeight<=4)return;const a=$('#app'),st=a?a.scrollTop:0,b=document.body,d=b.style.display;b.style.display='none';void b.offsetHeight;b.style.display=d;if(a)a.scrollTop=st}
+function heal(){applyFit();if(maxH-innerHeight<=4)return;const a=$('#app'),st=a?a.scrollTop:0,b=document.body,d=b.style.display;b.style.display='none';void b.offsetHeight;b.style.display=d;if(a)a.scrollTop=st}
 function resetScroll(){if(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.body.scrollTop=0;document.documentElement.scrollTop=0}}
 const isField=e=>e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName);
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!isField(document.activeElement)){resetScroll();heal()}},150));
@@ -646,8 +651,12 @@ views.settings=()=>header('Settings','Everything stays on this phone.')+`<main>
   <h2>Backup</h2><div class="card"><p class="small">Your data lives only in this app on this phone. Save a backup now and then, for example to Files or iCloud Drive.</p>
   <div class="row"><button class="dark" id="bDown">Save backup file</button><button id="bCopy">Copy backup</button></div>
   <label class="btn ghost" for="bIn" style="width:100%;margin-top:10px;border:2px solid var(--line)">Restore from a backup file</label><input type="file" id="bIn" accept=".json,application/json" hidden>
-  </div><div class="row" style="margin-top:20px"><button class="danger" id="wipe">Erase everything</button></div>
-  <p class="mute small" style="margin:24px 0">Boulder diary · version 13 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
+  </div>
+  <h2>Screen fit</h2><div class="card"><p class="small" style="margin-top:0">If the menu doesn't sit at the very bottom of your screen, try these and keep the one that fits.</p>
+  <div class="seg">${Object.entries(FITS).map(([k,v])=>`<button data-fit="${k}" class="${getFit()===k?'on':''}">${v}</button>`).join('')}</div>
+  <details style="margin-top:8px"><summary>Screen details for Claude</summary><pre id="diag" class="small" style="white-space:pre-wrap;margin:0"></pre></details></div>
+  <div class="row" style="margin-top:20px"><button class="danger" id="wipe">Erase everything</button></div>
+  <p class="mute small" style="margin:24px 0">Boulder diary · version 14 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
 views.settings.mount=()=>{
   $$('[data-gn]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gn].name=e.value.trim()||'Grade';save()});
   $$('[data-gc]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gc].color=e.value;save()});
@@ -665,6 +674,13 @@ views.settings.mount=()=>{
   $('#bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(await dump());toast('Backup copied. Paste it into a note to keep it.')}catch(e){toast('Copy was blocked.')}};
   $('#bIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='boulder-diary'||!j.state)throw 0;
       if(!await ask('Replace everything in the app with this backup?','Restore'))return;S=Object.assign(fresh(),j.state);await save();for(const[k,v]of Object.entries(j.photos||{}))await DB.set('photo:'+k,v);render();toast('Backup restored')}catch(err){toast('That file is not a Boulder diary backup.')}};
+  $$('[data-fit]').forEach(b=>b.onclick=()=>{const prev=getFit(),f=b.dataset.fit,set=v=>{try{localStorage.setItem('bd-fit',v)}catch(e){}applyFit()};set(f);render();if(f==='auto'){toast('Screen fit: Standard');return}
+    /* like a display setting: switch back after 12 s unless kept, in case the menu ends up off screen */
+    const k=document.createElement('div');k.className='toast';k.style.bottom='calc(50% - 40px)';k.innerHTML='<div>Does the menu sit at the bottom now?</div><button class="primary" style="margin-top:10px;width:100%">Keep this</button>';$$('.toast').forEach(t=>t.remove());document.body.append(k);
+    const tm=setTimeout(()=>{k.remove();set(prev);render();toast('Switched back')},12000);k.querySelector('button').onclick=()=>{clearTimeout(tm);k.remove();toast('Kept: '+FITS[f])}});
+  {const pr=document.createElement('div');pr.style.cssText='position:absolute;visibility:hidden;width:1px;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';document.body.append(pr);const cs=getComputedStyle(pr);
+   const mh=u=>{const d=document.createElement('div');d.style.cssText='position:absolute;visibility:hidden;height:100'+u;document.body.append(d);const h=d.offsetHeight;d.remove();return h};
+   $('#diag').textContent=[`standalone: ${navigator.standalone??matchMedia('(display-mode: standalone)').matches}`,`screen: ${screen.width}x${screen.height}`,`inner: ${innerWidth}x${innerHeight}`,`visualViewport: ${window.visualViewport?Math.round(visualViewport.height):'-'}`,`client: ${document.documentElement.clientHeight}`,`body: ${document.body.offsetHeight}`,`vh/svh/lvh/dvh: ${mh('vh')}/${mh('svh')}/${mh('lvh')}/${mh('dvh')}`,`safe top/bottom: ${cs.paddingTop}/${cs.paddingBottom}`,`fit: ${getFit()}`].join('\n');pr.remove()}
   $('#wipe').onclick=async()=>{if(await ask('Erase all sessions, climbs, routes and day details? This cannot be undone.','Erase everything')){const ks=await DB.keys();for(const k of ks)await DB.del(k);S=fresh();await save();location.hash='today';render();toast('Fresh start.')}}};
 
 /* ---------- router ---------- */
@@ -677,7 +693,7 @@ let lastHash=location.hash;
 addEventListener('hashchange',()=>{const same=location.hash===lastHash;lastHash=location.hash;if(!same)$('#app').scrollTop=0;render()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('.sheet-bg')&&!location.hash.startsWith('#newroute')&&!location.hash.startsWith('#edit-'))render()});
 
-(async()=>{await DB.open();const s=await DB.get('state');if(s&&s.v)S=Object.assign(fresh(),s);
+(async()=>{applyFit();await DB.open();const s=await DB.get('state');if(s&&s.v)S=Object.assign(fresh(),s);
   if(!DB.db)setTimeout(()=>toast('Storage is not available here, so nothing will be kept after closing.',5000),800);render()})();
 try{if('serviceWorker'in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 window.__bd={get S(){return S},render,detectHolds,drawRoute};
