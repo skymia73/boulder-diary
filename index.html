@@ -86,6 +86,8 @@ nav.tabs a.on{color:var(--brand)}
 .tp{display:flex;flex-wrap:wrap;gap:8px}.tp button{min-height:40px;padding:6px 14px;border-radius:999px;font-size:15px;background:var(--card);border:2px solid transparent}.tp button.on{background:var(--ink);color:var(--bg)}
 .sk{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px;margin:6px 0}.sk .track{height:20px;background:var(--bg);border-radius:8px;overflow:hidden}.sk .track i{display:block;height:100%;background:var(--send)}.sk.low .track i{background:#d98a4e}.sk.few{opacity:.55}
 .ex{border-top:1px solid var(--line);padding:10px 0}.ex ul{margin:4px 0 8px;padding-left:20px}.ex li{margin:3px 0}
+.steps{display:flex;gap:6px;margin:16px 0 8px}.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--brand)}
+.wiz{position:sticky;bottom:0;display:flex;gap:10px;background:var(--bg);padding:12px 0;margin-top:12px;z-index:2}.wiz>*{flex:1;min-height:52px}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 @keyframes fade{from{opacity:0}}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;max-width:92vw;text-align:center;animation:up .25s}
@@ -463,10 +465,10 @@ let ed=null;
 const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
 function scaledCanvas(src,w0,h0,max=1000){const k=Math.min(1,max/Math.max(w0,h0)),c=document.createElement('canvas');c.width=Math.round(w0*k);c.height=Math.round(h0*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c}
 views.newroute=()=>header('New route','One photo of the whole boulder works best, taken from a few steps back.')+`<main id="edMain"></main>`;
-views.newroute.mount=()=>{ed={id:uid(),starts:[],top:null,em:'start',hts:[],sts:[],holds:[],target:null,tol:.5,mode:'pick',name:'',grade:lastGrade||S.grades[0].id,img:null,isNew:true};edDraw()};
+views.newroute.mount=()=>{ed={id:uid(),step:1,sub:'pick',starts:[],top:null,em:'start',hts:[],sts:[],holds:[],target:null,tol:.5,mode:'pick',name:'',grade:lastGrade||S.grades[0].id,img:null,isNew:true};edDraw()};
 views.edit=id=>header('Edit route','Tap holds to add or remove them.')+`<main id="edMain"></main>`;
 views.edit.mount=async id=>{const r=S.routes.find(z=>z.id===id);if(!r){location.hash='routes';return}const u=await DB.get('photo:'+id);
-  ed={id,starts:[...(r.starts||[])],top:r.top||null,em:'start',hts:[...(r.hts||[])],sts:[...(r.sts||[])],holds:JSON.parse(JSON.stringify(r.holds)),target:r.target||null,tol:r.tol??.5,mode:'edit',name:r.name||'',grade:r.grade,hex:r.hex,img:null,isNew:false};
+  ed={id,step:1,sub:'add',starts:[...(r.starts||[])],top:r.top||null,em:'start',hts:[...(r.hts||[])],sts:[...(r.sts||[])],holds:JSON.parse(JSON.stringify(r.holds)),target:r.target||null,tol:r.tol??.5,mode:'edit',name:r.name||'',grade:r.grade,hex:r.hex,img:null,isNew:false};
   if(u){const i=await loadImg(u);ed.img=scaledCanvas(i,i.naturalWidth,i.naturalHeight)}edDraw()};
 function edDraw(){const m=$('#edMain');if(!m)return;
   if(!ed.img){m.innerHTML=`<div class="card" style="margin-top:16px"><label class="btn primary" style="width:100%;min-height:60px;font-size:18px;margin:0" for="fPhoto">Take or choose a photo</label><input type="file" id="fPhoto" accept="image/*" hidden>
@@ -479,33 +481,40 @@ function edDraw(){const m=$('#edMain');if(!m)return;
       $('#vUse').onclick=()=>{if(!v.videoWidth){toast('The video is still loading.');return}ed.img=scaledCanvas(v,v.videoWidth,v.videoHeight);edDraw()}};
     if(!ed.isNew)edFormMount();return}
   const n=ed.holds.length;
-  m.innerHTML=`<div class="seg" style="margin-top:16px"><button data-mode="pick" class="${ed.mode==='pick'?'on':''}">1 · Colour</button><button data-mode="edit" class="${ed.mode==='edit'?'on':''}">2 · Holds</button><button data-mode="ends" class="${ed.mode==='ends'?'on':''}" ${n?'':'disabled'}>3 · Start/top</button></div>
-    ${ed.mode==='ends'?`<div class="seg" style="margin-top:8px"><button data-em="start" class="${ed.em!=='top'?'on':''}">Start holds (${ed.starts.length}/2)</button><button data-em="top" class="${ed.em==='top'?'on':''}">Top hold${ed.top?' ✓':''}</button></div>`:''}
-    ${ed.mode==='edit'&&n?`<div class="seg" style="margin-top:8px"><button data-sub="add" class="${ed.sub!=='join'?'on':''}">Add / remove</button><button data-sub="join" class="${ed.sub==='join'?'on':''}">Join pieces</button></div>`:''}
-    <p class="small" style="margin:10px 0" id="edHint">${ed.mode==='edit'&&ed.sub==='join'?(ed.joinA?'Now tap the other piece of the same hold.':'Tap two pieces that belong to the same hold to join them.'):{pick:'Tap one hold of your route on the photo, or choose its colour below.',edit:'Tap a circle to remove it. Tap anywhere else to add a hold there. Then go to step 3.',ends:ed.em==='top'?'Tap the top hold.':'Tap one or two start holds. Tap again to unmark.'}[ed.mode]}</p>
-    <div class="stage"><canvas id="edCv"></canvas></div>
-    <p class="small" style="margin:8px 0"><b id="edCount">${plural(n,'hold')}</b> ${ed.target?'found':''}</p>
-    ${ed.mode==='pick'?`<div class="swatches">${PRESETS.map(([nm,hsv],i)=>`<button data-p="${i}" aria-label="${nm}" title="${nm}" style="background:${holdHex(hsv)}"></button>`).join('')}</div>`:''}
-    ${ed.target?`<label for="tol">Sensitivity</label><input type="range" id="tol" min="0" max="1" step="0.05" value="${ed.tol}" style="padding:0"><p class="mute small">Too many circles? Slide left. Missing holds? Slide right. Changing this redoes the detection.</p>`:''}
-    <div class="row"><button class="ghost" id="newPhoto">Different photo</button>${n?'<button class="ghost" id="clr">Clear holds</button>':''}</div>
-    ${n?`<h2>Preview</h2><div class="stage"><canvas id="pv"></canvas></div>`:''}${edForm()}`;
-  const cv=$('#edCv');cv.width=ed.img.width;cv.height=ed.img.height;edPaint();
+  const st=ed.step||1;ed.mode=st===1?(ed.sub==='pick'?'pick':'edit'):'ends';ed.em=st===3?'top':'start';
+  const titles=['Route and holds','Start holds','Top hold','Preview and details'];
+  const hint=st===1?(ed.sub==='pick'?'Tap one hold of your route on the photo, or choose its colour below.':ed.sub==='join'?(ed.joinA?'Now tap the other piece of the same hold.':'Tap two pieces that belong to the same hold to join them.'):'Tap an outline to remove it. Tap anywhere else to add a hold there.'):st===2?'Tap the hold or holds where your hands start. You can pick up to two.':st===3?'Tap the top hold, the one you finish on.':'';
+  m.innerHTML=`<div class="steps" aria-hidden="true">${[1,2,3,4].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div><p class="small mute" style="margin:0">Step ${st} of 4</p><h2 style="margin-top:2px">${titles[st-1]}</h2>
+    ${st===1?`<div class="seg"><button data-sub="pick" class="${ed.sub==='pick'?'on':''}">Pick colour</button><button data-sub="add" class="${ed.sub==='add'?'on':''}">Add / remove</button><button data-sub="join" class="${ed.sub==='join'?'on':''}" ${n>1?'':'disabled'}>Join</button></div>`:''}
+    ${st<4?`<p class="small" style="margin:10px 0" id="edHint">${hint}</p><div class="stage"><canvas id="edCv"></canvas></div>`:''}
+    ${st===1?`<p class="small" style="margin:8px 0"><b id="edCount">${plural(n,'hold')}</b> ${ed.target?'found':''}</p>
+      ${ed.sub==='pick'?`<div class="swatches">${PRESETS.map(([nm,hsv],i)=>`<button data-p="${i}" aria-label="${nm}" title="${nm}" style="background:${holdHex(hsv)}"></button>`).join('')}</div>`:''}
+      ${ed.target?`<label for="tol">Sensitivity</label><input type="range" id="tol" min="0" max="1" step="0.05" value="${ed.tol}" style="padding:0"><p class="mute small">Too many outlines? Slide left. Missing holds? Slide right. Changing this redoes the detection.</p>`:''}
+      <div class="row"><button class="ghost" id="newPhoto">Different photo</button>${n?'<button class="ghost" id="clr">Clear holds</button>':''}</div>`:''}
+    ${st===2?`<p class="small" style="margin:8px 0"><b>${ed.starts.length} of 2</b> start holds marked</p>`:''}
+    ${st===3?`<p class="small" style="margin:8px 0"><b>${ed.top?'Top marked':'No top yet'}</b></p>`:''}
+    ${st===4?`<div class="stage"><canvas id="pv"></canvas></div>${edForm()}`:`<div class="wiz"><button class="ghost" id="wBack">${st===1?'Cancel':'Back'}</button><button class="primary" id="wNext">Next</button></div>`}`;
+  const go=k=>{ed.step=k;ed.joinA=null;edDraw();$('#app').scrollTop=0};
+  const wb=$('#wBack');if(wb)wb.onclick=()=>st===1?(location.hash=ed.isNew?'routes':'route-'+ed.id):go(st-1);
+  const wn=$('#wNext');if(wn)wn.onclick=()=>{if(st===1&&!n){toast('Pick the hold colour first, or tap holds in by hand.');return}if(st===2&&!ed.starts.length){toast('Tap at least one start hold.');return}if(st===3&&!ed.top){toast('Tap the top hold.');return}go(st+1)};
+  $$('[data-sub]',m).forEach(b=>b.onclick=()=>{ed.sub=b.dataset.sub;ed.joinA=null;edDraw()});
+  const cv=$('#edCv');if(cv){cv.width=ed.img.width;cv.height=ed.img.height;edPaint();
   cv.onclick=e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;
     if(ed.mode==='pick'){const c=cv.getContext('2d');c.drawImage(ed.img,0,0);const px=Math.round(x*cv.width),py=Math.round(y*cv.height),R=4,d=c.getImageData(Math.max(0,px-R),Math.max(0,py-R),R*2,R*2).data;let r=0,g=0,bl=0,k=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];bl+=d[i+2];k++}
-      ed.target=rgb2hsv(r/k,g/k,bl/k);runDetect();ed.mode='edit';edDraw();toast(ed.holds.length?`Found ${plural(ed.holds.length,'hold')}. Fix any misses by tapping.`:'No holds found. Try the sensitivity slider or tap holds in by hand.',3200)}
+      ed.target=rgb2hsv(r/k,g/k,bl/k);runDetect();ed.sub='add';edDraw();toast(ed.holds.length?`Found ${plural(ed.holds.length,'hold')}. Fix any misses by tapping.`:'No holds found. Try the sensitivity slider or tap holds in by hand.',3200)}
     else{const ar=cv.height/cv.width;const hit=ed.holds.findIndex(h=>{const dx=x-h.x,dy=(y-h.y)*ar,d=Math.hypot(dx,dy);if(!h.poly)return d<Math.max(h.r*1.1,.035);const n=h.poly.length,a=(Math.atan2(dy,dx)+Math.PI*2)%(Math.PI*2)/(Math.PI*2)*n,i=Math.floor(a)%n,f=a-Math.floor(a),rr=h.poly[i]*(1-f)+h.poly[(i+1)%n]*f;return d<Math.max(rr*1.15,.02)});
       if(ed.mode==='ends'){if(hit<0){toast('Tap right on a hold.');return}const id=ed.holds[hit].id;
         if(ed.em==='top'){ed.top=ed.top===id?null:id;ed.starts=ed.starts.filter(z=>z!==id)}
         else{if(ed.starts.includes(id))ed.starts=ed.starts.filter(z=>z!==id);else{ed.starts.push(id);if(ed.starts.length>2)ed.starts.shift();if(ed.top===id)ed.top=null}}}
       else if(ed.sub==='join'){if(hit<0){toast('Tap right on a piece.');return}const id=ed.holds[hit].id;if(!ed.joinA||ed.joinA===id)ed.joinA=ed.joinA===id?null:id;else{mergeHolds(ed.joinA,id,ar);ed.joinA=null}}
       else if(hit>=0){const id=ed.holds[hit].id;ed.holds.splice(hit,1);ed.starts=ed.starts.filter(z=>z!==id);if(ed.top===id)ed.top=null}else{const rs=ed.holds.map(h=>h.r).sort((a,b)=>a-b);ed.holds.push({x,y,r:rs.length?rs[rs.length>>1]:.03,id:uid()})}edDraw()}};
-  $$('[data-mode]',m).forEach(b=>b.onclick=()=>{ed.mode=b.dataset.mode;edDraw()});$$('[data-sub]',m).forEach(b=>b.onclick=()=>{ed.sub=b.dataset.sub;ed.joinA=null;edDraw()});$$('[data-em]',m).forEach(b=>b.onclick=()=>{ed.em=b.dataset.em;edDraw()});
-  $$('[data-p]',m).forEach(b=>b.onclick=()=>{ed.target=PRESETS[+b.dataset.p][1].slice();runDetect();ed.mode='edit';edDraw()});
+  }
+  $$('[data-p]',m).forEach(b=>b.onclick=()=>{ed.target=PRESETS[+b.dataset.p][1].slice();runDetect();ed.sub='add';edDraw()});
   const tol=$('#tol');if(tol)tol.onchange=()=>{ed.tol=+tol.value;runDetect();edDraw()};
-  $('#newPhoto').onclick=()=>{ed.img=null;ed.holds=[];ed.starts=[];ed.top=null;ed.target=null;ed.mode='pick';edDraw()};
+  const np=$('#newPhoto');if(np)np.onclick=()=>{ed.img=null;ed.holds=[];ed.starts=[];ed.top=null;ed.target=null;ed.sub='pick';ed.step=1;edDraw()};
   const clr=$('#clr');if(clr)clr.onclick=()=>{ed.holds=[];ed.starts=[];ed.top=null;edDraw()};
   const pv=$('#pv');if(pv){const r={id:ed.id,holds:ed.holds,hex:ed.hex,ar:ed.img.height/ed.img.width,starts:ed.starts,top:ed.top};sizeCanvas(pv,r,Math.min(800,Math.round(pv.parentElement.clientWidth*devicePixelRatio)||500));drawRoute(pv,r)}
-  edFormMount()}
+  edFormMount();if(st===4){const rc=$('#rCancel');rc.textContent='Back';rc.onclick=()=>go(3)}}
 function runDetect(){if(!ed.target)return;ed.starts=[];ed.top=null;ed.hex=holdHex(ed.target);ed.holds=detectHolds(ed.img,ed.target,ed.tol).map(h=>({...h,id:uid()}))}
 /* join two pieces: new outline = farthest outline point per direction from the combined centre */
 function mergeHolds(a,b,ar){const A=ed.holds.find(h=>h.id===a),B=ed.holds.find(h=>h.id===b);if(!A||!B)return;const NA=36,pts=[];
