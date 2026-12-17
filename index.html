@@ -88,6 +88,17 @@ nav.tabs a.on{color:var(--brand)}
 .ex{border-top:1px solid var(--line);padding:10px 0}.ex ul{margin:4px 0 8px;padding-left:20px}.ex li{margin:3px 0}
 .steps{display:flex;gap:6px;margin:16px 0 8px}.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--brand)}
 .wiz{position:sticky;bottom:0;display:flex;gap:10px;background:var(--bg);padding:12px 0;margin-top:12px;z-index:2}.wiz>*{flex:1;min-height:52px}
+.bro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:65}
+.bro .card{background:var(--bg);color:var(--ink);border-radius:28px;padding:16px 28px 14px;box-shadow:0 12px 40px #0004;display:flex;flex-direction:column;align-items:center;animation:broPop 1.9s ease forwards}
+.bro .fists{display:flex;gap:0;animation:broHit .35s ease .42s}
+.bro .f{font-size:64px;line-height:1;display:inline-block}
+.bro .fl{animation:broL .45s cubic-bezier(.3,1.5,.5,1) both}.bro .fr{margin-left:-8px;animation:broR .45s cubic-bezier(.3,1.5,.5,1) both}
+.bro b{font-weight:600;font-size:20px;margin-top:6px;letter-spacing:-.01em;animation:broT .3s ease .45s both}
+@keyframes broPop{0%{opacity:0;transform:scale(.85)}10%{opacity:1;transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:scale(.96)}}
+@keyframes broL{from{transform:translateX(-70px) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes broR{from{transform:translateX(70px) rotate(12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes broHit{50%{transform:scale(1.15)}}
+@keyframes broT{from{opacity:0;transform:translateY(6px)}}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 @keyframes fade{from{opacity:0}}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;max-width:92vw;text-align:center;animation:up .25s}
@@ -205,6 +216,8 @@ function sheet(html,mount){closeSheet();const bg=document.createElement('div');b
 function closeSheet(){sheetClose&&sheetClose();sheetClose=null}
 function ask(q,yes,no='Cancel'){return new Promise(res=>{sheet(`<h2>${esc(q)}</h2><div class="actions"><button class="ghost" data-a="0">${esc(no)}</button><button class="primary" data-a="1">${esc(yes)}</button></div>`,el=>{$$('[data-a]',el).forEach(b=>b.onclick=()=>{closeSheet();res(b.dataset.a==='1')})})})}
 
+function brofist(){$$('.bro').forEach(e=>e.remove());const b=document.createElement('div');b.className='bro';b.setAttribute('aria-live','polite');
+  b.innerHTML='<div class="card"><div class="fists"><span class="f fl" aria-hidden="true">🤜</span><span class="f fr" aria-hidden="true">🤛</span></div><b>Brofist!</b></div>';document.body.append(b);setTimeout(()=>b.remove(),1950)}
 function confetti(colors,N=140){if(reduce)return;const c=$('#fx'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight;const ps=Array.from({length:N},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.55,vx:(Math.random()-.5)*14,vy:-Math.random()*16-6,r:Math.random()*6+4,c:colors[Math.floor(Math.random()*colors.length)],a:Math.random()*6}));
   let f=0;(function step(){x.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++f<110)requestAnimationFrame(step);else x.clearRect(0,0,W,H)})()}
 
@@ -300,7 +313,7 @@ function climbSheet(c,opts={}){const isNew=!c.id;const d={grade:c.grade||opts.gr
         const hardest=Math.max(-1,...S.climbs.filter(z=>z.sent).map(z=>gi(z.grade)));
         const typ=typicalGrade();const rec={id:uid(),sid:s.id,date:s.date,ts:Date.now(),...d};delete rec.tagsOpen;S.climbs.push(rec);save();closeSheet();render();
         const above=typ!=null&&gi(d.grade)>typ,newH=firstOfGrade&&gi(d.grade)>hardest&&hardest>=0;
-        if(d.sent){const g=G(d.grade);confetti([g.color,'#ffffff','#e8845a','#9ec5d6','#6fcf9f'],above||newH?260:140);setTimeout(()=>toast(sendMsg(rec,typ,firstOfGrade,newH),4600),150)}
+        if(d.sent){const g=G(d.grade);confetti([g.color,'#ffffff','#e8845a','#9ec5d6','#6fcf9f'],above||newH?260:140);brofist();setTimeout(()=>toast(sendMsg(rec,typ,firstOfGrade,newH),4600),150)}
         else toast(sendMsg(rec,typ,false,false),3600)}
       else{Object.assign(c,d);delete c.tagsOpen;save();closeSheet();render();toast('Saved')}}};
   sheet('',draw)}
