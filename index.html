@@ -20,7 +20,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;height:100%;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
 html{height:100%;overflow:hidden;background:#23424e}
 #app{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:24px}
 h1,h2,h3{line-height:1.08;margin:0}
@@ -215,10 +215,13 @@ function sheet(html,mount){closeSheet();const bg=document.createElement('div');b
   bg.addEventListener('click',e=>{if(e.target===bg)closeSheet()});document.body.append(bg);document.body.style.overflow='hidden';sheetClose=()=>{bg.remove();document.body.style.overflow=''};mount&&mount($('.sheet',bg));return $('.sheet',bg)}
 function closeSheet(){sheetClose&&sheetClose();sheetClose=null;resetScroll()}
 /* iOS scrolls the whole page up when the keyboard opens and leaves it there; put it back */
+/* iOS Home Screen apps can keep a shrunken screen height after the keyboard closes; hiding and showing the page makes iOS measure it again */
+let maxH=innerHeight;addEventListener('resize',()=>{maxH=Math.max(maxH,innerHeight)});
+function heal(){if(maxH-innerHeight<=4)return;const a=$('#app'),st=a?a.scrollTop:0,b=document.body,d=b.style.display;b.style.display='none';void b.offsetHeight;b.style.display=d;if(a)a.scrollTop=st}
 function resetScroll(){if(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.body.scrollTop=0;document.documentElement.scrollTop=0}}
 const isField=e=>e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName);
-document.addEventListener('focusout',()=>setTimeout(()=>{if(!isField(document.activeElement))resetScroll()},80));
-window.visualViewport&&visualViewport.addEventListener('resize',()=>{if(visualViewport.height>innerHeight*0.85&&!isField(document.activeElement))resetScroll()});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!isField(document.activeElement)){resetScroll();heal()}},150));
+window.visualViewport&&visualViewport.addEventListener('resize',()=>{if(!isField(document.activeElement)){resetScroll();setTimeout(heal,100)}});
 addEventListener('scroll',()=>{if(!isField(document.activeElement))resetScroll()},{passive:true});
 function ask(q,yes,no='Cancel'){return new Promise(res=>{sheet(`<h2>${esc(q)}</h2><div class="actions"><button class="ghost" data-a="0">${esc(no)}</button><button class="primary" data-a="1">${esc(yes)}</button></div>`,el=>{$$('[data-a]',el).forEach(b=>b.onclick=()=>{closeSheet();res(b.dataset.a==='1')})})})}
 
@@ -644,7 +647,7 @@ views.settings=()=>header('Settings','Everything stays on this phone.')+`<main>
   <div class="row"><button class="dark" id="bDown">Save backup file</button><button id="bCopy">Copy backup</button></div>
   <label class="btn ghost" for="bIn" style="width:100%;margin-top:10px;border:2px solid var(--line)">Restore from a backup file</label><input type="file" id="bIn" accept=".json,application/json" hidden>
   </div><div class="row" style="margin-top:20px"><button class="danger" id="wipe">Erase everything</button></div>
-  <p class="mute small" style="margin:24px 0">Boulder diary · version 12 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
+  <p class="mute small" style="margin:24px 0">Boulder diary · version 13 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
 views.settings.mount=()=>{
   $$('[data-gn]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gn].name=e.value.trim()||'Grade';save()});
   $$('[data-gc]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gc].color=e.value;save()});
