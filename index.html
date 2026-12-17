@@ -20,7 +20,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;height:100vh;height:100dvh;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;position:fixed;inset:0;width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
 html{height:100%;overflow:hidden}
 #app{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:24px}
 h1,h2,h3{line-height:1.08;margin:0}
@@ -213,7 +213,13 @@ function toast(msg,ms=2600){$$('.toast').forEach(t=>t.remove());const t=document
 let sheetClose=null;
 function sheet(html,mount){closeSheet();const bg=document.createElement('div');bg.className='sheet-bg';bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;
   bg.addEventListener('click',e=>{if(e.target===bg)closeSheet()});document.body.append(bg);document.body.style.overflow='hidden';sheetClose=()=>{bg.remove();document.body.style.overflow=''};mount&&mount($('.sheet',bg));return $('.sheet',bg)}
-function closeSheet(){sheetClose&&sheetClose();sheetClose=null}
+function closeSheet(){sheetClose&&sheetClose();sheetClose=null;resetScroll()}
+/* iOS scrolls the whole page up when the keyboard opens and leaves it there; put it back */
+function resetScroll(){if(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.body.scrollTop=0;document.documentElement.scrollTop=0}}
+const isField=e=>e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName);
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!isField(document.activeElement))resetScroll()},80));
+window.visualViewport&&visualViewport.addEventListener('resize',()=>{if(visualViewport.height>innerHeight*0.85&&!isField(document.activeElement))resetScroll()});
+addEventListener('scroll',()=>{if(!isField(document.activeElement))resetScroll()},{passive:true});
 function ask(q,yes,no='Cancel'){return new Promise(res=>{sheet(`<h2>${esc(q)}</h2><div class="actions"><button class="ghost" data-a="0">${esc(no)}</button><button class="primary" data-a="1">${esc(yes)}</button></div>`,el=>{$$('[data-a]',el).forEach(b=>b.onclick=()=>{closeSheet();res(b.dataset.a==='1')})})})}
 
 function brofist(){$$('.bro').forEach(e=>e.remove());const b=document.createElement('div');b.className='bro';b.setAttribute('aria-live','polite');
@@ -659,7 +665,7 @@ views.settings.mount=()=>{
   $('#wipe').onclick=async()=>{if(await ask('Erase all sessions, climbs, routes and day details? This cannot be undone.','Erase everything')){const ks=await DB.keys();for(const k of ks)await DB.del(k);S=fresh();await save();location.hash='today';render();toast('Fresh start.')}}};
 
 /* ---------- router ---------- */
-function render(){clearInterval(ticker);anims.forEach(a=>a.run=false);anims=[];closeSheet();
+function render(){resetScroll();clearInterval(ticker);anims.forEach(a=>a.run=false);anims=[];closeSheet();
   const h=location.hash.slice(1)||'today';let v=h,arg=null;
   if(h.startsWith('route-')){v='route';arg=h.slice(6)}else if(h.startsWith('edit-')){v='edit';arg=h.slice(5)}else if(!views[h]){v='today'}
   const app=$('#app');app.innerHTML=views[v](arg);views[v].mount&&views[v].mount(arg);
