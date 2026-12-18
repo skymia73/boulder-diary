@@ -37,6 +37,9 @@ header.top .ridge{position:absolute;left:0;bottom:-1px;width:100%;height:84px;di
 .r1{fill:#8eaab0}.r2{fill:#4b6d72}.r3{fill:var(--bg)}.snow{fill:#fbfdfc}
 header.top .in{max-width:720px;margin:0 auto}
 header.top p{opacity:.92;font-size:17px;margin-top:8px}
+.brand{display:flex;align-items:center;gap:7px;margin:0 0 10px;opacity:.95}.brand svg{width:22px;height:22px;display:block}.brand span{font-weight:600;font-size:15px;letter-spacing:-.01em}.brand em{font-style:normal;font-size:9.5px;letter-spacing:.3em;color:#9fd3b8;margin-top:3px}
+.firstc{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:66;background:#0005;animation:up .25s}.firstc .card{background:#23424e;color:#fff;border-radius:28px;padding:26px 24px 22px;max-width:320px;width:86vw;text-align:center;box-shadow:0 16px 50px #0006;animation:broPop 4.2s ease forwards}.firstc .dot{width:54px;height:54px;border-radius:50%;margin:0 auto 12px;box-shadow:0 0 0 6px #ffffff22,0 0 0 14px #ffffff10}.firstc h2{margin:0;font-size:28px;font-weight:600;letter-spacing:-.02em}.firstc p{margin:8px 0 0;opacity:.9;font-size:16px}
+.askc{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:14px 16px 12px;border-radius:16px;z-index:61;width:min(92vw,360px);text-align:center;animation:up .25s;box-shadow:0 10px 30px #0004}.askc b{display:block;font-weight:600;margin-bottom:10px}.askc .r{display:flex;gap:8px}.askc button{flex:1;min-height:44px;border-radius:12px;font:inherit;font-weight:600;border:0}.askc .y{background:#9fd3b8;color:#1d2a2c}.askc .n{background:#ffffff22;color:inherit}
 button,.btn{font:inherit;font-weight:500;border:0;border-radius:14px;min-height:44px;padding:10px 16px;background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 button.primary{background:var(--brand);color:#fff}
@@ -89,7 +92,7 @@ nav.tabs a.on{color:var(--brand)}
 .steps{display:flex;gap:6px;margin:16px 0 8px}.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--brand)}
 .wiz{position:sticky;bottom:0;display:flex;gap:10px;background:var(--bg);padding:12px 0;margin-top:12px;z-index:2}.wiz>*{flex:1;min-height:52px}
 .bro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:65}
-.bro .card{background:var(--bg);color:var(--ink);border-radius:28px;padding:16px 28px 14px;box-shadow:0 12px 40px #0004;display:flex;flex-direction:column;align-items:center;animation:broPop 1.9s ease forwards}
+.bro .card{background:var(--bg);color:var(--ink);border-radius:28px;padding:18px 26px;box-shadow:0 12px 40px #0004;display:flex;flex-direction:column;align-items:center;animation:broPop 1.9s ease forwards}
 .bro .fists{display:flex;gap:0;animation:broHit .35s ease .42s}
 .bro .f{font-size:64px;line-height:1;display:inline-block}
 .bro .fl{animation:broL .45s cubic-bezier(.3,1.5,.5,1) both}.bro .fr{margin-left:-8px;animation:broR .45s cubic-bezier(.3,1.5,.5,1) both}
@@ -139,6 +142,7 @@ nav.tabs a.on{color:var(--brand)}
 .flexsp{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.setlogo{width:40px;height:40px}
 .shareimg{display:block;width:min(62%,260px);margin:14px auto 4px;border-radius:14px;box-shadow:0 8px 24px #0003}
 </style>
 </head>
@@ -232,7 +236,7 @@ addEventListener('scroll',()=>{if(!isField(document.activeElement))resetScroll()
 function ask(q,yes,no='Cancel'){return new Promise(res=>{sheet(`<h2>${esc(q)}</h2><div class="actions"><button class="ghost" data-a="0">${esc(no)}</button><button class="primary" data-a="1">${esc(yes)}</button></div>`,el=>{$$('[data-a]',el).forEach(b=>b.onclick=()=>{closeSheet();res(b.dataset.a==='1')})})})}
 
 function brofist(){$$('.bro').forEach(e=>e.remove());const b=document.createElement('div');b.className='bro';b.setAttribute('aria-live','polite');
-  b.innerHTML='<div class="card"><div class="fists"><span class="f fl" aria-hidden="true">🤜</span><span class="f fr" aria-hidden="true">🤛</span></div><b>Brofist!</b></div>';document.body.append(b);setTimeout(()=>b.remove(),1950)}
+  b.innerHTML='<div class="card"><div class="fists"><span class="f fl" aria-hidden="true">🤜</span><span class="f fr" aria-hidden="true">🤛</span></div></div>';document.body.append(b);setTimeout(()=>b.remove(),1950)}
 function confetti(colors,N=140){if(reduce)return;const c=$('#fx'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight;const ps=Array.from({length:N},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.55,vx:(Math.random()-.5)*14,vy:-Math.random()*16-6,r:Math.random()*6+4,c:colors[Math.floor(Math.random()*colors.length)],a:Math.random()*6}));
   let f=0;(function step(){x.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++f<110)requestAnimationFrame(step);else x.clearRect(0,0,W,H)})()}
 
@@ -240,7 +244,17 @@ function confetti(colors,N=140){if(reduce)return;const c=$('#fx'),x=c.getContext
 const views={};
 let anims=[],ticker=null;
 const RIDGE='<svg class="ridge" viewBox="0 0 720 120" preserveAspectRatio="none" aria-hidden="true"><path class="r1" d="M0 80L60 52L110 70L190 20L260 65L330 34L400 72L480 26L560 66L640 40L720 70V120H0Z"/><path class="snow" d="M171 36L190 20L210 38L199 33L190 40L181 33Z M313 46L330 34L348 48L338 44L330 49L322 44Z M460 41L480 26L501 43L490 38L480 45L470 38Z"/><path class="r2" d="M0 96L80 64L150 88L230 56L320 92L420 62L510 94L600 68L720 96V120H0Z"/><path class="snow" d="M213 70L230 56L247 71L238 67L230 73L222 67Z M403 76L420 62L437 77L428 73L420 79L412 73Z"/><path class="r3" d="M0 112L120 101L260 110L420 99L580 110L720 103V120H0Z"/></svg>';
-function header(title,sub){return `<header class="top"><div class="in"><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</div>${RIDGE}</header>`}
+/* logo: b and d back to back form one boulder, split by a crack, with three holds */
+const LOGO_P={b1:'M8 4L22 4L22 34Q30 26 44 26L44 90L22 90Q8 90 8 76Z',b2:'M44 26Q62 26 66 46Q70 60 66 74Q60 90 44 90Z',d1:'M96 4L82 4L82 34Q74 26 60 26L60 90L82 90Q96 90 96 76Z',d2:'M60 26Q42 26 38 46Q34 60 38 74Q44 90 60 90Z',cr:'M52 24L50 40L54 52L49 66L53 78L51 92'};
+const LOGO_H=[[30,62,5,'#ffd60a'],[76,50,5,'#1f6fff'],[72,74,4,'#22a447']];
+function logoMark(fg,acc,crack,cls=''){return `<svg class="${cls}" viewBox="4 0 96 96" aria-hidden="true"><path d="${LOGO_P.b1}" fill="${fg}"/><path d="${LOGO_P.b2}" fill="${fg}"/><path d="${LOGO_P.d1}" fill="${acc}"/><path d="${LOGO_P.d2}" fill="${acc}"/><path d="${LOGO_P.cr}" stroke="${crack}" stroke-width="3" fill="none" stroke-linejoin="round"/>${LOGO_H.map(([x,y,r,c])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('')}</svg>`}
+function drawLogo(x,cx,base,h,fg,acc,crack){/* mark + "boulder DIARY" centered at cx, bottom at base, mark height h */
+  const k=h/96,F=(w,px)=>`${w} ${px}px Manrope, system-ui, sans-serif`;x.save();x.font=F(600,h*.62);const tw=x.measureText('boulder').width,gap=h*.28,mw=96*k,tot=mw+gap+tw,l=cx-tot/2;
+  x.save();x.translate(l-4*k,base-h);x.scale(k,k);[['b1',fg],['b2',fg],['d1',acc],['d2',acc]].forEach(([n,c])=>{x.fillStyle=c;x.fill(new Path2D(LOGO_P[n]))});
+  x.strokeStyle=crack;x.lineWidth=3;x.lineJoin='round';x.stroke(new Path2D(LOGO_P.cr));LOGO_H.forEach(([a,b,r,c])=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill()});x.restore();
+  x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle=fg;x.fillText('boulder',l+mw+gap,base-h*.38);
+  x.fillStyle=acc;x.font=F(500,h*.24);if('letterSpacing' in x)x.letterSpacing=(h*.08)+'px';x.fillText('DIARY',l+mw+gap+1,base-h*.02);x.restore()}
+function header(title,sub){return `<header class="top"><div class="in"><div class="brand">${logoMark('#fff','#9fd3b8','#23424e')}<span>boulder</span><em>DIARY</em></div><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</div>${RIDGE}</header>`}
 
 function encouragement(){const t=todayS(),wk=weekStart(t),lastWk=addDays(wk,-7);
   const sendsThis=S.climbs.filter(c=>c.sent&&c.date>=wk).length,sendsLast=S.climbs.filter(c=>c.sent&&c.date>=lastWk&&c.date<wk).length;
@@ -288,10 +302,20 @@ const toggle=(a,v)=>{const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)};
 const tagPick=(k,list,sel)=>`<div class="tp">${list.map(t=>`<button type="button" data-${k}="${t}" class="${sel.includes(t)?'on':''}">${t}</button>`).join('')}</div>`;
 /* usual grade: median of your last 30 climbs from the last 60 days (needs 4+) */
 function typicalGrade(){const lo=addDays(todayS(),-60),r=S.climbs.filter(c=>c.date>=lo).sort((a,b)=>b.ts-a.ts).slice(0,30);if(r.length<4)return null;const x=r.map(c=>gi(c.grade)).filter(i=>i>=0).sort((a,b)=>a-b);return x.length?x[Math.floor(x.length/2)]:null}
+/* after a send of a grade new to the diary: was it really the first ever? */
+function askFirstEver(rec){$$('.askc').forEach(e=>e.remove());$$('.toast').forEach(t=>t.remove());const g=G(rec.grade),k=document.createElement('div');k.className='askc';
+  k.innerHTML=`<b>Was this your first ever ${esc(g.name)} climb?</b><div class="r"><button class="n">No</button><button class="y">Yes, first ever!</button></div>`;document.body.append(k);
+  const done=v=>{clearTimeout(tm);k.remove();const c=S.climbs.find(z=>z.id===rec.id);if(c){c.firstEver=v;save()}if(v)firstEverParty(g)};
+  const tm=setTimeout(()=>k.remove(),15000);k.querySelector('.y').onclick=()=>done(true);k.querySelector('.n').onclick=()=>done(false)}
+function firstEverParty(g){$$('.firstc').forEach(e=>e.remove());const cols=[g.color,g.color,'#ffffff','#ffd60a','#e8845a','#9ec5d6','#6fcf9f'];
+  const m=[`Your first ever ${g.name}! You should be really proud.`,`First ${g.name} ever. That is a milestone, and it is all yours.`,`A brand new grade: ${g.name}! Today you climbed something you never had before.`][Math.floor(Math.random()*3)];
+  const b=document.createElement('div');b.className='firstc';b.setAttribute('role','alert');b.innerHTML=`<div class="card"><div class="dot" style="background:${g.color}"></div><h2>First ever ${esc(g.name)}!</h2><p>${esc(m)}</p><div style="font-size:40px;margin-top:12px" aria-hidden="true">🤜🤛</div></div>`;
+  document.body.append(b);b.onclick=()=>b.remove();setTimeout(()=>b.remove(),4200);
+  confetti(cols,320);setTimeout(()=>confetti(cols,260),550);setTimeout(()=>confetti(cols,220),1100)}
 function sendMsg(rec,typ,firstOfGrade,newHardest){const g=G(rec.grade),i=gi(rec.grade),u=typ==null?null:S.grades[typ],att=rec.att||1,hard=rec.feel==='Hard'||rec.feel==='Brutal',pick=a=>a[Math.floor(Math.random()*a.length)];
   if(!rec.sent){if(u&&i>typ)return pick([`A ${g.name} when you usually climb ${u.name}. Trying it takes guts!`,`Reaching up to ${g.name} is how progress starts. Good tries.`]);return pick(['Every try teaches your body the moves.','Projects are where the fun lives.','Good tries. It will go.'])}
-  if(newHardest)return `New hardest grade: a ${g.name}! Take a moment to enjoy this one.`;
-  if(firstOfGrade)return `Your first ${g.name} send. Remember this one!`;
+  if(newHardest)return `New hardest grade in your diary: a ${g.name}! Take a moment to enjoy this one.`;
+  if(firstOfGrade)return `Your first ${g.name} in the diary. Remember this one!`;
   let m;if(!u)m=att===1?'Flashed it!':'Sent! Nicely done.';
   else if(i>typ)m=pick([`A ${g.name}! That is above your usual ${u.name}. Big step up!`,`Wow, ${g.name}! You mostly climb ${u.name} lately, so this is something special.`]);
   else if(i===typ)m=pick([`Another solid ${g.name}. Steady and strong.`,`${g.name} sent. This is your zone and you are owning it.`]);
@@ -328,7 +352,8 @@ function climbSheet(c,opts={}){const isNew=!c.id;const d={grade:c.grade||opts.gr
         const hardest=Math.max(-1,...S.climbs.filter(z=>z.sent).map(z=>gi(z.grade)));
         const typ=typicalGrade();const rec={id:uid(),sid:s.id,date:s.date,ts:Date.now(),...d};delete rec.tagsOpen;S.climbs.push(rec);save();closeSheet();render();
         const above=typ!=null&&gi(d.grade)>typ,newH=firstOfGrade&&gi(d.grade)>hardest&&hardest>=0;
-        if(d.sent){const g=G(d.grade);confetti([g.color,'#ffffff','#e8845a','#9ec5d6','#6fcf9f'],above||newH?260:140);brofist();setTimeout(()=>toast(sendMsg(rec,typ,firstOfGrade,newH),4600),150)}
+        if(d.sent){const g=G(d.grade);confetti([g.color,'#ffffff','#e8845a','#9ec5d6','#6fcf9f'],above||newH?260:140);brofist();setTimeout(()=>toast(sendMsg(rec,typ,firstOfGrade,newH),4600),150);
+          if(firstOfGrade&&!(typ!=null&&gi(d.grade)<typ))setTimeout(()=>askFirstEver(rec),3300)}
         else toast(sendMsg(rec,typ,false,false),3600)}
       else{Object.assign(c,d);delete c.tagsOpen;save();closeSheet();render();toast('Saved')}}};
   sheet('',draw)}
@@ -385,8 +410,9 @@ async function shareCanvas(s){
   /* highlight of the day, gentle and true */
   const before=S.climbs.filter(c=>c.sent&&(c.date<s.date||(c.date===s.date&&c.sid!==s.id&&c.ts<(sent[0]||{}).ts)));
   const hard=sent.length?sent.reduce((m,c)=>gi(c.grade)>gi(m.grade)?c:m):null;
+  const firsts=[...new Set(sent.filter(c=>c.firstEver).sort((a,b)=>gi(b.grade)-gi(a.grade)).map(c=>c.grade))];
   let sub='';
-  if(hard&&!before.some(c=>c.grade===hard.grade))sub=`First ${G(hard.grade).name.toLowerCase()} ever. Big day.`;
+  if(firsts.length)sub=`First ever ${G(firsts[0]).name.toLowerCase()}. Big day.`;
   else if(hard&&before.length&&gi(hard.grade)>Math.max(...before.map(c=>gi(c.grade))))sub=`New hardest grade: ${G(hard.grade).name}.`;
   else if(flashes>=2)sub=`${flashes} flashes. Smooth.`;
   else if(sent.length)sub=`Hardest top: ${G(hard.grade).name}.`;
@@ -409,7 +435,8 @@ async function shareCanvas(s){
   let rows=Object.keys(by).sort((a,b)=>gi(a)-gi(b));if(rows.length>5)rows=rows.slice(-5);
   let y=sky+6;const rh=rows.length>4?30:34;
   rows.forEach(id=>{const g=G(id),r=by[id],cy=y+rh/2;x.fillStyle='#1d2a2c';x.font=F(400,14);x.textBaseline='middle';x.fillText(g.name,18,cy);
-    const dots=[...Array(r.t).fill(1),...Array(r.p).fill(0)],max=9,show=dots.slice(0,max);let dx=252-7;
+    if(firsts.includes(id)){const nw=x.measureText(g.name).width,t='FIRST EVER';x.font=F(700,8.5);const bw=x.measureText(t).width+12;x.fillStyle=g.color;x.beginPath();x.roundRect(26+nw,cy-8,bw,16,8);x.fill();x.fillStyle=['#f4f4f2','#ffd60a','#ffffff'].includes((g.color||'').toLowerCase())?'#1d2a2c':'#fff';x.fillText(t,32+nw,cy+.5);x.font=F(400,14)}
+    const dots=[...Array(r.t).fill(1),...Array(r.p).fill(0)],max=firsts.includes(id)?5:9,show=dots.slice(0,max);let dx=252-7;
     if(dots.length>max){x.fillStyle='#5a6a68';x.font=F(500,12);x.textAlign='right';x.fillText('+'+(dots.length-max),252,cy);x.textAlign='left';dx-=x.measureText('+'+(dots.length-max)).width+8}
     show.slice().reverse().forEach(f=>{x.beginPath();x.arc(dx,cy,7,0,7);if(f){x.fillStyle=g.color;x.fill();x.strokeStyle='rgba(0,0,0,.14)';x.lineWidth=1;x.stroke()}else{x.strokeStyle=g.color;x.lineWidth=2;x.beginPath();x.arc(dx,cy,6,0,7);x.stroke()}dx-=18});
     y+=rh;x.fillStyle='#dfe5df';x.fillRect(18,y-.5,234,1)});
@@ -423,7 +450,7 @@ async function shareCanvas(s){
   const extra=[flashes?plural(flashes,'flash').replace('flashs','flashes'):'',s.fun?`fun ${s.fun}/5`:'',st>1?`${st} weeks in a row`:''].filter(Boolean).join(' · ');
   x.fillStyle='#5a6a68';x.font=F(400,12);x.textAlign='center';if(extra)x.fillText(extra,W/2,by0+86,W-36);
   /* footer */
-  x.fillStyle='rgba(29,42,44,.6)';x.font=F(500,11);x.fillText('Boulder diary',W/2,H-18);x.textAlign='left';
+  x.textAlign='left';drawLogo(x,W/2,H-14,24,'#1d2a2c','#3b7a5f','#f5f7f4');
   return cv}
 
 async function shareSheet(s,msg){
@@ -721,7 +748,7 @@ views.settings=()=>header('Settings','Everything stays on this phone.')+`<main>
   <div class="seg">${Object.entries(FITS).map(([k,v])=>`<button data-fit="${k}" class="${getFit()===k?'on':''}">${v}</button>`).join('')}</div>
   <details style="margin-top:8px"><summary>Screen details for Claude</summary><pre id="diag" class="small" style="white-space:pre-wrap;margin:0"></pre></details></div>
   <div class="row" style="margin-top:20px"><button class="danger" id="wipe">Erase everything</button></div>
-  <p class="mute small" style="margin:24px 0">Boulder diary · version 16 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
+  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('var(--ink)','var(--brand)','var(--bg)','setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 17 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
 views.settings.mount=()=>{
   $$('[data-gn]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gn].name=e.value.trim()||'Grade';save()});
   $$('[data-gc]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gc].color=e.value;save()});
