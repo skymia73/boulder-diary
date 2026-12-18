@@ -139,6 +139,7 @@ nav.tabs a.on{color:var(--brand)}
 .flexsp{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.shareimg{display:block;width:min(62%,260px);margin:14px auto 4px;border-radius:14px;box-shadow:0 8px 24px #0003}
 </style>
 </head>
 <body>
@@ -341,7 +342,7 @@ function endSheet(s){const d={fun:s.fun||null,end:hm(new Date()),note:s.note||''
     $$('[data-fun]',el).forEach(b=>b.onclick=()=>{d.fun=+b.dataset.fun;d.end=$('#eEnd',el).value;d.note=$('#eNote',el).value;draw()});
     $('[data-x]',el).onclick=closeSheet;
     $('[data-ok]',el).onclick=()=>{s.end=$('#eEnd',el).value||hm(new Date());s.note=$('#eNote',el).value;s.fun=d.fun;save();closeSheet();render();
-      const n=sessClimbs(s.id).filter(c=>c.sent).length;toast(n?`${plural(n,'send')} in ${fmtDur(mins(s.start,s.end))}. Proud of you.`:`${fmtDur(mins(s.start,s.end))} on the wall. That counts.`,3500)}};draw()})}
+      const n=sessClimbs(s.id).filter(c=>c.sent).length;shareSheet(s,n?`${plural(n,'send')} in ${fmtDur(mins(s.start,s.end))}. Proud of you.`:`${fmtDur(mins(s.start,s.end))} of climbing. That counts.`)}};draw()})}
 
 function sessionSheet(s){const isNew=!s;const d=s?{...s}:{date:todayS(),start:'18:00',end:'20:00',fun:null,note:''};
   sheet('',el=>{const draw=()=>{el.innerHTML=`<div class="grab"></div><h2>${isNew?'Add a session':'Edit session'}</h2>
@@ -374,6 +375,69 @@ function daySheet(date){const d=JSON.parse(JSON.stringify(S.days[date]||{}));d.m
     $('[data-x]',el).onclick=closeSheet;$('[data-ok]',el).onclick=()=>{grab();S.days[date]=d;save();closeSheet();render();toast('Saved')}};draw()})}
 
 /* ---- history ---- */
+/* ---------- share picture: 1080x1920 story card, drawn on a canvas ---------- */
+async function shareCanvas(s){
+  const W=270,H=480,K=4,cv=document.createElement('canvas');cv.width=W*K;cv.height=H*K;const x=cv.getContext('2d');x.scale(K,K);
+  try{await Promise.all(['300','400','500','600'].map(w=>document.fonts.load(w+' 20px Manrope')))}catch(e){}
+  const F=(w,px)=>`${w} ${px}px Manrope, system-ui, sans-serif`;
+  const cl=sessClimbs(s.id),sent=cl.filter(c=>c.sent),tries=cl.reduce((a,c)=>a+(+c.att||1),0),flashes=sent.filter(c=>(+c.att||1)===1).length;
+  const dur=mins(s.start,s.end||hm(new Date()));
+  /* highlight of the day, gentle and true */
+  const before=S.climbs.filter(c=>c.sent&&(c.date<s.date||(c.date===s.date&&c.sid!==s.id&&c.ts<(sent[0]||{}).ts)));
+  const hard=sent.length?sent.reduce((m,c)=>gi(c.grade)>gi(m.grade)?c:m):null;
+  let sub='';
+  if(hard&&!before.some(c=>c.grade===hard.grade))sub=`First ${G(hard.grade).name.toLowerCase()} ever. Big day.`;
+  else if(hard&&before.length&&gi(hard.grade)>Math.max(...before.map(c=>gi(c.grade))))sub=`New hardest grade: ${G(hard.grade).name}.`;
+  else if(flashes>=2)sub=`${flashes} flashes. Smooth.`;
+  else if(sent.length)sub=`Hardest top: ${G(hard.grade).name}.`;
+  else if(cl.length)sub='Projects in progress. Every try counts.';
+  else sub='Showed up and moved. That counts.';
+  const today=s.date===todayS();
+  const head=sent.length?`${plural(sent.length,'top')}${today?' today':''}`:(today?'Climbed today':'Session done');
+  const dateTxt=pd(s.date).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  /* sky */
+  const sky=175;x.fillStyle='#f5f7f4';x.fillRect(0,0,W,H);x.fillStyle='#23424e';x.fillRect(0,0,W,sky);
+  x.fillStyle='rgba(255,255,255,.8)';x.font=F(400,11);x.fillText(dateTxt,18,34);
+  x.fillStyle='#fff';let hs=30;x.font=F(600,hs);while(x.measureText(head).width>W-36&&hs>18){hs--;x.font=F(600,hs)}x.fillText(head,18,68);
+  x.fillStyle='rgba(255,255,255,.86)';x.font=F(400,14);x.fillText(sub,18,92,W-36);
+  /* ridge, same shapes as the app header */
+  x.save();x.translate(0,sky-70);x.scale(W/360,70/120);
+  [['#8eaab0','M0 80L40 52L80 70L130 20L180 65L230 34L280 72L320 30L360 60V120H0Z'],['#fbfdfc','M118 31L130 20L143 33L136 29L130 35L124 29Z M309 40L320 30L332 42L326 38L320 44L314 38Z'],
+   ['#4b6d72','M0 96L60 64L110 88L170 56L240 92L300 62L360 92V120H0Z'],['#f5f7f4','M0 112L90 101L190 110L290 99L360 106V121H0Z']].forEach(([c,d])=>{x.fillStyle=c;x.fill(new Path2D(d))});x.restore();
+  /* grade rows: filled dot = top, ring = tried, easiest first */
+  const by={};cl.forEach(c=>{(by[c.grade]=by[c.grade]||{t:0,p:0});c.sent?by[c.grade].t++:by[c.grade].p++});
+  let rows=Object.keys(by).sort((a,b)=>gi(a)-gi(b));if(rows.length>5)rows=rows.slice(-5);
+  let y=sky+6;const rh=rows.length>4?30:34;
+  rows.forEach(id=>{const g=G(id),r=by[id],cy=y+rh/2;x.fillStyle='#1d2a2c';x.font=F(400,14);x.textBaseline='middle';x.fillText(g.name,18,cy);
+    const dots=[...Array(r.t).fill(1),...Array(r.p).fill(0)],max=9,show=dots.slice(0,max);let dx=252-7;
+    if(dots.length>max){x.fillStyle='#5a6a68';x.font=F(500,12);x.textAlign='right';x.fillText('+'+(dots.length-max),252,cy);x.textAlign='left';dx-=x.measureText('+'+(dots.length-max)).width+8}
+    show.slice().reverse().forEach(f=>{x.beginPath();x.arc(dx,cy,7,0,7);if(f){x.fillStyle=g.color;x.fill();x.strokeStyle='rgba(0,0,0,.14)';x.lineWidth=1;x.stroke()}else{x.strokeStyle=g.color;x.lineWidth=2;x.beginPath();x.arc(dx,cy,6,0,7);x.stroke()}dx-=18});
+    y+=rh;x.fillStyle='#dfe5df';x.fillRect(18,y-.5,234,1)});
+  x.textBaseline='alphabetic';
+  if(!rows.length){x.fillStyle='#5a6a68';x.font=F(400,14);x.fillText('A calm day on the wall.',18,y+28);y+=44}
+  /* stat boxes */
+  const by0=Math.max(y+18,300),bw=[101,60,60],lab=['session duration','tops','tries'],val=[fmtDur(dur),String(sent.length),String(tries)];let bx=18;
+  bw.forEach((w,i)=>{x.fillStyle='#e9eee9';x.beginPath();x.roundRect(bx,by0,w,62,12);x.fill();x.fillStyle='#1d2a2c';x.font=F(500,20);x.fillText(val[i],bx+9,by0+30,w-14);
+    x.fillStyle='rgba(29,42,44,.72)';x.font=F(400,10.5);x.fillText(lab[i],bx+9,by0+50,w-12);bx+=w+6});
+  const st=today||s.date>=addDays(todayS(),-6)?weekStreak():0;
+  const extra=[flashes?plural(flashes,'flash').replace('flashs','flashes'):'',s.fun?`fun ${s.fun}/5`:'',st>1?`${st} weeks in a row`:''].filter(Boolean).join(' · ');
+  x.fillStyle='#5a6a68';x.font=F(400,12);x.textAlign='center';if(extra)x.fillText(extra,W/2,by0+86,W-36);
+  /* footer */
+  x.fillStyle='rgba(29,42,44,.6)';x.font=F(500,11);x.fillText('Boulder diary',W/2,H-18);x.textAlign='left';
+  return cv}
+
+async function shareSheet(s,msg){
+  const cv=await shareCanvas(s),url=cv.toDataURL('image/png'),blob=await new Promise(r=>cv.toBlob(r,'image/png')),
+    file=new File([blob],`boulder-${s.date}.png`,{type:'image/png'}),canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+  sheet('',el=>{el.innerHTML=`<div class="grab"></div><h2>Share your session</h2><p class="mute">${esc(msg||'Story size, ready for Instagram, Messenger or your photos.')}</p>
+    <img class="shareimg" src="${url}" alt="Session summary picture">
+    <div class="actions">${canShare?'<button class="primary" data-sh>Share or save</button>':'<button class="primary" data-dl>Save picture</button>'}<button class="ghost" data-x>Close</button></div>
+    ${canShare?'<p class="mute small" style="text-align:center;margin-top:8px">In the share menu, pick Instagram, Messenger, or Save Image.</p>':''}`;
+    $('[data-x]',el).onclick=closeSheet;
+    const dl=()=>{const a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove()};
+    if(canShare)$('[data-sh]',el).onclick=async()=>{try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')dl()}};
+    else $('[data-dl]',el).onclick=dl})}
+
 views.history=()=>{const ss=sortedSessions();let h=header('History',ss.length?`${plural(ss.length,'session')}, ${plural(S.climbs.filter(c=>c.sent).length,'send')} so far.`:'Your sessions will show up here.')+'<main><div class="row" style="margin-top:16px"><button class="dark" id="addSess">Add an earlier session</button></div>';
   if(!ss.length)h+='<div class="empty">Nothing yet. Start a session on the Today tab, or add one from the past.</div>';
   ss.forEach(s=>{const cl=sessClimbs(s.id),dy=S.days[s.date]||{},cd=cycleDay(s.date);
@@ -382,12 +446,13 @@ views.history=()=>{const ss=sortedSessions();let h=header('History',ss.length?`$
     ${[dy.water?`${((dy.water)*S.glass/1000).toFixed(1)} L water`:'',dy.sleep?`${dy.sleep}h sleep`:'',dy.mood?`mood ${MOODS[dy.mood-1].toLowerCase()}`:'',cd?`cycle day ${cd}`:''].filter(Boolean).length?`<p class="mute small">${[dy.water?`${((dy.water)*S.glass/1000).toFixed(1)} L water`:'',dy.sleep?`${dy.sleep}h sleep`:'',dy.mood?`mood ${MOODS[dy.mood-1].toLowerCase()}`:'',cd?`cycle day ${cd}`:''].filter(Boolean).join(' · ')}</p>`:''}
     ${s.note?`<p class="small">${esc(s.note)}</p>`:''}
     <div>${cl.map(climbRow).join('')}</div>
-    <div class="row" style="margin-top:8px"><button class="primary" data-add="${esc(s.id)}">Add climb</button><button data-edit="${esc(s.id)}">Edit</button><button data-day="${esc(s.date)}">Day</button></div></div>`});
+    <div class="row" style="margin-top:8px"><button class="primary" data-add="${esc(s.id)}">Add climb</button><button data-edit="${esc(s.id)}">Edit</button><button data-day="${esc(s.date)}">Day</button>${s.end?`<button data-share="${esc(s.id)}">Share</button>`:''}</div></div>`});
   return h+'</main>'};
 views.history.mount=()=>{$('#addSess').onclick=()=>sessionSheet(null);
   $$('[data-add]').forEach(b=>b.onclick=()=>climbSheet({},{sid:b.dataset.add}));
   $$('[data-edit]').forEach(b=>b.onclick=()=>sessionSheet(S.sessions.find(s=>s.id===b.dataset.edit)));
   $$('[data-day]').forEach(b=>b.onclick=()=>daySheet(b.dataset.day));
+  $$('[data-share]').forEach(b=>b.onclick=()=>shareSheet(S.sessions.find(s=>s.id===b.dataset.share)));
   $$('[data-climb]').forEach(b=>b.onclick=()=>climbSheet(S.climbs.find(c=>c.id===b.dataset.climb)))};
 
 /* ---------- route visuals ---------- */
@@ -656,7 +721,7 @@ views.settings=()=>header('Settings','Everything stays on this phone.')+`<main>
   <div class="seg">${Object.entries(FITS).map(([k,v])=>`<button data-fit="${k}" class="${getFit()===k?'on':''}">${v}</button>`).join('')}</div>
   <details style="margin-top:8px"><summary>Screen details for Claude</summary><pre id="diag" class="small" style="white-space:pre-wrap;margin:0"></pre></details></div>
   <div class="row" style="margin-top:20px"><button class="danger" id="wipe">Erase everything</button></div>
-  <p class="mute small" style="margin:24px 0">Boulder diary · version 15 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
+  <p class="mute small" style="margin:24px 0">Boulder diary · version 16 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
 views.settings.mount=()=>{
   $$('[data-gn]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gn].name=e.value.trim()||'Grade';save()});
   $$('[data-gc]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gc].color=e.value;save()});
