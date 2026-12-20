@@ -289,7 +289,7 @@ views.today=()=>{const t=todayS(),a=activeSession(),wk=weekStart(t);
       <div class="fig"><b>${streak}</b><span>${streak===1?'week':'weeks'} in a row</span>${streak?'<em>a missed week won’t break it</em>':''}</div></div>`;
   h+=`<h2>Your day</h2><div class="card"><div class="flexsp"><div><b>Water</b><div class="mute small">${plural(d.water||0,'glass').replace('glasss','glasses')} · ${L} L</div></div>
       <div class="stepper"><button id="wMinus" aria-label="One glass less">−</button><output>${d.water||0}</output><button id="wPlus" class="primary" aria-label="One glass more">+</button></div></div>
-      <p class="mute small" style="margin-top:12px">${[d.sleep?`Slept ${d.sleep}h`:'',d.mood?`Mood: ${MOODS[d.mood-1]}`:'',cd?`Cycle day ${cd}`:'',(d.meals&&Object.values(d.meals).some(Boolean))?'Meals logged':''].filter(Boolean).join(' · ')||'Sleep, mood, meals and cycle day are optional.'}</p>
+      <p class="mute small" style="margin-top:12px">${[d.sleep?`Slept ${d.sleep}h`:'',d.mood?`Mood: ${MOODS[d.mood-1]}`:'',cd?`Cycle day ${cd}`:'',(d.meals&&Object.values(d.meals).some(Boolean))?'Meals logged':''].filter(Boolean).join(' · ')||'Sleep, mood and meals are optional.'}</p>
       <button class="ghost" style="width:100%;margin-top:8px" id="dayBtn">Sleep, meals, mood</button></div>`;
   return h+'</main>'};
 views.today.mount=()=>{const t=todayS(),a=activeSession();
@@ -766,7 +766,7 @@ views.settings=()=>header('Settings','Everything stays on this phone.')+`<main>
   <div class="seg">${Object.entries(FITS).map(([k,v])=>`<button data-fit="${k}" class="${getFit()===k?'on':''}">${v}</button>`).join('')}</div>
   <details style="margin-top:8px"><summary>Screen details</summary><pre id="diag" class="small" style="white-space:pre-wrap;margin:0"></pre></details></div>
   <div class="row" style="margin-top:20px"><button class="danger" id="wipe">Erase everything</button></div>
-  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('var(--ink)','var(--brand)','var(--bg)','setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 19 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
+  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('var(--ink)','var(--brand)','var(--bg)','setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 20 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
 views.settings.mount=()=>{
   $$('[data-gn]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gn].name=e.value.trim()||'Grade';save()});
   $$('[data-gc]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gc].color=e.value;save()});
