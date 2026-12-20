@@ -142,6 +142,8 @@ nav.tabs a.on{color:var(--brand)}
 .flexsp{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{min-height:36px;padding:0 14px;border-radius:999px;font-size:14px;background:var(--card);border:1px solid var(--line)}.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;max-height:330px;overflow-y:auto;padding:2px}.rpick button{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px;border-radius:14px;background:var(--card);border:2px solid transparent;text-align:left;min-height:0;font-weight:500}.rpick button.on{background:var(--card);color:var(--ink);border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 25%,transparent)}.rpick canvas{width:100%;border-radius:9px;display:block;background:var(--wall);aspect-ratio:3/4;object-fit:cover}.rpick span{display:flex;align-items:center;gap:5px;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rpick em{font-style:normal;font-size:11px;color:var(--mute)}
 .setlogo{width:40px;height:40px}
 .shareimg{display:block;width:min(62%,260px);margin:14px auto 4px;border-radius:14px;box-shadow:0 8px 24px #0003}
 </style>
@@ -194,7 +196,9 @@ const STYLES=['Slab','Vertical','Overhang','Roof','Dyno','Traverse','Compression
 const FEELS=['Easy','Good','Hard','Brutal'];
 const FUN=['Meh','Okay','Fun','Great','Best day'];
 const MOODS=['Low','Meh','Okay','Good','Great'];
-const fresh=()=>({v:1,grades:DEFAULT_GRADES.map(([name,color])=>({id:uid(),name,color})),sessions:[],climbs:[],routes:[],days:{},periodStart:'',cycleLen:28,glass:250});
+const fresh=()=>({v:1,grades:DEFAULT_GRADES.map(([name,color])=>({id:uid(),name,color})),sessions:[],climbs:[],routes:[],days:{},glass:250});
+/* cycle tracking was removed: clear anything stored earlier */
+function dropCycle(st){delete st.periodStart;delete st.cycleLen;Object.values(st.days||{}).forEach(d=>{if(d)delete d.cycle});return st}
 let S=fresh();
 const save=()=>DB.set('state',S);
 
@@ -205,9 +209,9 @@ const sessClimbs=sid=>S.climbs.filter(c=>c.sid===sid);
 const activeSession=()=>S.sessions.find(s=>!s.end&&s.date===todayS())||null;
 const sortedSessions=()=>[...S.sessions].sort((a,b)=>(b.date+(b.start||'')).localeCompare(a.date+(a.start||'')));
 
-/* cycle day: typed value wins, else counted from the last period start (rough) */
-function cycleDay(date){const d=S.days[date];if(d&&d.cycle)return +d.cycle;if(!S.periodStart||date<S.periodStart)return null;const n=Math.round((pd(date)-pd(S.periodStart))/864e5);return n%(S.cycleLen||28)+1}
-function phase(date){const c=cycleDay(date);if(!c)return null;const L=S.cycleLen||28;if(c<=5)return'Period';if(c<L-16)return'Follicular';if(c<=L-12)return'Ovulation';return'Luteal'}
+/* cycle tracking removed in v19; kept as stubs so older code paths stay quiet */
+function cycleDay(date){return null}
+function phase(date){return null}
 
 /* forgiving streak: weeks in a row with a session, one empty week in between is forgiven */
 function weekStreak(){const weeks=new Set(S.sessions.map(s=>weekStart(s.date)));let w=weekStart(todayS()),n=0,gap=0;if(!weeks.has(w))w=addDays(w,-7);
@@ -286,7 +290,7 @@ views.today=()=>{const t=todayS(),a=activeSession(),wk=weekStart(t);
   h+=`<h2>Your day</h2><div class="card"><div class="flexsp"><div><b>Water</b><div class="mute small">${plural(d.water||0,'glass').replace('glasss','glasses')} · ${L} L</div></div>
       <div class="stepper"><button id="wMinus" aria-label="One glass less">−</button><output>${d.water||0}</output><button id="wPlus" class="primary" aria-label="One glass more">+</button></div></div>
       <p class="mute small" style="margin-top:12px">${[d.sleep?`Slept ${d.sleep}h`:'',d.mood?`Mood: ${MOODS[d.mood-1]}`:'',cd?`Cycle day ${cd}`:'',(d.meals&&Object.values(d.meals).some(Boolean))?'Meals logged':''].filter(Boolean).join(' · ')||'Sleep, mood, meals and cycle day are optional.'}</p>
-      <button class="ghost" style="width:100%;margin-top:8px" id="dayBtn">Sleep, meals, mood, cycle</button></div>`;
+      <button class="ghost" style="width:100%;margin-top:8px" id="dayBtn">Sleep, meals, mood</button></div>`;
   return h+'</main>'};
 views.today.mount=()=>{const t=todayS(),a=activeSession();
   if(a){const tick=()=>{const el=$('#timer');if(!el)return;const s0=a.startTs||pd(a.date).getTime()+mins('00:00',a.start)*6e4;const m=Math.max(0,Math.floor((Date.now()-s0)/1000));el.textContent=`${Math.floor(m/3600)}:${pad(Math.floor(m/60)%60)}`+(m<3600?`:${pad(m%60)}`:'')};tick();ticker=setInterval(tick,1000);
@@ -323,11 +327,20 @@ function sendMsg(rec,typ,firstOfGrade,newHardest){const g=G(rec.grade),i=gi(rec.
   else m=pick([`A relaxed ${g.name}. A smooth one is good for the soul.`,`Nice ${g.name}. Flow climbing counts too.`]);
   if(att===1)m+=' And on the first try!';else if(att>=4)m+=` ${att} tries and you stayed with it.`;else if(hard)m+=' It felt tough and you still sent it.';
   return m}
-function climbSheet(c,opts={}){const isNew=!c.id;const d={grade:c.grade||opts.grade||lastGrade||S.grades[0].id,sent:c.sent??true,att:c.att||1,feel:c.feel||'Good',love:!!c.love,rid:c.rid||opts.rid||'',note:c.note||'',hts:[...(c.hts||S.routes.find(r=>r.id===(c.rid||opts.rid))?.hts||[])],sts:[...(c.sts||S.routes.find(r=>r.id===(c.rid||opts.rid))?.sts||[])],tagsOpen:false};
-  const draw=el=>{const rs=S.routes.filter(r=>r.grade===d.grade);
+/* saved routes: the day a route was saved, and a picker for the climb sheet */
+const routeDay=r=>r.ts?ymd(new Date(r.ts)):'';
+const RF={today:'Today',week:'This week',month:'This month',all:'All'};
+function routeIn(r,f){const d=routeDay(r),t=todayS();if(f==='today')return d===t;if(f==='week')return d>=weekStart(t);if(f==='month')return d>=monthStart(t);return true}
+function routePicker(rid,f){const list=[...S.routes].sort((a,b)=>(b.ts||0)-(a.ts||0)).filter(r=>routeIn(r,f)||r.id===rid);
+  return `<div class="chips" style="margin-top:10px">${Object.entries(RF).map(([k,v])=>`<button data-rf="${k}" class="${k===f?'on':''}">${v}</button>`).join('')}</div>
+  ${list.length?`<div class="rpick">${list.map(r=>{const g=G(r.grade);return `<button data-pick="${esc(r.id)}" class="${r.id===rid?'on':''}" aria-pressed="${r.id===rid}"><canvas data-pr="${esc(r.id)}"></canvas><span>${dot(g.color)}${esc(r.name||'Unnamed')}</span><em>${r.ts?esc(fmtShort(routeDay(r))):''}</em></button>`}).join('')}</div>`
+   :`<p class="mute small">No routes saved ${f==='all'?'yet':RF[f].toLowerCase()}.</p>`}`}
+function climbSheet(c,opts={}){const isNew=!c.id;const d={grade:c.grade||opts.grade||lastGrade||S.grades[0].id,sent:c.sent??true,att:c.att||1,feel:c.feel||'Good',love:!!c.love,rid:c.rid||opts.rid||'',note:c.note||'',hts:[...(c.hts||S.routes.find(r=>r.id===(c.rid||opts.rid))?.hts||[])],sts:[...(c.sts||S.routes.find(r=>r.id===(c.rid||opts.rid))?.sts||[])],tagsOpen:false,useR:!!(c.rid||opts.rid),rf:null};
+  const draw=el=>{const rs=S.routes;if(!d.rf)d.rf=S.routes.some(r=>routeDay(r)===todayS())?'today':'all';
     el.innerHTML=`<div class="grab"></div><h2>${isNew?'Log a climb':'Edit climb'}</h2>
+    ${rs.length?`<label>Is this route saved in the app?</label><div class="seg"><button data-ur="0" class="${!d.useR?'on':''}">Not saved</button><button data-ur="1" class="${d.useR?'on':''}">Yes, pick it</button></div>
+    ${d.useR?routePicker(d.rid,d.rf):''}`:''}
     <label>Grade</label><div class="gradepick">${S.grades.map(g=>`<button data-g="${esc(g.id)}" class="${g.id===d.grade?'on':''}">${dot(g.color)}${esc(g.name)}</button>`).join('')}</div>
-    ${rs.length?`<label for="cRoute">Route (optional)</label><select id="cRoute"><option value="">No saved route</option>${rs.map(r=>`<option value="${esc(r.id)}" ${r.id===d.rid?'selected':''}>${esc(r.name||'Unnamed route')}</option>`).join('')}</select>`:''}
     <label>Did you top it?</label><div class="seg"><button data-s="1" class="${d.sent?'on':''}">Sent it</button><button data-s="0" class="${!d.sent?'on':''}">Still working on it</button></div>
     <label>${d.sent?'Tries until the send':'Tries today'}</label><div class="stepper"><button data-att="-1" aria-label="One less try">−</button><output>${d.att}</output><button data-att="1" class="primary" aria-label="One more try">+</button>${d.sent&&d.att===1?'<span class="pill">Flash</span>':''}</div>
     <label>How did it feel?</label><div class="seg">${FEELS.map(f=>`<button data-f="${f}" class="${f===d.feel?'on':''}">${f}</button>`).join('')}</div>
@@ -335,12 +348,15 @@ function climbSheet(c,opts={}){const isNew=!c.id;const d={grade:c.grade||opts.gr
     <details ${d.tagsOpen||d.hts.length||d.sts.length?'open':''} id="cTags"><summary>Hold types and route style (optional)</summary><label>Holds on this route</label>${tagPick('th',HOLDS,d.hts)}<label>Route style</label>${tagPick('ts',STYLES,d.sts)}</details>
     <label for="cNote">Note</label><textarea id="cNote" placeholder="Beta, what clicked, how it felt">${esc(d.note)}</textarea>
     <div class="actions">${isNew?'<button class="ghost" data-x>Cancel</button>':'<button class="danger" data-del>Delete</button>'}<button class="primary" data-ok>Save</button></div>`;
-    $$('[data-g]',el).forEach(b=>b.onclick=()=>{d.grade=b.dataset.g;d.rid='';draw(el)});
+    $$('[data-g]',el).forEach(b=>b.onclick=()=>{d.grade=b.dataset.g;const r=S.routes.find(z=>z.id===d.rid);if(r&&r.grade!==d.grade)d.rid='';draw(el)});
+    $$('[data-ur]',el).forEach(b=>b.onclick=()=>{d.useR=b.dataset.ur==='1';if(!d.useR)d.rid='';draw(el)});
+    $$('[data-rf]',el).forEach(b=>b.onclick=()=>{d.rf=b.dataset.rf;draw(el)});
+    $$('[data-pick]',el).forEach(b=>b.onclick=()=>{const r=S.routes.find(z=>z.id===b.dataset.pick);if(!r)return;if(d.rid===r.id){d.rid='';draw(el);return}d.rid=r.id;d.grade=r.grade;d.hts=[...(r.hts||[])];d.sts=[...(r.sts||[])];draw(el)});
+    $$('canvas[data-pr]',el).forEach(cv=>{const r=S.routes.find(z=>z.id===cv.dataset.pr);if(r){sizeCanvas(cv,r,220);drawRoute(cv,r,Infinity)}});
     $$('[data-s]',el).forEach(b=>b.onclick=()=>{d.sent=b.dataset.s==='1';draw(el)});
     $$('[data-att]',el).forEach(b=>b.onclick=()=>{d.att=Math.max(1,d.att+ +b.dataset.att);draw(el)});
     $$('[data-f]',el).forEach(b=>b.onclick=()=>{d.feel=b.dataset.f;draw(el)});
     $('[data-love]',el).onclick=()=>{d.love=!d.love;draw(el)};
-    const sel=$('#cRoute',el);if(sel)sel.onchange=()=>{d.rid=sel.value;const r=S.routes.find(z=>z.id===d.rid);if(r){d.hts=[...(r.hts||[])];d.sts=[...(r.sts||[])]}draw(el)};
     const det=$('#cTags',el);det.ontoggle=()=>d.tagsOpen=det.open;
     $$('[data-th]',el).forEach(b=>b.onclick=()=>{toggle(d.hts,b.dataset.th);b.classList.toggle('on')});$$('[data-ts]',el).forEach(b=>b.onclick=()=>{toggle(d.sts,b.dataset.ts);b.classList.toggle('on')});$('#cNote',el).oninput=e=>d.note=e.target.value;
     const x=$('[data-x]',el);if(x)x.onclick=closeSheet;
@@ -351,12 +367,12 @@ function climbSheet(c,opts={}){const isNew=!c.id;const d={grade:c.grade||opts.gr
         if(!s){const n=new Date();s={id:uid(),date:todayS(),start:hm(n),startTs:n.getTime(),end:null,fun:null,note:''};S.sessions.push(s);toast('Started a session for you.')}
         const firstOfGrade=d.sent&&!S.climbs.some(z=>z.sent&&z.grade===d.grade);
         const hardest=Math.max(-1,...S.climbs.filter(z=>z.sent).map(z=>gi(z.grade)));
-        const typ=typicalGrade();const rec={id:uid(),sid:s.id,date:s.date,ts:Date.now(),...d};delete rec.tagsOpen;S.climbs.push(rec);save();closeSheet();render();
+        const typ=typicalGrade();const rec={id:uid(),sid:s.id,date:s.date,ts:Date.now(),...d};delete rec.tagsOpen;delete rec.useR;delete rec.rf;S.climbs.push(rec);save();closeSheet();render();
         const above=typ!=null&&gi(d.grade)>typ,newH=firstOfGrade&&gi(d.grade)>hardest&&hardest>=0;
         if(d.sent){const g=G(d.grade);confetti([g.color,'#ffffff','#e8845a','#9ec5d6','#6fcf9f'],above||newH?260:140);brofist();setTimeout(()=>toast(sendMsg(rec,typ,firstOfGrade,newH),4600),150);
           if(firstOfGrade&&!(typ!=null&&gi(d.grade)<typ))setTimeout(()=>askFirstEver(rec),3300)}
         else toast(sendMsg(rec,typ,false,false),3600)}
-      else{Object.assign(c,d);delete c.tagsOpen;save();closeSheet();render();toast('Saved')}}};
+      else{Object.assign(c,d);delete c.tagsOpen;delete c.useR;delete c.rf;save();closeSheet();render();toast('Saved')}}};
   sheet('',draw)}
 
 function endSheet(s){const d={fun:s.fun||null,end:hm(new Date()),note:s.note||''};
@@ -390,12 +406,10 @@ function daySheet(date){const d=JSON.parse(JSON.stringify(S.days[date]||{}));d.m
     <label>Water (glasses of ${S.glass} ml)</label><div class="stepper"><button data-w="-1" aria-label="One glass less">−</button><output>${d.water||0}</output><button data-w="1" class="primary" aria-label="One glass more">+</button><span class="mute">${((d.water||0)*S.glass/1000).toFixed(2)} L</span></div>
     <label for="dSleep">Sleep last night (hours)</label><input type="number" inputmode="decimal" step="0.5" min="0" max="16" id="dSleep" value="${esc(d.sleep??'')}">
     <label>Mood</label><div class="moods">${MOODS.map((m,i)=>`<button data-m="${i+1}" class="${d.mood===i+1?'on':''}"><b>${i+1}</b>${m}</button>`).join('')}</div>
-    <label for="dCycle">Cycle day</label><input type="number" inputmode="numeric" min="1" max="60" id="dCycle" value="${esc(d.cycle??'')}" placeholder="${auto?'Counted for you: day '+auto:'e.g. 12'}">
-    ${!S.periodStart?'<p class="mute small">Tip: set your last period start in Settings and the app counts this for you.</p>':''}
     <label>Meals</label>${['Breakfast','Lunch','Dinner','Snacks'].map(m=>`<input id="meal${m}" placeholder="${m}" value="${esc(d.meals[m]||'')}" style="margin-bottom:8px">`).join('')}
     <label for="dNote">Anything else (stress, soreness…)</label><textarea id="dNote">${esc(d.note||'')}</textarea>
     <div class="actions"><button class="ghost" data-x>Cancel</button><button class="primary" data-ok>Save</button></div>`;
-    const grab=()=>{const sl=$('#dSleep',el).value,cy=$('#dCycle',el).value;d.sleep=sl===''?null:+sl;d.cycle=cy===''?null:+cy;d.note=$('#dNote',el).value;['Breakfast','Lunch','Dinner','Snacks'].forEach(m=>d.meals[m]=$('#meal'+m,el).value)};
+    const grab=()=>{const sl=$('#dSleep',el).value;d.sleep=sl===''?null:+sl;delete d.cycle;d.note=$('#dNote',el).value;['Breakfast','Lunch','Dinner','Snacks'].forEach(m=>d.meals[m]=$('#meal'+m,el).value)};
     $$('[data-w]',el).forEach(b=>b.onclick=()=>{grab();d.water=Math.max(0,(d.water||0)+ +b.dataset.w);draw()});
     $$('[data-m]',el).forEach(b=>b.onclick=()=>{grab();d.mood=d.mood===+b.dataset.m?null:+b.dataset.m;draw()});
     $('[data-x]',el).onclick=closeSheet;$('[data-ok]',el).onclick=()=>{grab();S.days[date]=d;save();closeSheet();render();toast('Saved')}};draw()})}
@@ -563,14 +577,18 @@ function drawRoute(cv,route){const W=cv.width,H=cv.height,x=cv.getContext('2d'),
     if(isS)tag('START',px,Math.min(H-12*sc,py+r+18*sc),'#8fe0b8');else tag('TOP',px,Math.max(12*sc,py-r-18*sc),'#ffc48a')})}
 function sizeCanvas(cv,route,w){cv.width=w;cv.height=Math.round(w*(route.ar||1.33))}
 
+let routeFilter='all';
 views.routes=()=>{let h=header('Routes','Turn a photo of a route into a clean 3D-style map of its holds.')+'<main><div class="row" style="margin-top:16px"><button class="primary big" id="newR">New route from a photo</button></div>';
+  const shown=[...S.routes].sort((a,b)=>(b.ts||0)-(a.ts||0)).filter(r=>routeIn(r,routeFilter));
+  if(S.routes.length)h+=`<div class="chips" style="margin-top:14px">${Object.entries(RF).map(([k,v])=>`<button data-rfl="${k}" class="${k===routeFilter?'on':''}">${v}</button>`).join('')}</div>`;
+  if(S.routes.length&&!shown.length)h+=`<div class="empty">No routes saved ${RF[routeFilter].toLowerCase()}.</div>`;
   if(!S.routes.length)h+='<div class="empty">No routes yet. Snap a photo of a boulder you are working on, pick the hold colour, and the app draws it for you.</div>';
-  else h+=`<div class="routes" style="margin-top:16px">${[...S.routes].reverse().map(r=>{const g=G(r.grade),cl=S.climbs.filter(c=>c.rid===r.id),sent=cl.some(c=>c.sent);return `<a class="rcard" href="#route-${esc(r.id)}"><canvas data-r="${esc(r.id)}"></canvas><div>${dot(g.color)}<span>${esc(r.name||'Unnamed')}</span></div><p class="mute small" style="margin:0 4px 4px">${sent?'Sent':cl.length?'Project':'Not tried yet'}</p></a>`}).join('')}</div>`;
+  else h+=`<div class="routes" style="margin-top:16px">${shown.map(r=>{const g=G(r.grade),cl=S.climbs.filter(c=>c.rid===r.id),sent=cl.some(c=>c.sent);return `<a class="rcard" href="#route-${esc(r.id)}"><canvas data-r="${esc(r.id)}"></canvas><div>${dot(g.color)}<span>${esc(r.name||'Unnamed')}</span></div><p class="mute small" style="margin:0 4px 4px">${sent?'Sent':cl.length?'Project':'Not tried yet'}${r.ts?' · saved '+esc(fmtShort(routeDay(r))):''}</p></a>`}).join('')}</div>`;
   return h+'</main>'};
-views.routes.mount=()=>{$('#newR').onclick=()=>{location.hash='newroute'};$$('canvas[data-r]').forEach(cv=>{const r=S.routes.find(z=>z.id===cv.dataset.r);sizeCanvas(cv,r,300);drawRoute(cv,r,Infinity)})};
+views.routes.mount=()=>{$('#newR').onclick=()=>{location.hash='newroute'};$$('[data-rfl]').forEach(b=>b.onclick=()=>{routeFilter=b.dataset.rfl;render()});$$('canvas[data-r]').forEach(cv=>{const r=S.routes.find(z=>z.id===cv.dataset.r);sizeCanvas(cv,r,300);drawRoute(cv,r,Infinity)})};
 
 views.route=id=>{const r=S.routes.find(z=>z.id===id);if(!r)return header('Route not found')+'<main><p><a href="#routes">Back to routes</a></p></main>';const g=G(r.grade),cl=S.climbs.filter(c=>c.rid===r.id),sent=cl.find(c=>c.sent),tries=cl.reduce((a,c)=>a+(c.att||1),0);
-  return header(esc(r.name||'Unnamed route'),`${esc(g.name)} · ${r.holds.length} holds${[...(r.sts||[]),...(r.hts||[])].length?' · '+esc([...(r.sts||[]),...(r.hts||[])].join(', ')):''}`)+`<main><div class="stage" style="margin-top:16px"><canvas id="big"></canvas><img id="ph" alt="Route photo" style="display:none;width:100%"></div>
+  return header(esc(r.name||'Unnamed route'),`${esc(g.name)} · ${r.holds.length} holds${r.ts?' · saved '+esc(fmtShort(routeDay(r))):''}${[...(r.sts||[]),...(r.hts||[])].length?' · '+esc([...(r.sts||[]),...(r.hts||[])].join(', ')):''}`)+`<main><div class="stage" style="margin-top:16px"><canvas id="big"></canvas><img id="ph" alt="Route photo" style="display:none;width:100%"></div>
   <div class="row" style="margin-top:10px"><button id="photoT">Show photo</button><button id="editR">Edit holds</button></div>
   <div class="figs"><div class="fig"><b>${tries}</b><span>tries logged</span></div><div class="fig"><b>${sent?'Yes':'Not yet'}</b><span>${sent?'sent on '+esc(fmtShort(sent.date)):'it will go'}</span></div></div>
   <button class="primary big" id="logR">Log a try on this route</button>
@@ -731,16 +749,14 @@ function conditionsHtml(){const rows=S.sessions.filter(s=>s.fun||sessClimbs(s.id
     h+=`<div class="card"><h3>${nm}</h3><div class="cmp"><div class="${(fa??0)+(sa??0)/3>(fb??0)+(sb??0)/3?'win':''}"><span class="small">${ly}</span><b>${f1(sa)} sends</b><span class="mute small">fun ${f1(fa)}/5 · ${plural(A.length,'session')}</span></div><div class="${(fb??0)+(sb??0)/3>(fa??0)+(sa??0)/3?'win':''}"><span class="small">${ln}</span><b>${f1(sb)} sends</b><span class="mute small">fun ${f1(fb)}/5 · ${plural(B.length,'session')}</span></div></div></div>`});
   const ph=['Period','Follicular','Ovulation','Luteal'].map(p=>[p,rows.filter(r=>r.phase===p)]).filter(([,a])=>a.length);
   if(ph.length>=2){any=true;h+=`<div class="card"><h3>Cycle phase</h3>${ph.map(([p,a])=>`<div class="flexsp" style="padding:6px 0;border-top:1px solid var(--line)"><span>${p}</span><span class="small"><b>${f1(avg(a,'sends'))}</b> sends · fun ${f1(avg(a,'fun'))}/5 · ${plural(a.length,'session')}</span></div>`).join('')}<p class="mute small">Phases are a rough estimate from cycle day.</p></div>`}
-  if(!any)h+='<div class="empty card">Log water, sleep, mood or cycle day on a few climbing days and your patterns will show up here.</div>';return h}
+  if(!any)h+='<div class="empty card">Log water, sleep or mood on a few climbing days and your patterns will show up here.</div>';return h}
 
 /* ---------- settings ---------- */
 views.settings=()=>header('Settings','Everything stays on this phone.')+`<main>
   <h2>Grade colours</h2><p class="mute small">Easiest at the top. Rename, recolour and reorder to match your gym.</p>
   <div class="card">${S.grades.map((g,i)=>`<div class="row" style="flex-wrap:nowrap;margin:8px 0"><input type="color" value="${esc(g.color)}" data-gc="${i}" aria-label="Colour of ${esc(g.name)}" style="flex:0 0 52px;padding:4px;height:46px"><input value="${esc(g.name)}" data-gn="${i}" aria-label="Grade name" style="flex:1"><button data-up="${i}" aria-label="Move up" style="flex:0 0 46px;padding:0" ${i?'':'disabled'}>↑</button><button data-dn="${i}" aria-label="Move down" style="flex:0 0 46px;padding:0" ${i<S.grades.length-1?'':'disabled'}>↓</button><button data-rm="${i}" aria-label="Remove" style="flex:0 0 46px;padding:0">✕</button></div>`).join('')}
   <button class="ghost" id="addG" style="width:100%;margin-top:6px">Add a grade</button></div>
-  <h2>Cycle</h2><div class="card"><p class="small mute">Optional. With these set, the app counts your cycle day for you. You can still type a day by hand on any date.</p>
-  <label for="pStart">First day of your last period</label><input type="date" id="pStart" value="${esc(S.periodStart||'')}" max="${todayS()}">
-  <label for="cLen">Usual cycle length (days)</label><input type="number" inputmode="numeric" id="cLen" min="18" max="45" value="${S.cycleLen||28}"></div>
+
   <h2>Water</h2><div class="card"><label for="glass" style="margin-top:0">One glass is (ml)</label><input type="number" inputmode="numeric" id="glass" min="50" max="1500" step="50" value="${S.glass}"></div>
   <h2>Backup</h2><div class="card"><p class="small">Your data lives only in this app on this phone. Save a backup now and then, for example to Files or iCloud Drive.</p>
   <div class="row"><button class="dark" id="bDown">Save backup file</button><button id="bCopy">Copy backup</button></div>
@@ -748,9 +764,9 @@ views.settings=()=>header('Settings','Everything stays on this phone.')+`<main>
   </div>
   <h2>Screen fit</h2><div class="card"><p class="small" style="margin-top:0">If the menu doesn't sit at the very bottom of your screen, try these and keep the one that fits.</p>
   <div class="seg">${Object.entries(FITS).map(([k,v])=>`<button data-fit="${k}" class="${getFit()===k?'on':''}">${v}</button>`).join('')}</div>
-  <details style="margin-top:8px"><summary>Screen details for Claude</summary><pre id="diag" class="small" style="white-space:pre-wrap;margin:0"></pre></details></div>
+  <details style="margin-top:8px"><summary>Screen details</summary><pre id="diag" class="small" style="white-space:pre-wrap;margin:0"></pre></details></div>
   <div class="row" style="margin-top:20px"><button class="danger" id="wipe">Erase everything</button></div>
-  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('var(--ink)','var(--brand)','var(--bg)','setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 18 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
+  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('var(--ink)','var(--brand)','var(--bg)','setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 19 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
 views.settings.mount=()=>{
   $$('[data-gn]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gn].name=e.value.trim()||'Grade';save()});
   $$('[data-gc]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gc].color=e.value;save()});
@@ -759,7 +775,6 @@ views.settings.mount=()=>{
   $$('[data-rm]').forEach(b=>b.onclick=async()=>{const g=S.grades[+b.dataset.rm],used=S.climbs.some(c=>c.grade===g.id)||S.routes.some(r=>r.grade===g.id);
     if(S.grades.length<2)return;if(used){toast(`${g.name} is used in your log, so it stays. You can rename it.`);return}if(await ask(`Remove ${g.name}?`,'Remove')){S.grades=S.grades.filter(x=>x!==g);save();render()}});
   $('#addG').onclick=()=>{S.grades.push({id:uid(),name:'New grade',color:'#8a5cff'});save();render()};
-  $('#pStart').onchange=e=>{S.periodStart=e.target.value;save()};$('#cLen').onchange=e=>{S.cycleLen=Math.max(18,Math.min(45,+e.target.value||28));save()};
   $('#glass').onchange=e=>{S.glass=Math.max(50,+e.target.value||250);save()};
   const dump=async()=>{const photos={};for(const r of S.routes){const u=await DB.get('photo:'+r.id);if(u)photos[r.id]=u}return JSON.stringify({app:'boulder-diary',saved:new Date().toISOString(),state:S,photos})};
   $('#bDown').onclick=async()=>{try{const b=new Blob([await dump()],{type:'application/json'}),f=new File([b],`boulder-backup-${todayS()}.json`,{type:'application/json'});
@@ -767,7 +782,7 @@ views.settings.mount=()=>{
       const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.append(a);a.click();a.remove()}catch(e){if(e.name!=='AbortError')toast('Saving a file is blocked here. Use Copy backup instead.')}};
   $('#bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(await dump());toast('Backup copied. Paste it into a note to keep it.')}catch(e){toast('Copy was blocked.')}};
   $('#bIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='boulder-diary'||!j.state)throw 0;
-      if(!await ask('Replace everything in the app with this backup?','Restore'))return;S=Object.assign(fresh(),j.state);await save();for(const[k,v]of Object.entries(j.photos||{}))await DB.set('photo:'+k,v);render();toast('Backup restored')}catch(err){toast('That file is not a Boulder diary backup.')}};
+      if(!await ask('Replace everything in the app with this backup?','Restore'))return;S=dropCycle(Object.assign(fresh(),j.state));await save();for(const[k,v]of Object.entries(j.photos||{}))await DB.set('photo:'+k,v);render();toast('Backup restored')}catch(err){toast('That file is not a Boulder diary backup.')}};
   $$('[data-fit]').forEach(b=>b.onclick=()=>{const prev=getFit(),f=b.dataset.fit,set=v=>{try{localStorage.setItem('bd-fit',v)}catch(e){}applyFit()};set(f);render();if(f==='auto'){toast('Screen fit: Standard');return}
     /* like a display setting: switch back after 12 s unless kept, in case the menu ends up off screen */
     const k=document.createElement('div');k.className='toast';k.style.bottom='calc(50% - 40px)';k.innerHTML='<div>Does the menu sit at the bottom now?</div><button class="primary" style="margin-top:10px;width:100%">Keep this</button>';$$('.toast').forEach(t=>t.remove());document.body.append(k);
@@ -787,7 +802,7 @@ let lastHash=location.hash;
 addEventListener('hashchange',()=>{const same=location.hash===lastHash;lastHash=location.hash;if(!same)$('#app').scrollTop=0;render()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('.sheet-bg')&&!location.hash.startsWith('#newroute')&&!location.hash.startsWith('#edit-'))render()});
 
-(async()=>{applyFit();await DB.open();const s=await DB.get('state');if(s&&s.v)S=Object.assign(fresh(),s);
+(async()=>{applyFit();await DB.open();const s=await DB.get('state');if(s&&s.v){S=dropCycle(Object.assign(fresh(),s));save()}
   if(!DB.db)setTimeout(()=>toast('Storage is not available here, so nothing will be kept after closing.',5000),800);render()})();
 try{if('serviceWorker'in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 window.__bd={get S(){return S},render,detectHolds,drawRoute};
