@@ -895,7 +895,7 @@ function edDraw(){const m=$('#edMain');if(!m)return;
   if(!ed.img){$('#edStep').textContent='';m.innerHTML=`<div class="card" style="margin-top:16px"><label class="btn primary" style="width:100%;min-height:60px;font-size:18px;margin:0" for="fPhoto">Take or choose a photo</label><input type="file" id="fPhoto" accept="image/*" hidden>
     <label class="btn" style="width:100%;margin:10px 0 0" for="fVid">Pick a frame from a video</label><input type="file" id="fVid" accept="video/*" hidden>
     <p class="mute small" style="margin-top:12px">One photo of the whole boulder works best, taken from a few steps back. It stays on this phone.</p></div><div id="vidBox"></div>
-    ${!ed.isNew?'<div class="guess">This route has no saved photo, so you can only rename it or change its grade.</div>':''}${!ed.isNew?edForm():''}`;
+    ${!ed.isNew?`<div class="guess">${ed.prev?'Choose a new photo to mark the holds again. If you save without one, the old photo and holds stay.':'This route has no saved photo, so you can only rename it or change its grade.'}</div>`:''}${!ed.isNew?edForm():''}`;
     $('#fPhoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);try{const i=await loadImg(u);ed.img=scaledCanvas(i,i.naturalWidth,i.naturalHeight);edDraw()}catch(err){toast('Could not open that photo.')}};
     $('#fVid').onchange=e=>{const f=e.target.files[0];if(!f)return;const vb=$('#vidBox');vb.innerHTML=`<div class="card"><video id="vid" playsinline muted preload="auto" style="width:100%;border-radius:12px;background:#000"></video><label for="vSeek">Scrub to the frame that shows the whole route</label><input type="range" id="vSeek" min="0" max="1000" value="0" style="padding:0"><button class="primary big" id="vUse" style="margin-top:10px">Use this frame</button></div>`;
       const v=$('#vid');v.src=URL.createObjectURL(f);v.load();v.onloadedmetadata=()=>{v.currentTime=Math.min(.1,v.duration/2)};$('#vSeek').oninput=ev=>{if(v.duration)v.currentTime=v.duration*ev.target.value/1000};
@@ -933,7 +933,7 @@ function edDraw(){const m=$('#edMain');if(!m)return;
   }
   $$('[data-p]',m).forEach(b=>b.onclick=()=>{ed.target=PRESETS[+b.dataset.p][1].slice();runDetect();ed.sub='add';edDraw()});
   const tol=$('#tol');if(tol)tol.onchange=()=>{ed.tol=+tol.value;runDetect();edDraw()};
-  const np=$('#newPhoto');if(np)np.onclick=()=>{ed.img=null;ed.holds=[];ed.starts=[];ed.top=null;ed.target=null;ed.sub='pick';ed.step=1;edDraw()};
+  const np=$('#newPhoto');if(np)np.onclick=()=>{/* a saved route keeps its photo and holds until a new photo is chosen */if(!ed.isNew)ed.prev={holds:ed.holds,starts:ed.starts,top:ed.top,target:ed.target};ed.img=null;ed.holds=[];ed.starts=[];ed.top=null;ed.target=null;ed.sub='pick';ed.step=1;edDraw()};
   const clr=$('#clr');if(clr)clr.onclick=()=>{ed.holds=[];ed.starts=[];ed.top=null;edDraw()};
   const pv=$('#pv');if(pv){const r={id:ed.id,holds:ed.holds,hex:ed.hex,ar:ed.img.height/ed.img.width,starts:ed.starts,top:ed.top};sizeCanvas(pv,r,Math.min(800,Math.round(pv.parentElement.clientWidth*devicePixelRatio)||500));drawRoute(pv,r)}
   edFormMount();if(st===4){const rc=$('#rCancel');rc.textContent='Back';rc.onclick=()=>go(3)}}
@@ -961,6 +961,7 @@ function edFormMount(){const nm=$('#rName');if(!nm)return;nm.oninput=()=>ed.name
   $$('[data-rh]').forEach(b=>b.onclick=()=>{toggle(ed.hts,b.dataset.rh);b.classList.toggle('on')});$$('[data-rs]').forEach(b=>b.onclick=()=>{toggle(ed.sts,b.dataset.rs);b.classList.toggle('on')});
   $('#rCancel').onclick=()=>{location.hash=ed.isNew?'routes':'route-'+ed.id};
   $('#rSave').onclick=async()=>{if(ed.img&&!ed.holds.length){toast('Add at least one hold first.');return}
+    if(!ed.img&&ed.prev)Object.assign(ed,ed.prev);
     const old=S.routes.find(z=>z.id===ed.id),rec={id:ed.id,name:ed.name.trim(),grade:ed.grade,hex:ed.hex||old?.hex||'#e8845a',starts:ed.starts,top:ed.top,hts:ed.hts,sts:ed.sts,holds:ed.holds,target:ed.target,tol:ed.tol,ar:ed.img?ed.img.height/ed.img.width:old?.ar||1.33,ts:old?.ts||Date.now()};
     if(ed.img){try{await DB.set('photo:'+ed.id,ed.img.toDataURL('image/jpeg',.82))}catch(e){}}
     if(old)Object.assign(old,rec);else S.routes.push(rec);save();lastGrade=ed.grade;ed.saved=true;location.hash='route-'+ed.id;toast(ed.img&&(!ed.starts.length||!ed.top)?'Route saved. Tip: mark the start and top in step 3.':'Route saved')}}
@@ -1083,7 +1084,7 @@ views.settings=()=>mini('Settings','Everything stays on this phone.')+`<main>
   <div class="seg">${Object.entries(FITS).map(([k,v])=>`<button data-fit="${k}" class="${getFit()===k?'on':''}">${v}</button>`).join('')}</div>
   <details style="margin-top:8px"><summary>Screen details</summary><pre id="diag" class="small" style="white-space:pre-wrap;margin:0"></pre></details></div></details>
   <div class="row" style="margin-top:20px"><button class="danger" id="wipe">Erase everything</button></div>
-  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 30 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
+  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 31 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
 views.settings.mount=()=>{
   const mv=(i,j)=>{const g=S.grades.splice(i,1)[0];S.grades.splice(j,0,g);save();render()},box=$('#grs'),rows=$$('.grow',box);
   $$('[data-ge]').forEach(b=>b.onclick=()=>gradeSheet(+b.dataset.ge));$('#addG').onclick=()=>gradeSheet(-1);
