@@ -47,7 +47,7 @@ header.top .in{position:relative;z-index:1;max-width:720px;margin:0 auto}
 header.top .crag{position:absolute;right:0;bottom:0;width:100%;height:212px;display:block}
 header.top p{font-size:16px;margin-top:6px;max-width:min(27ch,52%);line-height:1.35}
 .brand{display:flex;align-items:center;gap:8px;margin:0 0 10px}.brand svg{width:34px;height:34px;display:block}.brand .w{display:flex;flex-direction:column;line-height:1}.brand span{font-weight:700;font-size:16px}.brand em{font-style:normal;font-size:8.6px;font-weight:600;letter-spacing:.42em;color:var(--mute);margin-top:3px}
-.firstc{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:72;pointer-events:none;background:#0006;animation:fade .2s}.firstc .card{max-width:320px;width:86vw;text-align:center;padding:26px 24px 22px;animation:pop .35s cubic-bezier(.3,1.5,.5,1)}.firstc .mh svg{width:72px;height:72px}.fists{width:200px;display:block;margin:2px auto 0;overflow:visible}.fl{animation:fL .4s cubic-bezier(.3,1.4,.5,1) .15s both}.fr{animation:fR .4s cubic-bezier(.3,1.4,.5,1) .15s both}.fk{animation:fade .2s .45s both}@keyframes fL{from{transform:translateX(-60px);opacity:0}}@keyframes fR{from{transform:translateX(60px);opacity:0}}.firstc h2{margin:6px 0 0}.firstc p{margin:8px 0 0}@keyframes pop{from{transform:scale(.85);opacity:0}}
+.firstc{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:72;pointer-events:none;background:#0006;animation:fade .2s}.firstc .card{max-width:320px;width:86vw;text-align:center;padding:26px 24px 22px;animation:pop .35s cubic-bezier(.3,1.5,.5,1)}.firstc .mh svg{width:72px;height:72px}.flyh{position:fixed;z-index:35;pointer-events:none;will-change:transform}.flyh svg{width:100%;height:100%;display:block}.bottle{width:44px;height:80px;flex:none}.fists{width:200px;display:block;margin:2px auto 0;overflow:visible}.fl{animation:fL .4s cubic-bezier(.3,1.4,.5,1) .15s both}.fr{animation:fR .4s cubic-bezier(.3,1.4,.5,1) .15s both}.fk{animation:fade .2s .45s both}@keyframes fL{from{transform:translateX(-60px);opacity:0}}@keyframes fR{from{transform:translateX(60px);opacity:0}}.firstc h2{margin:6px 0 0}.firstc p{margin:8px 0 0}@keyframes pop{from{transform:scale(.85);opacity:0}}
 button,.btn{font:inherit;font-weight:500;border:0;border-radius:14px;min-height:44px;padding:10px 16px;background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 button.primary,.btn.primary{background:var(--brand);color:var(--brand-ink)}
@@ -97,10 +97,10 @@ nav.tabs a.on{color:var(--ink)}nav.tabs a.on svg{stroke-width:2.7}
 .sk{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px;margin:6px 0}.sk .track{height:20px;background:var(--bg);border-radius:8px;overflow:hidden}.sk .track i{display:block;height:100%;background:var(--send)}.sk.low .track i{background:#d98a4e}.sk.few{opacity:.55}
 .ex{border-top:1px solid var(--line);padding:10px 0}.ex ul{margin:4px 0 8px;padding-left:20px}.ex li{margin:3px 0}
 .steps{display:flex;gap:6px;margin:8px 0 10px}.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--brand)}
-.wiz{position:sticky;bottom:-24px;display:flex;gap:10px;background:var(--bg);padding:12px 0;margin-top:12px;z-index:2}.wiz>*{flex:1;min-height:52px}
+.wiz{position:sticky;bottom:-24px;display:flex;gap:10px;background:var(--bg);padding:12px 0;margin-top:12px;z-index:2}.wiz{flex-wrap:wrap}.wiz>*{flex:1;min-height:52px}.say{color:var(--acc);font-weight:600}.wiz .ln{flex:1 0 100%;min-height:0;margin:0}.wiz .ln[hidden]{display:none}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 @keyframes fade{from{opacity:0}}
-.toast.free{pointer-events:none}.toast{position:fixed;left:0;right:0;margin:auto;bottom:calc(var(--up,92px) + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;max-width:92vw;width:max-content;text-align:center;animation:up .25s}
+.toast.free{pointer-events:none}.toast{position:fixed;left:0;right:0;margin:auto;bottom:calc(var(--up,92px) + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;max-width:92vw;width:max-content;text-align:center;animation:fade .2s}
 .sess{background:var(--card);border-radius:var(--r);padding:14px 16px;margin:12px 0}
 .sess .hd{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
 .sess .chips{margin:10px 0}
@@ -259,12 +259,17 @@ function weekStreak(){const weeks=new Set(S.sessions.map(s=>weekStart(s.date)));
 
 /* ---------- ui primitives ---------- */
 /* a message looks for a free spot, so it never sits on a button or a field, and taps go through it */
-function placeToast(t){const h=t.offsetHeight,w=t.offsetWidth,W=innerWidth,H=innerHeight,x=(W-w)/2,box=$$('.sheet-bg').pop(),tb=$('#tabs').getBoundingClientRect(),app=$('#app').getBoundingClientRect(),lo=app.top+8,hi=(box?H:tb.top)-h-8;
+function placeToast(t){const h=t.offsetHeight,w=t.offsetWidth,W=innerWidth,H=innerHeight,box=$$('.sheet-bg').pop(),tb=$('#tabs').getBoundingClientRect(),app=$('#app').getBoundingClientRect(),lo=app.top+8,hi=(box?H:tb.top)-h-8;
   const hit=(q,a)=>$$(q,box||document.body).filter(e=>!e.closest('.toast,#fx')).map(e=>{let b=e;if(a===1&&e.matches('h1,h2,h3,p')){b=document.createRange();b.selectNodeContents(e)}return[b.getBoundingClientRect(),a]}),
-    rs=[...hit('button,a,input:not([hidden]),textarea,select,summary,label.btn,#edCv',60),...hit('h1,h2,h3,p,label,output,.fig,.timer,canvas,.dh',1)].filter(([b])=>b.width&&b.right>x&&b.left<x+w);
-  let best=hi,cost=1/0;for(let y=hi;y>=lo;y-=6){let c=0;for(const[b,a]of rs)c+=a*Math.max(0,Math.min(y+h+4,b.bottom)-Math.max(y-4,b.top))*Math.max(0,Math.min(x+w,b.right)-Math.max(x,b.left));if(c<cost-1){cost=c;best=y;if(!c)break}}
-  t.style.top=Math.round(best)+'px';t.style.bottom='auto'}
-function toast(msg,ms=2600){$$('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast free';t.setAttribute('role','status');t.textContent=msg;document.body.append(t);placeToast(t);requestAnimationFrame(()=>t.isConnected&&placeToast(t));setTimeout(()=>t.remove(),ms)}
+    rs=[...hit('button,a,input:not([hidden]),textarea,select,summary,label.btn,#edCv',60),...hit('h1,h2,h3,p,label,output,.fig,.timer,canvas,.dh',1)].filter(([b])=>b.width);
+  let best=hi,bx=(W-w)/2,cost=1/0;for(const x of[(W-w)/2,W-w-12])for(let y=hi;y>=lo;y-=6){let c=0;for(const[b,a]of rs)c+=a*Math.max(0,Math.min(y+h+4,b.bottom)-Math.max(y-4,b.top))*Math.max(0,Math.min(x+w,b.right)-Math.max(x,b.left));if(c<cost-1){cost=c;best=y;bx=x;if(!c)break}}
+  t.style.cssText=`top:${Math.round(best)}px;bottom:auto;left:${Math.round(bx)}px;right:auto;margin:0`}
+/* in the route editor the photo fills the page, so the message takes the place of the hint, or a line above Next when the hint is out of view */
+let sayTm=0;
+function sayInEditor(msg,ms){const h=$('#edHint'),z=$('.wiz');if(!h||!z)return false;clearTimeout(sayTm);const old=h.dataset.t||(h.dataset.t=h.textContent);h.textContent=old;h.classList.remove('say');let e=$('.ln',z);
+  if(h.getBoundingClientRect().top>=$('#app').getBoundingClientRect().top){if(e)e.hidden=true;e=h}else{if(!e){e=document.createElement('p');e.className='small ln';z.prepend(e)}e.hidden=false}
+  e.classList.add('say');e.setAttribute('role','status');e.textContent=msg;sayTm=setTimeout(()=>{if(e===h){h.textContent=old;h.classList.remove('say')}else e.hidden=true},ms);return true}
+function toast(msg,ms=2600){$$('.toast').forEach(t=>t.remove());if(!$('.sheet-bg')&&sayInEditor(msg,ms))return;const t=document.createElement('div');t.className='toast free';t.setAttribute('role','status');t.textContent=msg;document.body.append(t);placeToast(t);requestAnimationFrame(()=>t.isConnected&&placeToast(t));setTimeout(()=>t.remove(),ms)}
 {let q=0;document.addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(()=>{q=0;const t=$('.toast.free');t&&placeToast(t)})},{passive:true,capture:true})}
 /* a form hands back a snapshot function from its mount; leaving asks first only when that snapshot changed */
 let sheetClose=null,sheetSnap=null,sheetBase='',askClose=null;
@@ -348,10 +353,34 @@ function drawLogo(x,p,cx,base,h){const F=drawFont,k=h/92,L=LOGO2;x.save();x.text
   x.save();x.translate(l-4*k,base-h);x.scale(k,k);const f=(d,c)=>{x.fillStyle=c;x.fill(new Path2D(d))},st=(d,c,w)=>{x.strokeStyle=c;x.lineWidth=w;x.stroke(new Path2D(d))};f(L.b,p.lite);f(L.bs,p.rock);f(L.d,'#8db5c5');f(L.ds,'#74a0b2');st(L.b,'#2f6277',3.4);st(L.d,'#2f6277',3.4);L.h.forEach(q=>{f(logoHold(q),q[3]);st(logoHold(q),q[5],1.6)});x.restore();
   x.fillStyle=p.ink;x.fillText('boulder',l+96*k+gap,base-h*.42);x.font=F(600,h*.26);x.fillStyle=p.mute;const ls=(tw-x.measureText('DIARY').width)/4*.8;let q=l+96*k+gap+.5;for(const c of 'DIARY'){x.fillText(c,q,base-h*.07);q+=x.measureText(c).width+ls}x.restore()}
 
-/* the ink-and-stone crag behind every page title */
+/* the mountain on Today: bare rock and a dotted line; mountain() adds this session's sends to it */
 function crag(){const W=402,X=x=>+(W*(.5+(x-.22)*.645)).toFixed(1),p=a=>a.map(([x,y],i)=>`${i?'L':'M'}${X(x)} ${y}`).join('');let c='';for(let k=0;k<6;k++)c+=`<path d="M-10 ${120+k*20}C${W*.2} ${70+k*22} ${W*.45} ${165+k*12} ${W*.7} ${96+k*20}S${W} ${92+k*20} ${W+10} ${70+k*24}" stroke="var(--cont)" stroke-width="1.3"/>`;
-  const Q=[[.42,212],[.47,176],[.55,150],[.6,120],[.7,102],[.78,72],[.845,46]].map(([x,y])=>[X(x),y]),gs=S.grades,pin=[[.47,176,0],[.6,120,1],[.78,72,2]].filter(q=>gs[q[2]]);
-  return`<svg class="crag" viewBox="0 0 402 212" preserveAspectRatio="xMaxYMax slice" fill="none" stroke="var(--ln)" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${c}<path fill="var(--shade)" stroke="none" opacity=".55" d="${p([[-.75,214],[-.75,184],[-.5,160],[-.2,180],[.1,150],[.2,166],[.34,128],[.5,160],[.5,214]])}Z"/><path fill="var(--rock)" stroke-width="2" d="${p([[.22,214],[.3,182],[.38,172],[.46,136],[.56,122],[.64,84],[.74,74],[.8,44],[.88,38],[.94,62],[1.02,70],[1.02,214]])}"/><path fill="var(--shade)" stroke="none" d="${p([[.88,39],[.94,62],[1.02,70],[1.02,214],[.8,214],[.82,170],[.79,142],[.86,108]])}Z"/><path fill="var(--lite)" stroke="none" opacity=".7" d="${p([[.64,85],[.74,75],[.8,45],[.76,100],[.66,128],[.58,170],[.5,176],[.56,123]])}Z"/>${Array.from({length:8},(_,i)=>`<path stroke-width="1.1" d="M${X(.56+i*.045)} ${205-i*12}l${-7-i*3%5} ${12+i*5%8}"/>`).join('')}<path stroke-width="1.5" d="${p([[.8,214],[.82,170],[.79,142],[.86,108]])}${p([[.82,170],[.92,150],[1,156]])}"/><path d="${smooth(Q)}" stroke="var(--acc)" stroke-width="4.5"/>${pin.map(([x,y,i])=>`<svg x="${X(x)-14}" y="${y-14}" width="28" height="28" viewBox="0 0 100 100">${gHold(gs[i])}</svg>`).join('')}</svg>`}
+  const Q=[[.42,212],[.47,176],[.55,150],[.6,120],[.7,102],[.78,72],[.845,50],[.878,40]].map(([x,y])=>[X(x),y]),line=smooth(Q);
+  return`<svg class="crag" viewBox="0 0 402 212" preserveAspectRatio="xMaxYMax slice" fill="none" stroke="var(--ln)" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${c}<path fill="var(--shade)" stroke="none" opacity=".55" d="${p([[-.75,214],[-.75,184],[-.5,160],[-.2,180],[.1,150],[.2,166],[.34,128],[.5,160],[.5,214]])}Z"/><path fill="var(--rock)" stroke-width="2" d="${p([[.22,214],[.3,182],[.38,172],[.46,136],[.56,122],[.64,84],[.74,74],[.8,44],[.88,38],[.94,62],[1.02,70],[1.02,214]])}"/><path fill="var(--shade)" stroke="none" d="${p([[.88,39],[.94,62],[1.02,70],[1.02,214],[.8,214],[.82,170],[.79,142],[.86,108]])}Z"/><path fill="var(--lite)" stroke="none" opacity=".7" d="${p([[.64,85],[.74,75],[.8,45],[.76,100],[.66,128],[.58,170],[.5,176],[.56,123]])}Z"/>${Array.from({length:8},(_,i)=>`<path stroke-width="1.1" d="M${X(.56+i*.045)} ${205-i*12}l${-7-i*3%5} ${12+i*5%8}"/>`).join('')}<path stroke-width="1.5" d="${p([[.8,214],[.82,170],[.79,142],[.86,108]])}${p([[.82,170],[.92,150],[1,156]])}"/><path class="todo" d="${line}" stroke-width="2.6" stroke-dasharray=".5 7.500"/><path class="done" d="${line}" stroke="var(--acc)" stroke-width="4.5" visibility="hidden"/><g class="hs"></g><g class="flag" stroke-width="2.4" visibility="hidden"><path d="M${X(.88)} 40V12"/><path fill="var(--acc)" stroke="var(--acc)" stroke-width="1.5" d="M${X(.88)} 12c7 2 12 5 19 6c-6 2-12 4-19 7Z"/></g></svg>`}
+/* what the mountain shows is kept here, so a re-render picks up exactly where it was and only a real change moves */
+let mt={sid:null,line:0,flag:0,h:{}},mtSpr=null,mtFlag=null,mtPts=null;
+const mtSess=()=>activeSession()||sortedSessions().find(s=>s.end&&(s.date===todayS()||Date.now()-startMs(s)<OPEN_MS))||null;
+function mtGoal(s){const cl=s?sessClimbs(s.id).filter(c=>c.sent).sort((a,b)=>(a.ts||0)-(b.ts||0)):[],n=cl.length,gap=.93/Math.max(7,n+1),L=205,size=clamp(gap*L*(n>12?1.75:1.25),13,30),z=n>9?clamp((n-9)/8,0,1)*size*.36:0,h={};
+  cl.forEach((c,i)=>h[c.id]={u:gap*(i+1),o:i%2?z:-z,s:size,c:G(c.grade).color});return{line:n?gap*n:0,h}}
+function mountain(){const svg=$('header.top .crag'),g=svg&&$('.hs',svg);if(!g)return;const s=mtSess(),goal=mtGoal(s),fresh=mt.sid!==(s?.id??null),done=$('.done',svg);
+  if(!mtPts){const len=done.getTotalLength(),P=Array.from({length:121},(_,i)=>{const q=done.getPointAtLength(len*i/120);return[q.x,q.y]});mtPts={len,P}}
+  if(mtSpr){springs.delete(mtSpr);mtSpr=null}
+  const from=fresh?null:{line:mt.line,h:mt.h};mt.sid=s?.id??null;
+  const ids=[...new Set([...Object.keys(from?.h||{}),...Object.keys(goal.h)])],pair=ids.map(id=>{const b=goal.h[id],a=from?from.h[id]||{u:from.line,o:0,s:0}:b;return[id,a,b||{...a,s:0},(b||a).c]});
+  g.innerHTML=pair.map(([id,,,c])=>`<g><g transform="translate(-.5 -.5) scale(.01)">${hold(id,c).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g></g>`).join('');const el=[...g.children];
+  const at=u=>{const q=clamp(u,0,1)*120,i=Math.min(119,Math.floor(q)),a=mtPts.P[i],b=mtPts.P[i+1];return[lerp(a[0],b[0],q-i),lerp(a[1],b[1],q-i),b[0]-a[0],b[1]-a[1]]};
+  const show=t=>{const h={};mt.line=from?lerp(from.line,goal.line,t):goal.line;const u=clamp(mt.line,0,1);done.setAttribute('visibility',u>.004?'visible':'hidden');done.setAttribute('stroke-dasharray',`${u*mtPts.len} 999`);
+    pair.forEach(([id,a,b,c],i)=>{const v={u:lerp(a.u,b.u,t),o:lerp(a.o,b.o,t),s:Math.max(0,lerp(a.s,b.s,t)),c};if(goal.h[id]||t<1)h[id]=v;const[x,y,dx,dy]=at(v.u),l=Math.hypot(dx,dy)||1;el[i].setAttribute('transform',`translate(${(x-dy/l*v.o).toFixed(2)} ${(y+dx/l*v.o).toFixed(2)}) scale(${v.s.toFixed(2)})`)});mt.h=h};
+  const same=from&&pair.every(([,a,b])=>a.u===b.u&&a.s===b.s&&a.o===b.o)&&from.line===goal.line;
+  if(!from||same||reduce)show(1);else{show(0);const sp=mtSpr=new Spring(0,t=>{show(t);if(sp.to===t&&!sp.v)mtSpr=null},130,15,.002);sp.set(1)}
+  if(!mtFlag)mt.flag=s&&s.end?1:0;flagAt(mt.flag)}
+const flagAt=v=>{const f=$('header.top .crag .flag');if(!f)return;mt.flag=v;f.setAttribute('visibility',v>.01?'visible':'hidden');f.setAttribute('transform',`translate(0 ${(-(1-v)*34).toFixed(2)})`);f.setAttribute('opacity',clamp(v*2,0,1).toFixed(2))};
+/* finishing: the flag drops onto the summit, then the share picture opens. The first tap anywhere skips ahead */
+function plantFlag(){if(reduce||!$('header.top .crag .flag'))return Promise.resolve();$('#app').scrollTop=0;return new Promise(res=>{const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:39';document.body.append(ov);
+  let over=false;const end=()=>{if(over)return;over=true;clearTimeout(tm);clearTimeout(t1);springs.delete(mtFlag);mtFlag=null;flagAt(1);ov.remove();res()},tm=setTimeout(end,1150);ov.onpointerdown=e=>{e.preventDefault();end()};
+  mtFlag=new Spring(0,flagAt,210,15,.004);flagAt(0);mtFlag.set(1);
+  const t1=setTimeout(()=>{const b=$('header.top .crag .flag')?.getBoundingClientRect();if(b)puff(b.left+2,b.bottom)},170)})}
+
 /* the whole mountain is for Today; other pages get a low ridge, the route editor a slim bar */
 const ridge=()=>`<svg class="crag" viewBox="0 0 402 90" preserveAspectRatio="xMaxYMax slice" fill="none" stroke="var(--ln)" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><g transform="translate(161 0) scale(.6 1)"><path fill="var(--shade)" stroke="none" opacity=".45" d="M0 92L46 78L88 84L150 66L196 80L252 58L300 74L402 52V92Z"/><path fill="var(--rock)" stroke-width="1.6" d="M196 92L232 76L258 72L296 44L318 48L352 20L372 26L404 8V92"/><path fill="var(--shade)" stroke="none" d="M352 21L372 27L402 10V92H342L356 62Z"/><path stroke-width="1.1" d="M352 21L356 62L342 90M296 45L300 66M318 74l-7 12M330 66l-8 14M272 78l-5 9"/></g></svg>`;
 const mini=(title,sub)=>`<header class="top mini">${ridge()}<div class="in">${logoMark()}<div><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</div></div></header>`;
@@ -371,6 +400,12 @@ function sessionLine(s){const n=sendsOf(s),d=mins(s.start,s.end),others=S.sessio
   if(mon.length&&d>Math.max(...mon.map(z=>mins(z.start,z.end))))return base+' Your longest session this month.';
   if(n&&mon.length&&n>Math.max(...mon.map(sendsOf)))return base+' Your most sends in a session this month.';return base}
 
+/* the water bottle: one level per glass, and it grows more levels past eight. It fills from where it was, never from empty on a re-render */
+let watAt=null,watSpr=null;const BOT='M17 3.500C22 3 27 3 31.500 3.600L31 13C31 17 40 19 40.300 27C40.800 44 40.600 62 39.800 78C39.500 83 36 85 24 85.200C12 85 8.600 83 8.300 78C7.500 62 7.300 44 7.800 27C8 19 17 17 17.200 13Z';
+const watY=(n,g)=>82-Math.min(1,n/Math.max(8,g))*57;
+const bottle=g=>{const k=Math.max(8,g);return`<svg class="bottle" viewBox="0 0 48 88" fill="none" stroke="var(--ln)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><clipPath id="botc"><path d="${BOT}"/></clipPath><g clip-path="url(#botc)"><g class="wat"><path d="M-4 0C6 -2 14 2 24 0S42 -2 52 0V80H-4Z" fill="light-dark(#8db5c5,#6d89a8)" stroke-width="1.6"/></g></g><path d="${BOT}"/><path d="M16 9.500C21 10.300 27 10.300 32 9.500" stroke-width="1.4"/>${Array.from({length:k-1},(_,i)=>{const y=82-(i+1)/k*57;return`<path d="M${33+i%2} ${y.toFixed(1)}l5 .3" stroke-width="1.1"/>`}).join('')}</svg>`};
+function fillBottle(day,n){const w=$('.wat');if(!w)return;const to=watY(n,n),show=y=>{watAt.y=y;const e=$('.wat');e&&e.setAttribute('transform',`translate(0 ${y.toFixed(2)})`)};if(!watAt||watAt.day!==day)watAt={day,y:to};
+  if(watSpr)springs.delete(watSpr);if(watAt.y===to){show(to);return}show(watAt.y);watSpr=new Spring(watAt.y,show,150,13,.05);watSpr.set(to)}
 /* the last climb logged while a session was running is the best guess for its end */
 const lastClimb=s=>{const a=startMs(s);return Math.max(0,...sessClimbs(s.id).map(c=>c.ts||0).filter(t=>t>=a&&t-a<OPEN_MS))};
 const lastTime=s=>{const t=lastClimb(s);return t?hm(new Date(t)):s.start||''},lastNote=s=>`It started at ${s.start||'an unknown time'}. ${lastClimb(s)?'The time above is your last logged climb.':'No climbs were logged while it ran, so the time above is its start.'}`;
@@ -391,17 +426,17 @@ views.today=()=>{const t=todayS(),a=activeSession(),wk=weekStart(t);
   if(a)return h+'</main>';
   h+=`<div class="figs" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="fig"><b>${wkS.length}</b><span>sessions this week</span></div><div class="fig"><b>${sends}</b><span>sends this week</span></div>
       <div class="fig"><b>${streak}</b><span>${streak===1?'week':'weeks'} in a row</span>${streak?'<em>a missed week won’t break it</em>':''}</div></div>`;
-  h+=`<h2>Your day</h2><div class="card"><div class="flexsp"><div><b>Water</b><div class="mute small">${plural(d.water||0,'glass').replace('glasss','glasses')} · ${L} L</div></div>
+  h+=`<h2>Your day</h2><div class="card"><div class="flexsp"><div style="display:flex;align-items:center;gap:12px">${bottle(d.water||0)}<div><b>Water</b><div class="mute small">${plural(d.water||0,'glass').replace('glasss','glasses')} · ${L} L</div></div></div>
       <div class="stepper"><button id="wMinus" aria-label="One glass less">−</button><output>${d.water||0}</output><button id="wPlus" class="primary" aria-label="One glass more">+</button></div></div>
       <p class="mute small" style="margin-top:12px">${[d.sleep?`Slept ${d.sleep}h`:'',d.mood?`Mood: ${MOODS[d.mood-1]}`:'',d.ate?`Ate ${ATE[d.ate].toLowerCase()}`:'',hasMeals(d)?'Meal notes':''].filter(Boolean).join(' · ')||'Sleep, food and mood are optional.'}</p>
       <button class="ghost" style="width:100%;margin-top:8px" id="dayBtn">Sleep, food, mood</button></div>`;
   return h+'</main>'};
-views.today.mount=()=>{const t=todayS(),a=activeSession();
+views.today.mount=()=>{const t=todayS(),a=activeSession();mountain();
   if(a){const tick=()=>{const el=$('#timer');if(!el)return;const s0=a.startTs||pd(a.date).getTime()+mins('00:00',a.start)*6e4;const m=Math.max(0,Math.floor((Date.now()-s0)/1000));el.textContent=`${Math.floor(m/3600)}:${pad(Math.floor(m/60)%60)}`+(m<3600?`:${pad(m%60)}`:'')};tick();ticker=setInterval(tick,1000);
     $('#endBtn').onclick=()=>endSheet(a);$$('[data-climb]').forEach(b=>b.onclick=()=>climbSheet(S.climbs.find(c=>c.id===b.dataset.climb)));return}
   else{$('#startBtn').onclick=()=>{const n=new Date();S.sessions.push({id:uid(),date:todayS(),start:hm(n),startTs:n.getTime(),end:null,fun:null,note:''});save();render();toast('Session started.')};$('#pastBtn').onclick=()=>sessionSheet(null);
     const f=forgotten();if(f)$('#fSave').onclick=()=>{const v=$('#fEnd').value;if(!v){toast('Pick the time you finished.');return}if(mins(f.start,v)>16*60){toast(`That is before it started at ${f.start}.`);return}f.end=v;save();render();toast('Session closed.')}}
-  const w=dd=>{const d=S.days[t]=S.days[t]||{};d.water=Math.max(0,(d.water||0)+dd);save();render()};$('#wPlus').onclick=()=>w(1);$('#wMinus').onclick=()=>w(-1);$('#dayBtn').onclick=()=>daySheet(t)};
+  const w=dd=>{const d=S.days[t]=S.days[t]||{};d.water=Math.max(0,(d.water||0)+dd);save();render()};$('#wPlus').onclick=()=>w(1);$('#wMinus').onclick=()=>w(-1);$('#dayBtn').onclick=()=>daySheet(t);fillBottle(t,(S.days[t]||{}).water||0)};
 
 function climbRow(c){const g=G(c.grade),r=c.rid&&S.routes.find(x=>x.id===c.rid);
   return `<button class="climb" data-climb="${esc(c.id)}">${hold(c.id,g.color)}<span><b>${esc(g.name)}</b>${r?' · '+esc(r.name||'Route'):''}<br><span class="mute small">${plural(c.att||1,'try').replace('trys','tries')} · ${esc(c.feel||'')}${c.love?' · loved it':''}</span></span><span class="tag ${c.sent?'sent':''}">${c.sent?(c.att===1?'Flash':'Sent'):'Project'}</span></button>`}
@@ -437,6 +472,12 @@ function routePicker(rid,f){const list=[...S.routes].sort((a,b)=>(b.ts||0)-(a.ts
   return `<div class="chips" style="margin-top:10px">${Object.entries(RF).map(([k,v])=>`<button data-rf="${k}" class="${k===f?'on':''}">${v}</button>`).join('')}</div>
   ${list.length?`<div class="rpick">${list.map(r=>{const g=G(r.grade);return `<button data-pick="${esc(r.id)}" class="${r.id===rid?'on':''}" aria-pressed="${r.id===rid}"><canvas data-pr="${esc(r.id)}"></canvas><span>${dot(g.color)}${esc(r.name||'Unnamed')}</span><em>${r.ts?esc(fmtShort(routeDay(r))):''}</em></button>`}).join('')}</div>`
    :`<p class="mute small">No routes saved ${f==='all'?'yet':RF[f].toLowerCase()}.</p>`}`}
+/* the hold that was just logged flies from the rack to its row; decoration only */
+function flyHold(rec){if(reduce)return 0;const a=$(`#dock [data-q="${rec.grade}"] svg`)?.getBoundingClientRect(),row=$(`[data-climb="${rec.id}"] svg`),b=row?.getBoundingClientRect();if(!a||!b||!row.animate)return 0;
+  const c=document.createElement('div');c.className='flyh';c.innerHTML=hold(rec.id,G(rec.grade).color);c.style.cssText=`left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`;document.body.append(c);
+  const dx=a.left+a.width/2-b.left-b.width/2,dy=a.top+a.height/2-b.top-b.height/2,k=a.width/b.width,T=(x,y,s,q)=>({transform:`translate(${x}px,${y}px) scale(${s}) rotate(${q}deg)`});
+  c.animate([T(dx,dy,k,0),T(dx*.72+(dx>0?-18:18),dy*.4,k*1.12,-14),T(0,0,1,0)],{duration:400,easing:'cubic-bezier(.35,.1,.3,1)'}).onfinish=()=>c.remove();setTimeout(()=>c.remove(),600);
+  row.animate([{opacity:0},{opacity:0,offset:.92},{opacity:1}],{duration:400});return 400}
 /* one way in for every new climb, from the full form or the two-tap rack */
 function addClimb(d,opts={}){let s=opts.sid?S.sessions.find(z=>z.id===opts.sid):activeSession(),made=false;lastGrade=d.grade;
   if(!s){s=S.sessions.filter(z=>z.date===todayS()&&z.end).sort((a,b)=>(b.start||'').localeCompare(a.start||''))[0]}
@@ -446,8 +487,8 @@ function addClimb(d,opts={}){let s=opts.sid?S.sessions.find(z=>z.id===opts.sid):
   const typ=typicalGrade(),rec={id:uid(),sid:s.id,date:s.date,ts:Date.now(),...d};delete rec.tagsOpen;delete rec.useR;delete rec.rf;S.climbs.push(rec);save();render();if(opts.quick)$('#app').scrollTop=0;
   const newH=firstOfGrade&&gi(d.grade)>hardest&&hardest>=0,q=firstOfGrade&&!(typ!=null&&gi(d.grade)<typ),g=G(d.grade);
   const card=()=>{if(S.climbs.includes(rec))loggedCard(rec,(made?'Session started. ':'')+sendMsg(rec,s,firstOfGrade,newH),made?s.id:null,q,newH)};
-  if(d.sent&&opts.quick)puff(opts.x,opts.y);
-  if(newH)moment(g,`${g.name} is your new hardest`,'A grade you had not sent before.',card);else card()
+  if(d.sent&&opts.quick)puff(opts.x,opts.y);const fly=opts.quick?flyHold(rec):0;
+  if(newH)setTimeout(()=>{if(S.climbs.at(-1)===rec)moment(g,`${g.name} is your new hardest`,'A grade you had not sent before.',card)},fly);else card()
   return rec}
 /* after logging: fix the tries, add details or undo, all optional. The card has its own place above the rack, so it covers nothing */
 let cardTm=0,cardN=0;const dropCard=()=>{clearTimeout(cardTm);$$('.logged').forEach(e=>e.remove())};
@@ -510,7 +551,7 @@ function endSheet(s){const d={fun:s.fun||null,end:hm(new Date()),note:s.note||''
     $$('[data-fun]',el).forEach(b=>b.onclick=()=>{d.fun=+b.dataset.fun;d.end=$('#eEnd',el).value;d.note=$('#eNote',el).value;draw()});
     $('[data-x]',el).onclick=leaveSheet;
     $('[data-ok]',el).onclick=()=>{s.end=$('#eEnd',el).value||hm(new Date());s.note=$('#eNote',el).value;s.fun=d.fun;save();closeSheet();render();
-      shareSheet(s,sessionLine(s))}};draw();return()=>JSON.stringify([d.fun,$('#eEnd',el).value,$('#eNote',el).value])})}
+      dropCard();const pic=sharePic(s);plantFlag().then(()=>shareSheet(s,sessionLine(s),pic))}};draw();return()=>JSON.stringify([d.fun,$('#eEnd',el).value,$('#eNote',el).value])})}
 
 function sessionSheet(s){const isNew=!s;const d=s?{...s}:{date:todayS(),start:'18:00',end:'20:00',fun:null,note:''};
   sheet('',el=>{const grab=()=>{d.date=$('#sDate',el).value||todayS();d.start=$('#sStart',el).value;d.end=$('#sEnd',el).value;d.note=$('#sNote',el).value};
@@ -639,8 +680,9 @@ y=Y0;path(rows.length?edge(wave(y,0)):'',0,p.ln,1.4);rows.forEach((id,i)=>{y+=hs
   drawLogo(x,p,W/2,438,25);
   return cv}
 
-async function shareSheet(s,msg){
-  const cv=await shareCanvas(s),url=cv.toDataURL('image/png'),blob=await new Promise(r=>cv.toBlob(r,'image/png')),
+const sharePic=async s=>{const cv=await shareCanvas(s);return new Promise(r=>cv.toBlob(r,'image/png'))};
+async function shareSheet(s,msg,pic){
+  const blob=await(pic||sharePic(s)),url=URL.createObjectURL(blob),
     file=new File([blob],`boulder-${s.date}.png`,{type:'image/png'}),canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
   sheet('',el=>{el.innerHTML=`<div class="grab"></div><h2>Share your session</h2><p class="mute">${esc(msg||'Story size, ready for Instagram, Messenger or your photos.')}</p>
     <img class="shareimg" src="${url}" alt="Session summary picture">
@@ -772,7 +814,7 @@ const mixC=(h,t,k)=>{const a=hexRgb(h);return`rgb(${a.map((v,i)=>Math.round(v+(t
 /* guidebook drawing of a route: sketched rock, flat hand-drawn holds placed and shaped exactly as in the photo. No line between holds, that would suggest beta */
 const darkMQ=matchMedia('(prefers-color-scheme: dark)');
 const wallTones=()=>darkMQ.matches?{rock:'#33445a',shade:'#29384b',lite:'#40546d',ln:'#8199b4',cont:'#465b75',ink:'#f0f4f8',paper:'#222d3c',cast:'#1c2737',bk:'#9fb2c6',top:'#ffb08a',start:'#7fd6a8'}:{rock:'#cfe0e7',shade:'#b9d1db',lite:'#dfecf1',ln:'#5e8597',cont:'#b5ced8',ink:'#19343f',paper:'#ffffff',cast:'#9dbdca',bk:'#24262a',top:'#c23f2c',start:'#1f6b4b'};
-function drawRoute(cv,route){const W=cv.width,H=cv.height,x=cv.getContext('2d'),sc=W/400,p=wallTones(),r=rnd('wall'+route.id),R=(a,b)=>a+r()*(b-a);
+function drawRoute(cv,route,part){const W=cv.width,H=cv.height,x=cv.getContext('2d'),sc=W/400,p=wallTones(),r=rnd('wall'+route.id),R=(a,b)=>a+r()*(b-a);
   x.lineJoin=x.lineCap='round';x.fillStyle=p.rock;x.fillRect(0,0,W,H);
   const poly=(a,fill)=>{x.fillStyle=fill;x.beginPath();a.forEach(([u,v])=>x.lineTo(u*W,v*H));x.closePath();x.fill()};
   const ink=(d,w,c=p.ln)=>{x.strokeStyle=c;x.lineWidth=w*sc;x.stroke(new Path2D(d))};
@@ -784,7 +826,7 @@ function drawRoute(cv,route){const W=cv.width,H=cv.height,x=cv.getContext('2d'),
   sketch(f,t-.06,f+.08,m);sketch(f+.08,m,f-.12,m+.12);sketch(g,m-.08,1.02,m);sketch(g,m-.08,g-.1,lo-.04);sketch(f-.06,lo-.14,-.02,lo-.1);sketch(f+.1,-.02,f,t-.06);sketch(g-.1,lo-.04,g+.06,lo+.06,1);
   for(let k=0;k<9;k++){const u=g+.03+k*.035,v=m-.075+(u-g)*.2;ink(`M${u*W} ${v*H}l${-7*sc} ${R(11,20)*sc}`,1)}
   for(let k=0;k<6;k++){const u=f+.01+k*.011,v=t+.02+k*.045;ink(`M${u*W} ${v*H}l${-R(9,15)*sc} ${R(5,9)*sc}`,1)}
-  const hs=route.holds||[];if(!hs.length)return;const ar=route.ar||1.33,col=/^#[0-9a-f]{6}$/i.test(route.hex)?route.hex:'#e8845a',tn=holdTones(col),edge=tn.light?p.ln:tn.dark?p.bk:tn.edge;
+  const hs=route.holds||[];if(!hs.length||part==='wall')return[];const ar=route.ar||1.33,col=/^#[0-9a-f]{6}$/i.test(route.hex)?route.hex:'#e8845a',tn=holdTones(col),edge=tn.light?p.ln:tn.dark?p.bk:tn.edge;
   const x0=Math.min(...hs.map(h=>h.x-ext(h))),x1=Math.max(...hs.map(h=>h.x+ext(h))),y0=Math.min(...hs.map(h=>h.y*ar-ext(h))),y1=Math.max(...hs.map(h=>h.y*ar+ext(h)));
   const padX=26*sc,padY=40*sc,s=Math.min((W-2*padX)/Math.max(x1-x0,.05),(H-2*padY)/Math.max(y1-y0,.05),W*2.2),ox=(W-(x1-x0)*s)/2-x0*s,oy=(H-(y1-y0)*s)/2-y0*s;
   const pts=hs.map(h=>{const e=ext(h)*s,q=Math.max(5*sc,Math.min(e,90*sc));return{h,px:ox+h.x*s,py:oy+h.y*ar*s,r:q,k:s*q/Math.max(e,1e-6)}});
@@ -796,10 +838,20 @@ function drawRoute(cv,route){const W=cv.width,H=cv.height,x=cv.getContext('2d'),
     x.strokeStyle=edge;x.globalAlpha=tn.dark?.45:.5;x.lineWidth=Math.max(.8*sc,Math.min(1.3*sc,q*.05));const n=q>16*sc?5:3;for(let a=0;a<n;a++){const u=px+q*(.12+a*.2);x.beginPath();x.moveTo(u,py+q*1.1);x.lineTo(u+q*(.42+j()*.12),py+q*(.18-a*.02+j()*.12));x.stroke()}x.restore();
     const lw=Math.max(1.2*sc,Math.min(2.4*sc,q*.09));x.strokeStyle=edge;x.lineWidth=lw;shp();x.stroke();x.globalAlpha=.55;x.lineWidth=lw*.5;shp((j()-.5)*q*.07,(j()-.5)*q*.07,1.035);x.stroke();x.globalAlpha=1;
     if(q>9*sc){const b=Math.min(q*.13,4*sc);x.lineWidth=Math.max(.9*sc,b*.35);x.beginPath();x.arc(px-q*.08,py-q*.08,b,0,7);x.stroke()}});
+  if(part==='holds')return pts;
   const ring=(px,py,q,c,id)=>{const j=rnd('ring'+id);x.strokeStyle=c;x.setLineDash([7*sc,5*sc]);x.lineWidth=2.6*sc;x.stroke(new Path2D(smooth(Array.from({length:10},(_,i)=>{const a=i/10*6.283,z=q+(6+j()*3)*sc;return[px+Math.cos(a)*z,py+Math.sin(a)*z]}),true)));x.setLineDash([])};
   const tag=(t,px,py,c)=>{x.font=drawFont(700,14*sc);x.textAlign='center';x.textBaseline='middle';const w=x.measureText(t).width/2+3*sc;px=clamp(px,w,W-w);x.lineWidth=5*sc;x.strokeStyle=p.rock;x.strokeText(t,px,py);x.fillStyle=c;x.fillText(t,px,py)};
   pts.forEach(({h,px,py,r:q})=>{const isS=starts.includes(h.id),isT=route.top===h.id;if(!isS&&!isT)return;ring(px,py,q,isS?p.start:p.top,h.id);
     if(isS)tag('START',px,Math.min(H-10*sc,py+q+20*sc),p.start);else tag('TOP',px,Math.max(11*sc,py-q-19*sc),p.top)})}
+/* opening a route draws it from START to TOP, then the rings; the first tap finishes it at once and still does its job */
+let routeOpened=false;
+function playRoute(cv,route){const n=(route.holds||[]).length;if(reduce||!n){drawRoute(cv,route);return}
+  const [A,B,C]=['wall','holds',''].map(k=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.pts=drawRoute(c,route,k);return c}),x=cv.getContext('2d'),W=cv.width,H=cv.height,st=route.starts||[],sc=W/400;
+  const rank=h=>st.includes(h.id)?-1:h.id===route.top?2:0,P=[...B.pts].sort((a,b)=>rank(a.h)-rank(b.h)||b.py-a.py),each=Math.min(120,800/n),D=220,t1=each*(n-1)+D,t2=t1+260;let t0=0,off=false;x.drawImage(A,0,0);
+  const stop=()=>{off=true;removeEventListener('pointerdown',stop,true);x.globalAlpha=1;x.drawImage(C,0,0)};addEventListener('pointerdown',stop,true);
+  requestAnimationFrame(function f(t){if(off)return;if(!cv.isConnected){removeEventListener('pointerdown',stop,true);return}t0=t0||t;const e=t-t0;if(e>=t2){stop();return}
+    x.globalAlpha=1;x.drawImage(A,0,0);P.forEach((o,i)=>{const k=clamp((e-i*each)/D,0,1);if(!k)return;const q=1-Math.pow(1-k,3),s=k<1?q*(1+.16*Math.sin(k*3.14)):1,R=o.r*1.5+7*sc,a=o.px-R,b=o.py-R;x.save();x.beginPath();x.arc(o.px,o.py,R*s,0,7);x.clip();x.drawImage(B,a,b,R*2,R*2,o.px-R*s,o.py-R*s,R*2*s,R*2*s);x.restore()});
+    if(e>t1){x.globalAlpha=(e-t1)/260;x.drawImage(C,0,0)}requestAnimationFrame(f)})}
 /* the drawings follow the phone when it switches between light and dark */
 const redrawRoutes=()=>{if(/^#route(s|-)/.test(location.hash)&&!$('.sheet-bg'))render()};darkMQ.addEventListener('change',redrawRoutes);
 function sizeCanvas(cv,route,w){cv.width=w;cv.height=Math.round(w*(route.ar||1.33))}
@@ -821,7 +873,7 @@ views.route=id=>{const r=S.routes.find(z=>z.id===id);if(!r)return mini('Route no
   <button class="primary big" id="logR">Log a try on this route</button>
   ${cl.length?`<h2>Your tries</h2><div class="card">${cl.map(c=>climbRow(c).replace('<b>',`<b>${esc(fmtShort(c.date))} · `)).join('')}</div>`:''}
   <div class="row" style="margin-top:20px"><button class="danger" id="delR">Delete route</button></div></main>`};
-views.route.mount=async id=>{const r=S.routes.find(z=>z.id===id);if(!r)return;const cv=$('#big');sizeCanvas(cv,r,Math.min(900,Math.round(cv.parentElement.clientWidth*devicePixelRatio)||600));drawRoute(cv,r);$('#logR').onclick=()=>climbSheet({},{grade:r.grade,rid:r.id});$('#editR').onclick=()=>{location.hash='edit-'+r.id};
+views.route.mount=async id=>{const r=S.routes.find(z=>z.id===id);if(!r)return;const cv=$('#big');sizeCanvas(cv,r,Math.min(900,Math.round(cv.parentElement.clientWidth*devicePixelRatio)||600));if(routeOpened)playRoute(cv,r);else drawRoute(cv,r);routeOpened=false;$('#logR').onclick=()=>climbSheet({},{grade:r.grade,rid:r.id});$('#editR').onclick=()=>{location.hash='edit-'+r.id};
   $$('[data-climb]').forEach(b=>b.onclick=()=>climbSheet(S.climbs.find(c=>c.id===b.dataset.climb)));
   const ph=$('#ph');$('#photoT').onclick=async()=>{if(ph.style.display==='none'){const u=await DB.get('photo:'+r.id);if(!u){toast('No photo saved for this route.');return}ph.src=u;ph.style.display='block';cv.style.display='none';$('#photoT').textContent='Show drawing'}else{ph.style.display='none';cv.style.display='block';$('#photoT').textContent='Show photo'}};
   $('#delR').onclick=async()=>{if(await ask('Delete this route? Your logged tries stay in History.','Delete')){S.routes=S.routes.filter(z=>z.id!==r.id);S.climbs.forEach(c=>{if(c.rid===r.id)c.rid=''});await DB.del('photo:'+r.id);save();location.hash='routes'}}};
@@ -1014,7 +1066,7 @@ views.settings=()=>mini('Settings','Everything stays on this phone.')+`<main>
   <div class="seg">${Object.entries(FITS).map(([k,v])=>`<button data-fit="${k}" class="${getFit()===k?'on':''}">${v}</button>`).join('')}</div>
   <details style="margin-top:8px"><summary>Screen details</summary><pre id="diag" class="small" style="white-space:pre-wrap;margin:0"></pre></details></div></details>
   <div class="row" style="margin-top:20px"><button class="danger" id="wipe">Erase everything</button></div>
-  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 28 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
+  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 29 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
 views.settings.mount=()=>{
   const mv=(i,j)=>{const g=S.grades.splice(i,1)[0];S.grades.splice(j,0,g);save();render()},box=$('#grs'),rows=$$('.grow',box);
   $$('[data-ge]').forEach(b=>b.onclick=()=>gradeSheet(+b.dataset.ge));$('#addG').onclick=()=>gradeSheet(-1);
@@ -1046,11 +1098,11 @@ function render(){resetScroll();clearInterval(ticker);anims.forEach(a=>a.run=fal
   histUpd=null;if(v!=='history')hideDet();dock(v==='today');const app=$('#app');app.innerHTML=views[v](arg);views[v].mount&&views[v].mount(arg);
   const tab={route:'routes',edit:'routes',newroute:'routes'}[v]||v;$$('#tabs a').forEach(a=>{const on=a.dataset.v===tab;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}
 let lastHash=location.hash;
-addEventListener('hashchange',async()=>{if(sheetDirty()){const to=location.hash;history.replaceState(null,'',lastHash||'#today');if(await leaveSheet())location.hash=to;return}const same=location.hash===lastHash;lastHash=location.hash;if(!same){histTop=null;histN=HPAGE;detSid=null;$('#app').scrollTop=0}render()});
+addEventListener('hashchange',async()=>{if(sheetDirty()){const to=location.hash;history.replaceState(null,'',lastHash||'#today');if(await leaveSheet())location.hash=to;return}const same=location.hash===lastHash;lastHash=location.hash;if(!same){histTop=null;histN=HPAGE;detSid=null;routeOpened=true;$('#app').scrollTop=0}render()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('.sheet-bg')&&!location.hash.startsWith('#newroute')&&!location.hash.startsWith('#edit-'))render()});
 
 (async()=>{applyFit();await DB.open();const s=await DB.get('state');if(s&&s.v){S=dropCycle(Object.assign(fresh(),s));save()}
-  if(!DB.db)setTimeout(()=>toast('Storage is not available here, so nothing will be kept after closing.',5000),800);render();drawFonts().then(redrawRoutes,()=>{})})();
+  if(!DB.db)setTimeout(()=>toast('Storage is not available here, so nothing will be kept after closing.',5000),800);routeOpened=true;render();drawFonts().then(redrawRoutes,()=>{})})();
 try{if('serviceWorker'in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 window.__bd={get S(){return S},render,detectHolds,drawRoute};
 }
