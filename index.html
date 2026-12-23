@@ -672,9 +672,9 @@ y=Y0;path(rows.length?edge(wave(y,0)):'',0,p.ln,1.4);rows.forEach((id,i)=>{y+=hs
   const bt=rows.length?y+16:Y0,bw=[[-10,bt+2],[40,bt-4],[96,bt+4],[150,bt-5],[204,bt+3],[280,bt-4]];path(shape([...bw,[280,500],[-10,500]]),p.shade);path(shape([[150,bt-5],[204,bt+3],[280,bt-4],[280,500],[176,500],[196,410]]),p.deep);path(shape([[-10,bt+2],[40,bt-4],[96,bt+4],[62,384],[-10,410]]),p.rock);path(edge(bw),0,p.ln,1.4);
   const IC={time:[[0,'M12 6a8 8 0 1 0 .01 0ZM12 14L15.4 10.4M9.5 2.5H14.5M12 2.5V6M18.4 6.6L20 5']],tries:[[0,'M19.4 13a7.5 7.5 0 1 1-2.4-5.6'],[1,'M20.6 2.6V9.6H13.6Z']],flash:[[1,'M14 1L4 14H10.6L8.6 23L20 9.4H12.8Z']]};
   const kp=[['time',fmtDur(dur),'session duration'],['tries',String(tries),tries===1?'try':'tries'],['flash',String(flashes),flashes===1?'flash':'flashes']],ky=Math.min(371,bt+(424-bt)*.5);
-  let ks=30,ws;for(;;ks--){ws=kp.map(([,v,l])=>{x.font=F(700,ks);const a=x.measureText(v).width;x.font=F(500,11);return Math.max(a,x.measureText(l).width+16)});if(ws.reduce((a,b)=>a+b,0)<=210||ks<=20)break}
+  let ks=25,ws;for(;;ks--){ws=kp.map(([,v,l])=>{x.font=F(700,ks);const a=x.measureText(v).width;x.font=F(500,10);return Math.max(a,x.measureText(l).width+15)});if(ws.reduce((a,b)=>a+b,0)<=210||ks<=20)break}
   const gap=clamp((W-36-ws.reduce((a,b)=>a+b,0))/2,8,40);let kx=18;
-  kp.forEach(([n,v,l],i)=>{T(v,kx,ky,700,ks,p.ink);x.save();x.translate(kx,ky+7);x.scale(.5,.5);IC[n].forEach(([f,d])=>path(d,f?p.ink:0,f?0:p.ink,2.5));x.restore();T(l,kx+16,ky+17,500,11,p.ink);kx+=ws[i]+gap});
+  kp.forEach(([n,v,l],i)=>{T(v,kx,ky,700,ks,p.ink);x.save();x.translate(kx,ky+6.5);x.scale(.46,.46);IC[n].forEach(([f,d])=>path(d,f?p.ink:0,f?0:p.ink,2.5));x.restore();T(l,kx+15,ky+15.5,500,10,p.ink);kx+=ws[i]+gap});
   drawLogo(x,p,W/2,438,25);
   return cv}
 
