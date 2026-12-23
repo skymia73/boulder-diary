@@ -85,7 +85,7 @@ nav.tabs{position:relative;flex:none;background:var(--bg);border-top:1px solid v
 nav.tabs a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mute);text-decoration:none;font-size:14px;font-weight:600;padding:4px 0;min-height:52px;border-radius:12px}
 nav.tabs a svg{width:26px;height:26px}
 nav.tabs a.on{color:var(--ink)}nav.tabs a.on svg{stroke-width:2.7}
-.sheet-bg.ask{z-index:62}.sheet-bg{position:fixed;inset:0;background:#0008;z-index:40;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet-bg.ask{z-index:62}.sheet .grab,.sheet>h2:first-of-type{touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}.sheet .grab{position:relative}.sheet .grab::before{content:"";position:absolute;inset:-20px -45vw -14px}.sheet-out{pointer-events:none;animation:none!important}.sheet-bg,.sheet-out{position:fixed;inset:0;background:#0008;z-index:40;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
 .sheet{background:var(--bg);box-shadow:0 -10px 40px #0004;width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));animation:up .25s ease-out}
 .sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
 .sheet h2{margin-top:4px}
@@ -279,9 +279,19 @@ function toast(msg,ms=2600){$$('.toast').forEach(t=>t.remove());if(!$('.sheet-bg
 {let q=0;document.addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(()=>{q=0;const t=$('.toast.free');t&&placeToast(t)})},{passive:true,capture:true})}
 /* a form hands back a snapshot function from its mount; leaving asks first only when that snapshot changed */
 let sheetClose=null,sheetSnap=null,sheetBase='',askClose=null;
+/* the handle and the title follow the finger down; let go early and the form springs back. Dragging up from there scrolls the form as usual */
+function dragDown(bg,leave){const el=$('.sheet',bg);let id=null,y0=0,st=0,dy=0,v=0,ly=0,lt=0,sp=null;const put=y=>{dy=y;el.style.transform=y?`translateY(${y.toFixed(1)}px)`:''};
+  el.addEventListener('pointerdown',e=>{if(id!==null||!e.isPrimary||e.button||!(e.target.closest('.grab')||e.target===$('.sheet>h2',bg)))return;if(sp){springs.delete(sp);sp=null}if(isField(document.activeElement))document.activeElement.blur();
+    id=e.pointerId;ly=e.clientY;y0=ly-dy;lt=e.timeStamp;st=el.scrollTop;v=0;el.style.animation='none';try{el.setPointerCapture(id)}catch(x){}});
+  el.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const d=e.clientY-y0,t=e.timeStamp-lt;if(t>0)v=.6*v+.4*(e.clientY-ly)/t;ly=e.clientY;lt=e.timeStamp;put(Math.max(0,d));el.scrollTop=st+Math.max(0,-d)});
+  const up=e=>{if(e.pointerId!==id)return;id=null;if(!dy)return;bg.dataset.drag=Date.now();const far=dy>Math.min(150,el.offsetHeight*.28)||v>.55&&dy>24;
+    if(e.type==='pointerup'&&far&&leave())return;sp=new Spring(dy,y=>put(Math.max(0,y)),320,28,.4);sp.set(0)};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+/* already closed for the app, it only slides out of sight */
+function slideOut(bg){const el=$('.sheet',bg);bg.className='sheet-out';bg.inert=true;if(reduce||!el.animate){bg.remove();return}const from=el.style.transform||'none';bg.animate([{backgroundColor:'#0008'},{backgroundColor:'#0000'}],{duration:190,fill:'forwards'});el.animate([{transform:from},{transform:'translateY(100%)'}],{duration:190,easing:'ease-out',fill:'forwards'});setTimeout(()=>bg.remove(),190)}
 const sheetBg=(html,role)=>{const bg=document.createElement('div');bg.className='sheet-bg';bg.innerHTML=`<div class="sheet" role="${role}" aria-modal="true"><div class="grab"></div>${html}</div>`;document.body.append(bg);return bg};
 function sheet(html,mount){closeSheet();$$('.toast.free').forEach(t=>t.remove());const bg=sheetBg(html,'dialog'),el=$('.sheet',bg);
-  bg.addEventListener('click',e=>{if(e.target===bg)leaveSheet()});document.body.style.overflow='hidden';sheetClose=()=>{bg.remove();document.body.style.overflow=''};
+  bg.addEventListener('click',e=>{if(e.target===bg&&!(Date.now()-bg.dataset.drag<300))leaveSheet()});dragDown(bg,()=>{if(sheetDirty()){leaveSheet();return false}sheetClose=()=>{slideOut(bg);document.body.style.overflow=''};closeSheet();return true});document.body.style.overflow='hidden';sheetClose=()=>{bg.remove();document.body.style.overflow=''};
   const snap=mount&&mount(el);if(typeof snap==='function'){sheetSnap=snap;sheetBase=snap()}return el}
 function closeSheet(){askClose&&askClose(false);sheetClose&&sheetClose();sheetClose=sheetSnap=null;resetScroll()}
 const sheetDirty=()=>!!sheetSnap&&sheetSnap()!==sheetBase;
@@ -305,7 +315,7 @@ addEventListener('scroll',()=>{if(!isField(document.activeElement))resetScroll()
 function ask(q,yes,no='Cancel'){askClose&&askClose(false);return new Promise(res=>{const under=$$('.sheet-bg'),from=document.activeElement;if(isField(from))from.blur();
   const bg=sheetBg(`<h2>${esc(q)}</h2><div class="actions"><button class="ghost" data-a="0">${esc(no)}</button><button class="danger" data-a="1">${esc(yes)}</button></div>`,'alertdialog');bg.classList.add('ask');under.forEach(u=>u.inert=true);
   askClose=v=>{askClose=null;bg.remove();under.forEach(u=>u.inert=false);res(v)};
-  bg.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b||e.target===bg)askClose(!!b&&b.dataset.a==='1')});$('[data-a="0"]',bg).focus({preventScroll:true})})}
+  bg.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b||e.target===bg&&!(Date.now()-bg.dataset.drag<300))askClose(!!b&&b.dataset.a==='1')});dragDown(bg,()=>{askClose&&askClose(false);return true});$('[data-a="0"]',bg).focus({preventScroll:true})})}
 
 let confN=0;
 function confetti(colors,N=140){const me=++confN,c=$('#fx'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight;if(reduce||!colors)return;const ps=Array.from({length:N},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.55,vx:(Math.random()-.5)*14,vy:-Math.random()*16-6,r:Math.random()*6+4,c:colors[Math.floor(Math.random()*colors.length)],a:Math.random()*6}));
@@ -606,7 +616,7 @@ function sessionSheet(s){const isNew=!s;const d=s?{...s}:{date:todayS(),start:'1
     <div class="actions"><button class="ghost" data-x>Cancel</button><button class="primary" data-ok>Save</button></div>`;
     $$('[data-fun]',el).forEach(b=>b.onclick=()=>{grab();d.fun=+b.dataset.fun;draw()});
     $('[data-x]',el).onclick=leaveSheet;
-    const del=$('[data-del]',el);if(del)del.onclick=async()=>{if(await ask(`Delete this session and its ${plural(sessClimbs(s.id).length,'climb')}?`,'Delete')){S.sessions=S.sessions.filter(z=>z.id!==s.id);S.climbs=S.climbs.filter(c=>c.sid!==s.id);save();render()}};
+    const del=$('[data-del]',el);if(del)del.onclick=async()=>{if(await ask(`Delete this session and its ${plural(sessClimbs(s.id).length,'climb')}?`,'Delete')){S.sessions=S.sessions.filter(z=>z.id!==s.id);S.climbs=S.climbs.filter(c=>c.sid!==s.id);save();render();if(location.hash==='#session-'+s.id)backDet()}};
     $('[data-ok]',el).onclick=()=>{grab();if(isNew){const n={id:uid(),...d,end:d.end||null};if(!n.end&&n.date!==todayS())n.end=n.start;S.sessions.push(n);save();closeSheet();openSession(n.id);toast('Session added. Tap a grade to add climbs.')}
       else{Object.assign(s,d);S.climbs.forEach(c=>{if(c.sid===s.id)c.date=d.date});save();closeSheet();render();toast('Saved')}}};draw();return()=>{grab();return JSON.stringify([d.date,d.start,d.end||'',d.fun,d.note])}})}
 
@@ -814,13 +824,16 @@ views.history.mount=()=>{const A=$('#app'),w=$('#rockw');histUpd=null;$('#addSes
   const sp=new Spring(y0,y=>{y=clamp(y,y0,y1);rev.style.transform=`translate3d(0,${y-H}px,0)`;inn.style.transform=`translate3d(0,${H-y}px,0)`;tip.style.transform=`translate3d(${xAt(y)}px,${y}px,0)`;st.forEach((b,i)=>b.classList.toggle('on',pts[i][1]<=y+14))},120,17,.3);
   const upd=()=>{const max=A.scrollHeight-vh,s=A.scrollTop;histTop=s;if(reduce){sp.jump(y1);return}const y=max<8?y1:s-off+vh*lerp(.52,1,clamp(s/max,0,1));sp.set(y);lay.style.transform=`translate3d(0,${s*.12}px,0)`};
   A.scrollTop=histTop??0;upd();if(histTop>4)sp.jump(sp.to);histUpd=upd;
-  st.forEach(b=>b.onclick=()=>{detSid=b.dataset.sess;showDet(b)});const o=$('#older');if(o)o.onclick=()=>{histN+=HPAGE;render()};
+  st.forEach(b=>b.onclick=()=>openSession(b.dataset.sess,b));const o=$('#older');if(o)o.onclick=()=>{histN+=HPAGE;render()};
   showDet()};
 let histRaf=0;$('#app').addEventListener('scroll',()=>{if(histUpd&&!histRaf)histRaf=requestAnimationFrame(()=>{histRaf=0;histUpd&&histUpd()})},{passive:true});
 let histW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==histW){histW=innerWidth;if(histUpd&&!$('.sheet-bg'))render()}});
-function openSession(id){detSid=id;location.hash==='#history'||(keepDet=id,location.hash='history');render()}let keepDet=null;
+/* a session is a step of its own in the phone's history, with the wall under it: the back swipe and Back both return there */
+let detSrc=null,detTurn=false;const onWall=h=>/^#(history$|session-)/.test(h);
+function openSession(id,src=null){if(location.hash!=='#history'){history.pushState({i:++histAt},'','#history');lastHash='#history';histTop=null;histN=HPAGE;render()}detSrc=src;location.hash='session-'+id}
 /* one session. Its hold and date travel here from the wall; Back turns them round, even half way */
-function backDet(){if(reduce||!detSpr){hideDet();return}detSpr.closing=true;detSpr.set(0)}
+const shutDet=()=>{if(reduce||!detSpr||!detTurn)hideDet();else{detSpr.closing=true;detSpr.set(0)}detTurn=false};
+function backDet(){if(history.state?.w){detTurn=true;history.back()}else{history.replaceState({i:histAt},'','#history');lastHash='#history';detTurn=true;shutDet()}}
 function hideDet(){if(!$('#det').hidden){dockPick=null;dropCard()}const o=detSpr;detSpr=null;detSid=null;if(o){springs.delete(o);if(o.src)o.src.style.visibility=''}$('#det').hidden=true}
 function showDet(src){const det=$('#det'),s=detSid&&S.sessions.find(z=>z.id===detSid);if(!s){hideDet();return}
   const keep=!src&&!det.hidden?$('.body',det)?.scrollTop||0:0,cl=sessClimbs(s.id),sent=cl.filter(c=>c.sent),dy=S.days[s.date]||{};if(detSpr){springs.delete(detSpr);detSpr=null}
@@ -1051,7 +1064,7 @@ function edFormMount(){const nm=$('#rName');if(!nm)return;nm.oninput=()=>ed.name
     if(old)Object.assign(old,rec);else S.routes.push(rec);save();lastGrade=ed.grade;ed.saved=true;location.hash='route-'+ed.id;toast(ed.img&&(!ed.starts.length||!ed.top)?'Route saved. Tip: mark the start and top in step 3.':'Route saved')}}
 
 /* ---------- progress / analytics ---------- */
-let period='week';
+const PERS=['day','week','month','all'];let period='week';try{const v=localStorage.getItem('bd-period');if(PERS.includes(v))period=v}catch(e){}
 /* sections that open on tap and remember it while the app is running */
 const openSec=new Set(),chev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 4.6c2 2.6 4.2 5 6.4 7.2c-2.3 2.300-4.400 4.700-6.100 7.400"/></svg>';
 const sec=(id,title,sum,html)=>`<details class="sec" data-sec="${id}" ${openSec.has(id)?'open':''}><summary><div><h2>${title}</h2>${sum?`<p class="mute small">${esc(sum)}</p>`:''}</div>${chev}</summary>${html}</details>`;
@@ -1082,7 +1095,7 @@ views.stats=()=>{const[a,b,pa,pb]=range(period),inR=(x,lo,hi)=>x.date>=lo&&x.dat
   if(fs.length){const n=fs.reduce((m,c)=>c.ts>m.ts?c:m);h+=sec('firsts','First sends',`Newest: ${G(n.grade).name}, ${fmtShort(n.date)}.`,fs.map(c=>`<p class="row" style="gap:8px;flex-wrap:nowrap;margin:8px 0"><span style="flex:none;display:flex">${dot(G(c.grade).color)}</span><span>First ${esc(G(c.grade).name)} on ${esc(fmtDate(c.date))}</span></p>`).join(''))}
   h+=sec('skills','Strengths and practice',...skillsHtml())+sec('pat','What goes with good sessions',...conditionsHtml());
   return h+'</main>'};
-views.stats.mount=()=>{$$('[data-per]').forEach(b=>b.onclick=()=>{period=b.dataset.per;render()});const m=$('[data-mpic]');if(m)m.onclick=monthSheet};
+views.stats.mount=()=>{$$('[data-per]').forEach(b=>b.onclick=()=>{period=b.dataset.per;try{localStorage.setItem('bd-period',period)}catch(e){}render()});const m=$('[data-mpic]');if(m)m.onclick=monthSheet};
 function isLight(hex){const n=parseInt(hex.slice(1),16);return((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>150}
 function bests(){const sent=S.climbs.filter(c=>c.sent);if(!sent.length)return'';const hard=sent.reduce((m,c)=>gi(c.grade)>gi(m.grade)?c:m);
   const per=S.sessions.map(s=>[s,sessClimbs(s.id).filter(c=>c.sent).length]).sort((a,b)=>b[1]-a[1])[0];
@@ -1208,10 +1221,14 @@ views.settings.mount=()=>{
 let drawn='';
 function render(){resetScroll();clearInterval(ticker);anims.forEach(a=>a.run=false);anims=[];closeSheet();
   const h=location.hash.slice(1)||'today';let v=h,arg=null;
-  if(h.startsWith('route-')){v='route';arg=h.slice(6)}else if(h.startsWith('edit-')){v='edit';arg=h.slice(5)}else if(!views[h]){v='today'}
+  if(h.startsWith('route-')){v='route';arg=h.slice(6)}else if(h.startsWith('edit-')){v='edit';arg=h.slice(5)}else if(h.startsWith('session-')){v='history'}else if(!views[h]){v='today'}
+  detSid=h.startsWith('session-')?h.slice(8):null;
   histUpd=null;if(v!=='history')hideDet();dock(v==='today'?{}:v==='route'&&S.routes.some(z=>z.id===arg)?{rid:arg}:null);const app=$('#app'),keep=drawn===h?app.scrollTop:0;app.innerHTML=views[v](arg);views[v].mount&&views[v].mount(arg);if(keep&&v!=='history')app.scrollTop=keep;drawn=h;
   const tab={route:'routes',edit:'routes',newroute:'routes'}[v]||v;$$('#tabs a').forEach(a=>{const on=a.dataset.v===tab;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}
 let lastHash=location.hash;
+/* the tab you are on goes to the top; in the route editor it leaves your work alone */
+$('#tabs').addEventListener('click',e=>{const a=e.target.closest('a');if(!a||!a.classList.contains('on'))return;const h=location.hash;if(h==='#newroute'||h.startsWith('#edit-')){e.preventDefault();return}
+  if(h===a.hash||!h){e.preventDefault();$('#app').scrollTo({top:0,behavior:reduce?'auto':'smooth'})}});
 /* every page has its place in the phone's history, so "Keep editing" can step back to it from a tab, Cancel or a back swipe alike */
 let histAt=history.state?.i??0,leaving=false;history.replaceState({i:histAt},'');
 const histHere=()=>{const i=history.state?.i;if(i!=null)return i;history.replaceState({i:histAt+1},'');return histAt+1};
@@ -1219,7 +1236,11 @@ addEventListener('hashchange',async()=>{const at=histHere();if(leaving){if(at===
   if(at===histAt&&location.hash===lastHash&&(sheetDirty()||edDirty()))return;
   if(sheetDirty()||edDirty()){leaving=true;const go=sheetDirty()?await leaveSheet():await ask(ed.isNew?'Discard this route?':'Discard changes?','Discard','Keep editing');leaving=false;
     if(!go){const d=histAt-histHere();if(d)history.go(d);return}}
-  histAt=histHere();const same=location.hash===lastHash;lastHash=location.hash;if(!same){histTop=null;histN=HPAGE;detSid=keepDet;keepDet=null;routeOpened=true;$('#app').scrollTop=0}render();const t=$('.toast.free');if(t)placeToast(t)});
+  histAt=histHere();const was=lastHash,same=location.hash===was;lastHash=location.hash;
+  /* between the wall and a session the wall stays as it is */
+  if(!same&&onWall(was)&&onWall(lastHash)&&$('#rockw')){const id=lastHash.slice(9),src=detSrc;detSrc=null;closeSheet();if(!lastHash.startsWith('#session-')){shutDet();return}
+    if(was==='#history')history.replaceState({i:histAt,w:1},'');detSid=id;detTurn=false;showDet(src);return}
+  if(!same){histTop=null;histN=HPAGE;routeOpened=true;$('#app').scrollTop=0}render();const t=$('.toast.free');if(t)placeToast(t)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('.sheet-bg')&&!location.hash.startsWith('#newroute')&&!location.hash.startsWith('#edit-'))render()});
 
 (async()=>{applyFit();await DB.open();const s=await DB.get('state');if(s&&s.v){S=dropCycle(Object.assign(fresh(),s));save()}
