@@ -145,7 +145,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .dock .rack button{background:none;flex-direction:column;gap:1px;padding:2px 0;min-height:74px;font-size:14px;font-weight:600;border-radius:12px;touch-action:manipulation}.dock .rack svg{width:48px;height:48px}.dock .rack span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dock .rack button:active svg{transform:scale(.9)}
 .dock .res{display:grid;grid-template-columns:52px 1fr 1fr 1fr;gap:8px;max-width:720px;margin:auto}.dock .res button{flex-direction:column;gap:3px;min-height:74px;padding:4px;font-weight:700;font-size:16px;line-height:1.1;touch-action:manipulation}.dock .res small{font-weight:500;font-size:14px}
 .dock .res.r3{grid-template-columns:repeat(3,1fr)}.dock .dh{gap:8px}.dock .dh span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dock .dh button{flex:none}#det .dock{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
-#det .climb{scroll-margin-bottom:120px}
+#det .climb{scroll-margin-bottom:8px}
 .dtop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.dtop button{flex:none;margin-top:12px}
 .dellink{display:block;background:none;color:var(--danger);padding:0 2px;margin:18px 0 0;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .fig b.mid{font-size:24px;line-height:35px;display:flex;align-items:center;gap:6px}.fig b.mid i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}button.small{font-size:14px;padding:8px}
@@ -519,9 +519,10 @@ function feedback(rec,f,msg,wait,o){const g=G(rec.grade),n=++fbN,card=()=>{if(S.
 function addClimb(d,opts={}){let s=sessFor(opts.sid),made=false;lastGrade=d.grade;
   if(!s){const n=new Date();s={id:uid(),date:todayS(),start:hm(n),startTs:n.getTime(),end:null,fun:null,note:''};S.sessions.push(s);made=true}
   const f=facts(d),rec={id:uid(),sid:s.id,date:s.date,ts:Date.now(),...d};delete rec.tagsOpen;delete rec.useR;delete rec.rf;S.climbs.push(rec);save();render();
-  if(opts.quick){if(!opts.sid&&!d.rid)$('#app').scrollTop=0;else $('#det:not([hidden]) [data-climb="'+rec.id+'"]')?.scrollIntoView({block:'nearest'})}
-  if(d.sent&&opts.quick)puff(opts.x,opts.y);const fly=opts.quick?flyHold(rec):0;
-  feedback(rec,f,(made?'Session started. ':'')+sendMsg(rec,s,f.first,f.newH),fly,{newSid:made?s.id:null});return rec}
+  if(opts.quick){if(!opts.sid&&!d.rid)$('#app').scrollTop=0}
+  if(d.sent&&opts.quick)puff(opts.x,opts.y);const say=wait=>feedback(rec,f,(made?'Session started. ':'')+sendMsg(rec,s,f.first,f.newH),wait,{newSid:made?s.id:null});
+  /* in a past session the card takes its place first, so the hold flies to where the new row ends up */
+  if(!opts.quick)say(0);else if(opts.sid){say(400);$(`#det [data-climb="${rec.id}"]`)?.scrollIntoView({block:'nearest'});flyHold(rec)}else say(flyHold(rec));return rec}
 /* a project that becomes a send, from its row or from the form. old is the climb as it was, for Undo */
 const putBack=(c,old)=>{Object.keys(c).forEach(k=>delete c[k]);Object.assign(c,old)};
 function sentNow(c,old,at){const s=S.sessions.find(z=>z.id===c.sid),live=s&&s===activeSession(),f=facts(c,c);if(live)c.ts=Date.now();save();render();
