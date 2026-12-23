@@ -1098,7 +1098,7 @@ function render(){resetScroll();clearInterval(ticker);anims.forEach(a=>a.run=fal
   histUpd=null;if(v!=='history')hideDet();dock(v==='today');const app=$('#app');app.innerHTML=views[v](arg);views[v].mount&&views[v].mount(arg);
   const tab={route:'routes',edit:'routes',newroute:'routes'}[v]||v;$$('#tabs a').forEach(a=>{const on=a.dataset.v===tab;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}
 let lastHash=location.hash;
-addEventListener('hashchange',async()=>{if(sheetDirty()){const to=location.hash;history.replaceState(null,'',lastHash||'#today');if(await leaveSheet())location.hash=to;return}const same=location.hash===lastHash;lastHash=location.hash;if(!same){histTop=null;histN=HPAGE;detSid=null;routeOpened=true;$('#app').scrollTop=0}render()});
+addEventListener('hashchange',async()=>{if(sheetDirty()){const to=location.hash;history.replaceState(null,'',lastHash||'#today');if(await leaveSheet())location.hash=to;return}const same=location.hash===lastHash;lastHash=location.hash;if(!same){histTop=null;histN=HPAGE;detSid=null;routeOpened=true;$('#app').scrollTop=0}render();const t=$('.toast.free');if(t)placeToast(t)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('.sheet-bg')&&!location.hash.startsWith('#newroute')&&!location.hash.startsWith('#edit-'))render()});
 
 (async()=>{applyFit();await DB.open();const s=await DB.get('state');if(s&&s.v){S=dropCycle(Object.assign(fresh(),s));save()}
