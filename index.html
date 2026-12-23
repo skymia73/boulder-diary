@@ -139,11 +139,14 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .rpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;max-height:330px;overflow-y:auto;padding:2px}.rpick button{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px;border-radius:14px;background:var(--card);border:2px solid transparent;text-align:left;min-height:0;font-weight:500}.rpick button.on{background:var(--card);color:var(--ink);border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 25%,transparent)}.rpick canvas{width:100%;border-radius:9px;display:block;background:var(--wall);aspect-ratio:3/4;object-fit:cover}.rpick span{display:flex;align-items:center;gap:5px;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rpick em{font-style:normal;font-size:12px;color:var(--mute)}
 .setlogo{width:52px;height:52px}
 /* two-tap logging */
-#dock{flex:none;padding:6px 8px 8px;border-top:1px solid var(--line);background:var(--bg);position:relative;z-index:19}#dock[hidden]{display:none}
-#dock .dh{display:flex;justify-content:space-between;align-items:center;font-weight:600;padding:0 6px;max-width:720px;margin:auto}#dock .dh button{background:none;padding:0 4px;text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:16px}
-#dock .rack{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(46px,1fr);overflow-x:auto;max-width:720px;margin:auto}
-#dock .rack button{background:none;flex-direction:column;gap:1px;padding:2px 0;min-height:74px;font-size:14px;font-weight:600;border-radius:12px;touch-action:manipulation}#dock .rack svg{width:48px;height:48px}#dock .rack span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dock .rack button:active svg{transform:scale(.9)}
-#dock .res{display:grid;grid-template-columns:52px 1fr 1fr 1fr;gap:8px;max-width:720px;margin:auto}#dock .res button{flex-direction:column;gap:3px;min-height:74px;padding:4px;font-weight:700;font-size:18px;line-height:1.1;touch-action:manipulation}#dock .res small{font-weight:500;font-size:14px}
+.dock{flex:none;padding:6px 8px 8px;border-top:1px solid var(--line);background:var(--bg);position:relative;z-index:19}.dock[hidden]{display:none}
+.dock .dh{display:flex;justify-content:space-between;align-items:center;font-weight:600;padding:0 6px;max-width:720px;margin:auto}.dock .dh button{background:none;padding:0 4px;text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:16px}
+.dock .rack{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(46px,1fr);overflow-x:auto;max-width:720px;margin:auto}
+.dock .rack button{background:none;flex-direction:column;gap:1px;padding:2px 0;min-height:74px;font-size:14px;font-weight:600;border-radius:12px;touch-action:manipulation}.dock .rack svg{width:48px;height:48px}.dock .rack span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dock .rack button:active svg{transform:scale(.9)}
+.dock .res{display:grid;grid-template-columns:52px 1fr 1fr 1fr;gap:8px;max-width:720px;margin:auto}.dock .res button{flex-direction:column;gap:3px;min-height:74px;padding:4px;font-weight:700;font-size:18px;line-height:1.1;touch-action:manipulation}.dock .res small{font-weight:500;font-size:14px}
+.dock .res.r3{grid-template-columns:repeat(3,1fr)}.dock .dh{gap:8px}.dock .dh span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dock .dh button{flex:none}#det .dock{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.pact{display:flex;gap:10px;padding:0 0 12px 46px}.pact button{flex:1}
+.wbtn{background:none;padding:0;width:52px;flex:none;align-self:flex-end;position:relative}.wbtn .bottle{width:34px;height:62px}.wbtn b{position:absolute;right:0;bottom:-2px;min-width:20px;height:20px;border-radius:46% 54% 58% 42%/54% 44% 56% 46%;background:var(--ink);color:var(--bg);font-size:12px;line-height:20px;font-weight:600;text-align:center}.live .ghost{padding:10px 12px}@media(max-width:389px){.live{gap:8px}.live .timer{font-size:40px!important}}.live .timer{font-size:44px}
 .logged .q{display:flex;align-items:center;gap:8px;margin:8px 8px 4px 0}.logged .q span{flex:1}.logged .q button{padding:0 16px}.logged .q .y{color:var(--ink)}.logged{position:relative;flex:none;width:calc(100% - 24px);max-width:480px;margin:4px auto 8px;z-index:22;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 8px 4px 16px;font-weight:600;line-height:1.3}.logged .r{display:flex;align-items:center;gap:2px}.logged button{background:none;color:inherit;padding:0 10px}.logged .r u{margin-left:auto;text-decoration:none}.logged .sq{font-size:22px;width:44px;padding:0}.logged .tx{text-decoration:underline;text-underline-offset:3px}
 /* history as a wall */
 .htop{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.htop h1{font-size:32px}
@@ -154,7 +157,6 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .holdsvg{overflow:visible}
 #det{position:absolute;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column}#det[hidden]{display:none}#det::before{content:"";flex:none;height:env(safe-area-inset-top);background:var(--bar)}
 #det .body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 16px}#det .body>*{max-width:688px;margin-left:auto;margin-right:auto}#det .dhold{width:96px;height:96px;transform-origin:0 0;position:relative;z-index:1}#det .dhold svg{width:100%;height:100%;display:block}#det .dt{font-size:32px;font-weight:600;line-height:1.05;display:inline-block;transform-origin:0 0;margin:12px 0 2px;position:relative;z-index:1}
-#det .foot{flex:none;border-top:1px solid var(--line);padding:10px 16px calc(12px + env(safe-area-inset-bottom))}#det .foot button{width:100%;max-width:688px;margin:auto;display:flex;min-height:56px;font-weight:700;font-size:18px}
 .mpick{display:flex;align-items:center;gap:10px;margin-top:8px}.mpick b{flex:1;text-align:center}.mpick button{flex:none;width:52px;min-height:48px;padding:0}
 .shareimg{display:block;width:min(62%,260px);margin:14px auto 4px;border-radius:14px;box-shadow:0 8px 24px #0003}
 /* hand-drawn look: things to press and lines are pencil (see pencil() in the script), things to read have no box */
@@ -186,7 +188,7 @@ details.sec{margin:18px 0 0}details.sec>summary{gap:12px;min-height:56px;list-st
 </head>
 <body>
 <div id="app"><header class="top"><div class="in"><h1>Boulder diary</h1><p>Loading your climbs…</p></div></header></div>
-<div id="dock" hidden></div>
+<div id="dock" class="dock" hidden></div>
 <nav class="tabs" id="tabs" aria-label="Main">
   <a href="#today" data-v="today"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.300 5.200C18.300 5 21.600 9 21.300 14C21 18.800 17.500 22.300 12.700 22C8 21.700 4.500 18 4.800 13.200C5.100 8.700 8.500 5.300 13.900 5.400M13 9.600L13.200 14.200L16.400 16M10.600 2.300L15.600 2.100"/><path d="M6.200 9.200C8.300 6 11 4.600 14.600 4.700M21.700 6.300L20 8" stroke-width="1.1" opacity=".75"/></svg>Today</a>
   <a href="#history" data-v="history"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.400 22.400L9.200 8.400L12 12.300L15.600 4L23.700 22.200M15.600 4L15.700 1.400"/><path d="M2 22.800C9 22 17 23 24.200 22.300M12 12.300L10.500 16.500L13 19.500" stroke-width="1.1" opacity=".75"/></svg>History</a>
@@ -414,8 +416,8 @@ views.today=()=>{const t=todayS(),a=activeSession(),wk=weekStart(t);
   const d=S.days[t]||{};const L=((d.water||0)*S.glass/1000).toFixed(2).replace(/0$/,'');
   
   const nd=new Date();let h=header(esc(nd.toLocaleDateString(undefined,{weekday:'long'})),esc(nd.toLocaleDateString(undefined,{day:'numeric',month:'long'})+'. '+todayLine()))+'<main>';
-  if(a){const cl=sessClimbs(a.id);
-    h+=`<div class="live"><div><span class="mute">Session since ${esc(a.start)}</span><div class="timer" id="timer">0:00</div></div><button class="ghost" id="endBtn">End session</button></div>
+  if(a){const cl=sessClimbs(a.id),sw=(S.days[a.date]||{}).water||0;
+    h+=`<div class="live"><div><span class="mute">Session since ${esc(a.start)}</span><div class="timer" id="timer">0:00</div></div><button class="wbtn" id="wAdd" aria-label="Add a glass of water, ${sw} so far">${bottle(sw)}<b aria-hidden="true">${sw}</b></button><button class="ghost" id="endBtn">End session</button></div>
       <p class="mute" style="margin:0 0 8px">${plural(cl.filter(c=>c.sent).length,'send')} · ${plural(cl.length,'route')} tried</p>
       ${cl.length?`<div>${cl.slice().reverse().map(climbRow).join('')}</div>`:''}`}
   else{const f=forgotten();if(f)h+=`<div class="card"><h3>Your session from ${esc(dayName(f.date))} is still open</h3><label for="fEnd">When did you finish?</label><div class="row" style="flex-wrap:nowrap"><input type="time" id="fEnd" value="${esc(lastTime(f))}"><button class="primary" id="fSave">Save</button></div><p class="mute small">${esc(lastNote(f))}</p></div>`;
@@ -432,13 +434,13 @@ views.today=()=>{const t=todayS(),a=activeSession(),wk=weekStart(t);
   return h+'</main>'};
 views.today.mount=()=>{const t=todayS(),a=activeSession();mountain();
   if(a){const tick=()=>{const el=$('#timer');if(!el)return;const s0=a.startTs||pd(a.date).getTime()+mins('00:00',a.start)*6e4;const m=Math.max(0,Math.floor((Date.now()-s0)/1000));el.textContent=`${Math.floor(m/3600)}:${pad(Math.floor(m/60)%60)}`+(m<3600?`:${pad(m%60)}`:'')};tick();ticker=setInterval(tick,1000);
-    $('#endBtn').onclick=()=>endSheet(a);$$('[data-climb]').forEach(b=>b.onclick=()=>climbSheet(S.climbs.find(c=>c.id===b.dataset.climb)));return}
+    $('#endBtn').onclick=()=>endSheet(a);bindRows($('#app'));$('#wAdd').onclick=()=>addGlass(a.date);fillBottle(a.date,(S.days[a.date]||{}).water||0);return}
   else{$('#startBtn').onclick=()=>{const n=new Date();S.sessions.push({id:uid(),date:todayS(),start:hm(n),startTs:n.getTime(),end:null,fun:null,note:''});save();render();toast('Session started.')};$('#pastBtn').onclick=()=>sessionSheet(null);
     const f=forgotten();if(f)$('#fSave').onclick=()=>{const v=$('#fEnd').value;if(!v){toast('Pick the time you finished.');return}if(mins(f.start,v)>16*60){toast(`That is before it started at ${f.start}.`);return}f.end=v;save();render();toast('Session closed.')}}
   const w=dd=>{const d=S.days[t]=S.days[t]||{};d.water=Math.max(0,(d.water||0)+dd);save();render()};$('#wPlus').onclick=()=>w(1);$('#wMinus').onclick=()=>w(-1);$('#dayBtn').onclick=()=>daySheet(t);fillBottle(t,(S.days[t]||{}).water||0)};
 
-function climbRow(c){const g=G(c.grade),r=c.rid&&S.routes.find(x=>x.id===c.rid);
-  return `<button class="climb" data-climb="${esc(c.id)}">${hold(c.id,g.color)}<span><b>${esc(g.name)}</b>${r?' · '+esc(r.name||'Route'):''}<br><span class="mute small">${plural(c.att||1,'try').replace('trys','tries')} · ${esc(c.feel||'')}${c.love?' · loved it':''}</span></span><span class="tag ${c.sent?'sent':''}">${c.sent?(c.att===1?'Flash':'Sent'):'Project'}</span></button>`}
+function climbRow(c){const g=G(c.grade),live=!c.sent&&c.sid===activeSession()?.id,r=c.rid&&S.routes.find(x=>x.id===c.rid);
+  return `<button class="climb" data-climb="${esc(c.id)}">${hold(c.id,g.color)}<span><b>${esc(g.name)}</b>${r?' · '+esc(r.name||'Route'):''}<br><span class="mute small">${plural(c.att||1,'try').replace('trys','tries')} · ${esc(c.feel||'')}${c.love?' · loved it':''}</span></span><span class="tag ${c.sent?'sent':''}">${c.sent?(c.att===1?'Flash':'Sent'):'Project'}</span></button>${live?`<div class="pact"><button class="ghost" data-try="${esc(c.id)}">+1 try</button><button class="primary" data-sent="${esc(c.id)}">Sent it!</button></div>`:''}`}
 
 /* ---- climb sheet ---- */
 let lastGrade=null;
@@ -472,43 +474,67 @@ function routePicker(rid,f){const list=[...S.routes].sort((a,b)=>(b.ts||0)-(a.ts
   ${list.length?`<div class="rpick">${list.map(r=>{const g=G(r.grade);return `<button data-pick="${esc(r.id)}" class="${r.id===rid?'on':''}" aria-pressed="${r.id===rid}"><canvas data-pr="${esc(r.id)}"></canvas><span>${dot(g.color)}${esc(r.name||'Unnamed')}</span><em>${r.ts?esc(fmtShort(routeDay(r))):''}</em></button>`}).join('')}</div>`
    :`<p class="mute small">No routes saved ${f==='all'?'yet':RF[f].toLowerCase()}.</p>`}`}
 /* the hold that was just logged flies from the rack to its row; decoration only */
-function flyHold(rec){if(reduce)return 0;const a=$(`#dock [data-q="${rec.grade}"] svg`)?.getBoundingClientRect(),row=$(`[data-climb="${rec.id}"] svg`),b=row?.getBoundingClientRect();if(!a||!b||!row.animate)return 0;
+function flyHold(rec){if(reduce)return 0;const a=$$(`.dock [data-q="${rec.grade}"] svg`).pop()?.getBoundingClientRect(),row=$(`[data-climb="${rec.id}"] svg`),b=row?.getBoundingClientRect();if(!a||!b||!row.animate)return 0;
   const c=document.createElement('div');c.className='flyh';c.innerHTML=hold(rec.id,G(rec.grade).color);c.style.cssText=`left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`;document.body.append(c);
   const dx=a.left+a.width/2-b.left-b.width/2,dy=a.top+a.height/2-b.top-b.height/2,k=a.width/b.width,T=(x,y,s,q)=>({transform:`translate(${x}px,${y}px) scale(${s}) rotate(${q}deg)`});
   c.animate([T(dx,dy,k,0),T(dx*.72+(dx>0?-18:18),dy*.4,k*1.12,-14),T(0,0,1,0)],{duration:400,easing:'cubic-bezier(.35,.1,.3,1)'}).onfinish=()=>c.remove();setTimeout(()=>c.remove(),600);
   row.animate([{opacity:0},{opacity:0,offset:.92},{opacity:1}],{duration:400});return 400}
+/* where a new climb goes: the given session, the running one, or the last one finished today */
+const sessFor=sid=>sid?S.sessions.find(z=>z.id===sid):activeSession()||S.sessions.filter(z=>z.date===todayS()&&z.end).sort((a,b)=>(b.start||'').localeCompare(a.start||''))[0];
+/* what a send means for the diary, seen without the climb itself */
+function facts(d,self){const o=S.climbs.filter(z=>z.sent&&z!==self),first=d.sent&&!o.some(z=>z.grade===d.grade),hard=Math.max(-1,...o.map(z=>gi(z.grade))),typ=typicalGrade();
+  return{first,newH:first&&gi(d.grade)>hard&&hard>=0,ask:first&&!(typ!=null&&gi(d.grade)<typ)}}
+/* the same answer to every send: a card with the message, or the big moment first for a new hardest grade */
+let fbN=0;
+function feedback(rec,f,msg,wait,o){const g=G(rec.grade),n=++fbN,card=()=>{if(S.climbs.includes(rec))loggedCard(rec,msg,{ask1:f.ask,big:f.newH,...o})};
+  if(f.newH)setTimeout(()=>{if(n===fbN&&S.climbs.includes(rec)&&rec.sent)moment(g,`${g.name} is your new hardest`,'A grade you had not sent before.',card)},wait);else card()}
 /* one way in for every new climb, from the full form or the two-tap rack */
-function addClimb(d,opts={}){let s=opts.sid?S.sessions.find(z=>z.id===opts.sid):activeSession(),made=false;lastGrade=d.grade;
-  if(!s){s=S.sessions.filter(z=>z.date===todayS()&&z.end).sort((a,b)=>(b.start||'').localeCompare(a.start||''))[0]}
+function addClimb(d,opts={}){let s=sessFor(opts.sid),made=false;lastGrade=d.grade;
   if(!s){const n=new Date();s={id:uid(),date:todayS(),start:hm(n),startTs:n.getTime(),end:null,fun:null,note:''};S.sessions.push(s);made=true}
-  const firstOfGrade=d.sent&&!S.climbs.some(z=>z.sent&&z.grade===d.grade);
-  const hardest=Math.max(-1,...S.climbs.filter(z=>z.sent).map(z=>gi(z.grade)));
-  const typ=typicalGrade(),rec={id:uid(),sid:s.id,date:s.date,ts:Date.now(),...d};delete rec.tagsOpen;delete rec.useR;delete rec.rf;S.climbs.push(rec);save();render();if(opts.quick)$('#app').scrollTop=0;
-  const newH=firstOfGrade&&gi(d.grade)>hardest&&hardest>=0,q=firstOfGrade&&!(typ!=null&&gi(d.grade)<typ),g=G(d.grade);
-  const card=()=>{if(S.climbs.includes(rec))loggedCard(rec,(made?'Session started. ':'')+sendMsg(rec,s,firstOfGrade,newH),made?s.id:null,q,newH)};
+  const f=facts(d),rec={id:uid(),sid:s.id,date:s.date,ts:Date.now(),...d};delete rec.tagsOpen;delete rec.useR;delete rec.rf;S.climbs.push(rec);save();render();
+  if(opts.quick){if(!opts.sid&&!d.rid)$('#app').scrollTop=0;else $('#det:not([hidden]) [data-climb="'+rec.id+'"]')?.scrollIntoView({block:'nearest'})}
   if(d.sent&&opts.quick)puff(opts.x,opts.y);const fly=opts.quick?flyHold(rec):0;
-  if(newH)setTimeout(()=>{if(S.climbs.at(-1)===rec)moment(g,`${g.name} is your new hardest`,'A grade you had not sent before.',card)},fly);else card()
-  return rec}
+  feedback(rec,f,(made?'Session started. ':'')+sendMsg(rec,s,f.first,f.newH),fly,{newSid:made?s.id:null});return rec}
+/* a project that becomes a send, from its row or from the form. old is the climb as it was, for Undo */
+const putBack=(c,old)=>{Object.keys(c).forEach(k=>delete c[k]);Object.assign(c,old)};
+function sentNow(c,old,at){const s=S.sessions.find(z=>z.id===c.sid),live=s&&s===activeSession(),f=facts(c,c);if(live)c.ts=Date.now();save();render();
+  const b=at||$(`[data-climb="${c.id}"] svg`)?.getBoundingClientRect();if(b)puff(b.left+b.width/2,b.top+b.height/2);
+  feedback(c,f,live||c.date===todayS()?sendMsg(c,s,f.first,f.newH):`${G(c.grade).name} from ${fmtDate(c.date)}, now sent.`,0,{undo:()=>putBack(c,old),undone:'Back to a project'})}
+function sendIt(c,at){const old={...c};c.att=(c.att||1)+1;c.sent=true;sentNow(c,old,at)}
+function tryMore(c){const old={...c};c.att=(c.att||1)+1;if(c.sid===activeSession()?.id)c.ts=Date.now();save();render();
+  fbN++;loggedCard(c,`${G(c.grade).name} project, ${c.att} tries so far.`,{undo:()=>putBack(c,old),undone:'Try removed'})}
+function bindRows(root){$$('[data-climb]',root).forEach(b=>b.onclick=()=>climbSheet(S.climbs.find(c=>c.id===b.dataset.climb)));
+  $$('[data-try]',root).forEach(b=>b.onclick=()=>tryMore(S.climbs.find(c=>c.id===b.dataset.try)));
+  $$('[data-sent]',root).forEach(b=>b.onclick=()=>sendIt(S.climbs.find(c=>c.id===b.dataset.sent),b.getBoundingClientRect()))}
+/* one glass, on the day the session belongs to */
+function addGlass(day){const d=S.days[day]=S.days[day]||{};d.water=(d.water||0)+1;save();render();undoCard(`${plural(d.water,'glass').replace('glasss','glasses')} of water ${day===todayS()?'today':'for this session’s day'}.`,()=>{const q=S.days[day];if(q)q.water=Math.max(0,(q.water||0)-1)},'Glass removed')}
 /* after logging: fix the tries, add details or undo, all optional. The card has its own place above the rack, so it covers nothing */
 let cardTm=0,cardN=0;const dropCard=()=>{clearTimeout(cardTm);$$('.logged').forEach(e=>e.remove())};
-function loggedCard(rec,msg,newSid,ask1,big){dropCard();cardN++;$$('.toast').forEach(t=>t.remove());const k=document.createElement('div');k.className='logged';k.setAttribute('role','status');
+const putCard=k=>{const det=$('#det');if(det.hidden)$('#dock').before(k);else $('.dock',det).before(k)};
+function undoCard(msg,undo,undone){dropCard();$$('.toast').forEach(t=>t.remove());const k=document.createElement('div');k.className='logged';k.setAttribute('role','status');k.innerHTML=`<div class="r"><span>${esc(msg)}</span><u></u><button class="tx" data-un>Undo</button></div>`;
+  $('[data-un]',k).onclick=()=>{dropCard();undo();save();render();toast(undone)};putCard(k);cardTm=setTimeout(dropCard,8000)}
+function loggedCard(rec,msg,o={}){let{newSid,ask1,big}=o;dropCard();cardN++;$$('.toast').forEach(t=>t.remove());const k=document.createElement('div');k.className='logged';k.setAttribute('role','status');
   const stay=()=>{clearTimeout(cardTm);cardTm=setTimeout(dropCard,ask1?15000:8000)};
-  const draw=()=>{const g=G(rec.grade),det=$('#det');if(det.hidden)$('#dock').before(k);else $('.foot',det).before(k);
+  const draw=()=>{const g=G(rec.grade);putCard(k);
     k.innerHTML=`<div>${esc(msg)}</div>${ask1?`<div class="q"><span>Was this your first ever ${esc(g.name)}?</span><button class="n">No</button><button class="y">Yes</button></div>`:''}<div class="r"><button class="sq" data-t="-1" aria-label="One less try">−</button><span>${plural(rec.att,'try').replace('trys','tries')}</span><button class="sq" data-t="1" aria-label="One more try">+</button><u></u><button class="tx" data-de>Details</button><button class="tx" data-un>Undo</button></div>`;
-    if(ask1){const done=v=>{ask1=false;rec.firstEver=v;save();if(v&&!big)moment(g,`Your first ever ${g.name}`,'It is marked in your diary.',()=>{if(S.climbs.includes(rec))loggedCard(rec,`First ever ${g.name}, saved.`,newSid)});else{if(v)msg=`First ever ${g.name}, saved.`;draw();stay()}};$('.y',k).onclick=()=>done(true);$('.n',k).onclick=()=>done(false)}
+    if(ask1){const done=v=>{ask1=false;rec.firstEver=v;save();if(v&&!big)moment(g,`Your first ever ${g.name}`,'It is marked in your diary.',()=>{if(S.climbs.includes(rec))loggedCard(rec,`First ever ${g.name}, saved.`,{...o,ask1:false})});else{if(v)msg=`First ever ${g.name}, saved.`;draw();stay()}};$('.y',k).onclick=()=>done(true);$('.n',k).onclick=()=>done(false)}
     $$('[data-t]',k).forEach(b=>b.onclick=()=>{rec.att=Math.max(1,rec.att+ +b.dataset.t);save();render();draw();stay()});
     $('[data-de]',k).onclick=()=>{dropCard();climbSheet(rec)};
-    $('[data-un]',k).onclick=()=>{dropCard();S.climbs=S.climbs.filter(c=>c.id!==rec.id);if(newSid&&!sessClimbs(newSid).length)S.sessions=S.sessions.filter(z=>z.id!==newSid);save();render();toast('Climb removed')}};
+    $('[data-un]',k).onclick=()=>{dropCard();if(o.undo){o.undo();save();render();toast(o.undone);return}S.climbs=S.climbs.filter(c=>c.id!==rec.id);if(newSid&&!sessClimbs(newSid).length)S.sessions=S.sessions.filter(z=>z.id!==newSid);save();render();toast('Climb removed')}};
   draw();stay()}
-let dockPick=null;
-function dock(on){const k=$('#dock');k.hidden=!on;if(!on){dockPick=null;dropCard();return}
-  const g=dockPick&&S.grades.find(z=>z.id===dockPick);
-  if(!g){k.innerHTML=`<div class="dh"><span>Log a climb: tap its grade</span><button data-full>Full form</button></div><div class="rack">${S.grades.map(z=>`<button data-q="${esc(z.id)}">${gHold(z)}<span>${esc(z.name)}</span></button>`).join('')}</div>`;
-    $('[data-full]',k).onclick=()=>climbSheet({});$$('[data-q]',k).forEach(b=>b.onclick=()=>{dockPick=b.dataset.q;dropCard();dock(true)});return}
-  k.innerHTML=`<div class="dh"><span>${esc(g.name)}: how did it go?</span><button data-full>Full form</button></div><div class="res"><button data-r="-" aria-label="Back to grades">‹</button><button class="primary" data-r="1">Flash<small>first try</small></button><button class="primary" data-r="2">Sent<small>a few tries</small></button><button data-r="0">Not yet<small>still a project</small></button></div>`;
-  $('[data-full]',k).onclick=()=>{const id=g.id;dockPick=null;dock(true);climbSheet({},{grade:id})};
-  $$('[data-r]',k).forEach(b=>b.onclick=()=>{const r=b.dataset.r,q=b.getBoundingClientRect();dockPick=null;if(r==='-'){dock(true);return}
-    addClimb({grade:g.id,sent:r!=='0',att:r==='2'?2:1,feel:'Good',love:false,rid:'',note:'',hts:[],sts:[]},{quick:true,x:q.left+q.width/2,y:q.top})})}
+/* the rack at the bottom: Today logs to the running session, a past session to itself, a route page to that route */
+let dockPick=null,dockKey='';
+function dock(ctx){const k=$('#dock'),key=ctx?ctx.rid||'today':'';k.hidden=!ctx;if(key!==dockKey){dockKey=key;dockPick=null;dropCard()}if(ctx)drawDock(k,ctx)}
+function drawDock(k,ctx){const r=ctx.rid&&S.routes.find(z=>z.id===ctx.rid),g=r?G(r.grade):dockPick&&S.grades.find(z=>z.id===dockPick),again=()=>drawDock(k,ctx),
+    head=t=>`<div class="dh">${ctx.sid?'<button data-back>Back</button>':''}<span>${t}</span><button data-full>Full form</button></div>`;
+  if(!g)k.innerHTML=`${head(ctx.sid?'Add a climb: tap a grade':'Log a climb: tap its grade')}<div class="rack">${S.grades.map(z=>`<button data-q="${esc(z.id)}">${gHold(z)}<span>${esc(z.name)}</span></button>`).join('')}</div>`;
+  else k.innerHTML=`${head(r?'How did it go?':`${esc(g.name)}: how did it go?`)}<div class="res${r?' r3':''}">${r?'':'<button data-r="-" aria-label="Back to grades">‹</button>'}<button class="primary" data-r="1">Flash<small>first try</small></button><button class="primary" data-r="2">Sent<small>a few tries</small></button><button data-r="0">Not yet<small>still a project</small></button></div>`;
+  $('[data-full]',k).onclick=()=>{const o={sid:ctx.sid,rid:ctx.rid,grade:g?.id};dockPick=null;again();climbSheet({},o)};const bk=$('[data-back]',k);if(bk)bk.onclick=backDet;
+  $$('[data-q]',k).forEach(b=>b.onclick=()=>{dockPick=b.dataset.q;dropCard();again()});
+  $$('[data-r]',k).forEach(b=>b.onclick=()=>{const v=b.dataset.r,q=b.getBoundingClientRect();dockPick=null;if(v==='-'){again();return}
+    /* a route that is already a project in this session goes on counting there, instead of starting a second row */
+    const open=r&&v!=='1'&&S.climbs.find(c=>c.rid===r.id&&!c.sent&&c.sid===sessFor()?.id);if(open){v==='0'?tryMore(open):sendIt(open,q);return}
+    addClimb({grade:g.id,sent:v!=='0',att:v==='2'?2:1,feel:'Good',love:false,rid:r?r.id:'',note:'',hts:[...(r?.hts||[])],sts:[...(r?.sts||[])]},{sid:ctx.sid,quick:true,x:q.left+q.width/2,y:q.top})})}
 
 function climbSheet(c,opts={}){const isNew=!c.id;const d={grade:c.grade||opts.grade||lastGrade||S.grades[0].id,sent:c.sent??true,att:c.att||1,feel:c.feel||'Good',love:!!c.love,rid:c.rid||opts.rid||'',note:c.note||'',hts:[...(c.hts||S.routes.find(r=>r.id===(c.rid||opts.rid))?.hts||[])],sts:[...(c.sts||S.routes.find(r=>r.id===(c.rid||opts.rid))?.sts||[])],tagsOpen:false,useR:!!(c.rid||opts.rid),rf:null};
   const draw=el=>{const rs=S.routes;if(!d.rf)d.rf=S.routes.some(r=>routeDay(r)===todayS())?'today':'all';
@@ -538,7 +564,7 @@ function climbSheet(c,opts={}){const isNew=!c.id;const d={grade:c.grade||opts.gr
     const del=$('[data-del]',el);if(del)del.onclick=async()=>{if(await ask('Delete this climb?','Delete')){S.climbs=S.climbs.filter(z=>z.id!==c.id);save();render()}};
     $('[data-ok]',el).onclick=()=>{lastGrade=d.grade;
       if(isNew){closeSheet();addClimb(d,opts)}
-      else{Object.assign(c,d);delete c.tagsOpen;delete c.useR;delete c.rf;save();closeSheet();render();toast('Saved')}}};
+      else{const old={...c};Object.assign(c,d);delete c.tagsOpen;delete c.useR;delete c.rf;closeSheet();if(!old.sent&&c.sent)sentNow(c,old);else{save();render();toast('Saved')}}}};
   sheet('',el=>{draw(el);return()=>JSON.stringify([d.grade,d.sent,d.att,d.feel,d.love,d.rid,d.note,[...d.hts].sort(),[...d.sts].sort()])})}
 
 function endSheet(s){const d={fun:s.fun||null,end:hm(new Date()),note:s.note||''};
@@ -563,7 +589,7 @@ function sessionSheet(s){const isNew=!s;const d=s?{...s}:{date:todayS(),start:'1
     $$('[data-fun]',el).forEach(b=>b.onclick=()=>{grab();d.fun=+b.dataset.fun;draw()});
     const x=$('[data-x]',el);if(x)x.onclick=leaveSheet;
     const del=$('[data-del]',el);if(del)del.onclick=async()=>{if(await ask(`Delete this session and its ${plural(sessClimbs(s.id).length,'climb')}?`,'Delete')){S.sessions=S.sessions.filter(z=>z.id!==s.id);S.climbs=S.climbs.filter(c=>c.sid!==s.id);save();render()}};
-    $('[data-ok]',el).onclick=()=>{grab();if(isNew){const n={id:uid(),...d,end:d.end||null};if(!n.end&&n.date!==todayS())n.end=n.start;S.sessions.push(n);save();closeSheet();location.hash='history';render();toast('Session added. Tap “Add climb” to fill it in.')}
+    $('[data-ok]',el).onclick=()=>{grab();if(isNew){const n={id:uid(),...d,end:d.end||null};if(!n.end&&n.date!==todayS())n.end=n.start;S.sessions.push(n);save();closeSheet();openSession(n.id);toast('Session added. Tap a grade to add climbs.')}
       else{Object.assign(s,d);S.climbs.forEach(c=>{if(c.sid===s.id)c.date=d.date});save();closeSheet();render();toast('Saved')}}};draw();return()=>{grab();return JSON.stringify([d.date,d.start,d.end||'',d.fun,d.note])}})}
 
 function daySheet(date){openSec.delete('meals');const d=JSON.parse(JSON.stringify(S.days[date]||{}));const meals=hasMeals(d);
@@ -584,7 +610,7 @@ function daySheet(date){openSec.delete('meals');const d=JSON.parse(JSON.stringif
 
 /* ---- pencil: draws the hand-made shape behind every button, bar, number and card ---- */
 const pencil=(()=>{
-  const SEL='button:not(.stop):not(.climb),.btn,.card,.sess,.guess,.fig,.seg,.track i,.toast,.logged',NOT='.rack *,.dh *,.swatches *,.logged .r *,.grow *';
+  const SEL='button:not(.stop):not(.climb),.btn,.card,.sess,.guess,.fig,.seg,.track i,.toast,.logged',NOT='.wbtn,.rack *,.dh *,.swatches *,.logged .r *,.grow *';
   const seeded=id=>{const r=rnd(id);for(let i=0;i<6;i++)r();return r},L=p=>'M'+p.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L')+'Z';
   const P=(d,fill,st,w,o)=>`<path d="${d}" fill="${fill||'none'}"${st?` stroke="${st}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`:''}${o?` opacity="${o}"`:''}/>`;
   const run=(r,a,b,c,d,amp,step)=>{const l=Math.hypot(c-a,d-b)||1,n=Math.max(2,Math.round(l/step)),nx=(b-d)/l,ny=(c-a)/l;return smooth(Array.from({length:n+1},(_,i)=>{const t=i/n,j=(r()-.5)*2*amp;return[a+(c-a)*t+nx*j,b+(d-b)*t+ny*j]}))};
@@ -774,8 +800,10 @@ views.history.mount=()=>{const A=$('#app'),w=$('#rockw');histUpd=null;$('#addSes
   showDet()};
 let histRaf=0;$('#app').addEventListener('scroll',()=>{if(histUpd&&!histRaf)histRaf=requestAnimationFrame(()=>{histRaf=0;histUpd&&histUpd()})},{passive:true});
 let histW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==histW){histW=innerWidth;if(histUpd&&!$('.sheet-bg'))render()}});
+function openSession(id){detSid=id;location.hash==='#history'||(keepDet=id,location.hash='history');render()}let keepDet=null;
 /* one session. Its hold and date travel here from the wall; Back turns them round, even half way */
-function hideDet(){const o=detSpr;detSpr=null;detSid=null;if(o){springs.delete(o);if(o.src)o.src.style.visibility=''}$('#det').hidden=true}
+function backDet(){if(reduce||!detSpr){hideDet();return}detSpr.closing=true;detSpr.set(0)}
+function hideDet(){if(!$('#det').hidden){dockPick=null;dropCard()}const o=detSpr;detSpr=null;detSid=null;if(o){springs.delete(o);if(o.src)o.src.style.visibility=''}$('#det').hidden=true}
 function showDet(src){const det=$('#det'),s=detSid&&S.sessions.find(z=>z.id===detSid);if(!s){hideDet();return}
   const keep=!src&&!det.hidden?$('.body',det)?.scrollTop||0:0,cl=sessClimbs(s.id),sent=cl.filter(c=>c.sent),dy=S.days[s.date]||{};if(detSpr){springs.delete(detSpr);detSpr=null}
   const day=[dy.water?`${(dy.water*S.glass/1000).toFixed(1)} L water`:'',dy.sleep?`${dy.sleep}h sleep`:'',dy.ate?`ate ${ATE[dy.ate].toLowerCase()}`:'',dy.mood?`mood ${MOODS[dy.mood-1].toLowerCase()}`:''].filter(Boolean).join(' · ');
@@ -783,10 +811,9 @@ function showDet(src){const det=$('#det'),s=detSid&&S.sessions.find(z=>z.id===de
     <p class="mute">${esc(s.start||'')}${s.end?'–'+esc(s.end)+' · '+fmtDur(mins(s.start,s.end)):openWord(s).replace(',',' ·')}${s.fun?` · fun ${s.fun}/5 (${FUN[s.fun-1]})`:''}</p>
     <div class="figs" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="fig"><b>${sent.length}</b><span>${sent.length===1?'send':'sends'}</span></div><div class="fig"><b>${cl.length}</b><span>${cl.length===1?'route':'routes'} tried</span></div><div class="fig"><b>${sent.filter(c=>(c.att||1)===1).length}</b><span>flashed</span></div></div>
     ${day?`<p class="mute small">${day}</p>`:''}${s.note?`<p>${esc(s.note)}</p>`:''}<div style="margin-top:12px">${cl.map(climbRow).join('')}</div>
-    <button class="primary" data-add style="width:100%;margin-top:12px;min-height:52px">Add climb</button><div class="row" style="margin-top:10px"><button data-edit>Edit</button><button data-day>Day</button>${s.end?'<button data-share>Share</button>':''}</div></div></div><div class="foot"><button data-back>Back</button></div>`;
-  $('[data-add]',det).onclick=()=>climbSheet({},{sid:s.id});$('[data-edit]',det).onclick=()=>sessionSheet(s);$('[data-day]',det).onclick=()=>daySheet(s.date);const sh=$('[data-share]',det);if(sh)sh.onclick=()=>shareSheet(s);
-  $$('[data-climb]',det).forEach(b=>b.onclick=()=>climbSheet(S.climbs.find(c=>c.id===b.dataset.climb)));
-  const back=$('[data-back]',det);back.onclick=()=>{if(reduce||!detSpr){hideDet();return}detSpr.closing=true;detSpr.set(0)};
+    <div class="row" style="margin-top:10px"><button data-edit>Edit</button><button data-day>Day</button>${s.end?'<button data-share>Share</button>':''}</div></div></div><div class="dock"></div>`;if(src)dockPick=null;drawDock($('.dock',det),{sid:s.id});
+  $('[data-edit]',det).onclick=()=>sessionSheet(s);$('[data-day]',det).onclick=()=>daySheet(s.date);const sh=$('[data-share]',det);if(sh)sh.onclick=()=>shareSheet(s);
+  bindRows(det);
   $('.body',det).scrollTop=keep;if(!src||reduce){return}
   const D=det.getBoundingClientRect(),hs=$('.hs',src),dh=$('.dhold',det),dt=$('.dt',det),rest=$('.rest',det),rel=(a,b)=>{const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();return[p.left-q.left,p.top-q.top,p.height/q.height]},h=rel(hs,dh),t=rel($('.ht',src),dt),v=hs.getBoundingClientRect(),cx=v.left+v.width/2-D.left,cy=v.top+v.height/2-D.top,R=Math.hypot(D.width,D.height);
   hs.style.visibility='hidden';const mv=(e,r,p)=>{e.style.transform=`translate(${r[0]*(1-p)}px,${r[1]*(1-p)}px) scale(${lerp(r[2],1,p)})`};
@@ -910,11 +937,10 @@ views.route=id=>{const r=S.routes.find(z=>z.id===id);if(!r)return mini('Route no
   return mini(esc(r.name||'Unnamed route'),`${esc(g.name)} · ${r.holds.length} holds${r.ts?' · saved '+esc(fmtShort(routeDay(r))):''}${[...(r.sts||[]),...(r.hts||[])].length?' · '+esc([...(r.sts||[]),...(r.hts||[])].join(', ')):''}`)+`<main><div class="stage" style="margin-top:16px"><canvas id="big"></canvas><img id="ph" alt="Route photo" style="display:none;width:100%"></div>
   <div class="row" style="margin-top:10px"><button id="photoT">Show photo</button><button id="editR">Edit holds</button></div>
   <div class="figs"><div class="fig"><b>${tries}</b><span>tries logged</span></div><div class="fig"><b>${sent?'Yes':'Not yet'}</b><span>${sent?'sent on '+esc(fmtShort(sent.date)):'sent'}</span></div></div>
-  <button class="primary big" id="logR">Log a try on this route</button>
   ${cl.length?`<h2>Your tries</h2><div class="card">${cl.map(c=>climbRow(c).replace('<b>',`<b>${esc(fmtShort(c.date))} · `)).join('')}</div>`:''}
   <div class="row" style="margin-top:20px"><button class="danger" id="delR">Delete route</button></div></main>`};
-views.route.mount=async id=>{const r=S.routes.find(z=>z.id===id);if(!r)return;const cv=$('#big');sizeCanvas(cv,r,Math.min(900,Math.round(cv.parentElement.clientWidth*devicePixelRatio)||600));if(routeOpened)playRoute(cv,r);else drawRoute(cv,r);routeOpened=false;$('#logR').onclick=()=>climbSheet({},{grade:r.grade,rid:r.id});$('#editR').onclick=()=>{location.hash='edit-'+r.id};
-  $$('[data-climb]').forEach(b=>b.onclick=()=>climbSheet(S.climbs.find(c=>c.id===b.dataset.climb)));
+views.route.mount=async id=>{const r=S.routes.find(z=>z.id===id);if(!r)return;const cv=$('#big');sizeCanvas(cv,r,Math.min(900,Math.round(cv.parentElement.clientWidth*devicePixelRatio)||600));if(routeOpened)playRoute(cv,r);else drawRoute(cv,r);routeOpened=false;$('#editR').onclick=()=>{location.hash='edit-'+r.id};
+  bindRows($('#app'));
   const ph=$('#ph');$('#photoT').onclick=async()=>{if(ph.style.display==='none'){const u=await DB.get('photo:'+r.id);if(!u){toast('No photo saved for this route.');return}ph.src=u;ph.style.display='block';cv.style.display='none';$('#photoT').textContent='Show drawing'}else{ph.style.display='none';cv.style.display='block';$('#photoT').textContent='Show photo'}};
   $('#delR').onclick=async()=>{if(await ask('Delete this route? Your logged tries stay in History.','Delete')){S.routes=S.routes.filter(z=>z.id!==r.id);S.climbs.forEach(c=>{if(c.rid===r.id)c.rid=''});await DB.del('photo:'+r.id);save();location.hash='routes'}}};
 
@@ -1150,10 +1176,11 @@ views.settings.mount=()=>{
   $('#wipe').onclick=async()=>{if(await ask('Erase all sessions, climbs, routes and day details? This cannot be undone.','Erase everything')){const ks=await DB.keys();for(const k of ks)await DB.del(k);S=fresh();await save();location.hash='today';render();toast('Fresh start.')}}};
 
 /* ---------- router ---------- */
+let drawn='';
 function render(){resetScroll();clearInterval(ticker);anims.forEach(a=>a.run=false);anims=[];closeSheet();
   const h=location.hash.slice(1)||'today';let v=h,arg=null;
   if(h.startsWith('route-')){v='route';arg=h.slice(6)}else if(h.startsWith('edit-')){v='edit';arg=h.slice(5)}else if(!views[h]){v='today'}
-  histUpd=null;if(v!=='history')hideDet();dock(v==='today');const app=$('#app');app.innerHTML=views[v](arg);views[v].mount&&views[v].mount(arg);
+  histUpd=null;if(v!=='history')hideDet();dock(v==='today'?{}:v==='route'&&S.routes.some(z=>z.id===arg)?{rid:arg}:null);const app=$('#app'),keep=drawn===h?app.scrollTop:0;app.innerHTML=views[v](arg);views[v].mount&&views[v].mount(arg);if(keep&&v!=='history')app.scrollTop=keep;drawn=h;
   const tab={route:'routes',edit:'routes',newroute:'routes'}[v]||v;$$('#tabs a').forEach(a=>{const on=a.dataset.v===tab;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}
 let lastHash=location.hash;
 /* every page has its place in the phone's history, so "Keep editing" can step back to it from a tab, Cancel or a back swipe alike */
@@ -1163,7 +1190,7 @@ addEventListener('hashchange',async()=>{const at=histHere();if(leaving){if(at===
   if(at===histAt&&location.hash===lastHash&&(sheetDirty()||edDirty()))return;
   if(sheetDirty()||edDirty()){leaving=true;const go=sheetDirty()?await leaveSheet():await ask(ed.isNew?'Discard this route?':'Discard changes?','Discard','Keep editing');leaving=false;
     if(!go){const d=histAt-histHere();if(d)history.go(d);return}}
-  histAt=histHere();const same=location.hash===lastHash;lastHash=location.hash;if(!same){histTop=null;histN=HPAGE;detSid=null;routeOpened=true;$('#app').scrollTop=0}render();const t=$('.toast.free');if(t)placeToast(t)});
+  histAt=histHere();const same=location.hash===lastHash;lastHash=location.hash;if(!same){histTop=null;histN=HPAGE;detSid=keepDet;keepDet=null;routeOpened=true;$('#app').scrollTop=0}render();const t=$('.toast.free');if(t)placeToast(t)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('.sheet-bg')&&!location.hash.startsWith('#newroute')&&!location.hash.startsWith('#edit-'))render()});
 
 (async()=>{applyFit();await DB.open();const s=await DB.get('state');if(s&&s.v){S=dropCycle(Object.assign(fresh(),s));save()}
