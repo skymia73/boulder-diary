@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=National+Park:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eaf2f5,#222d3c);--card:light-dark(#d9e7ed,#2d3b50);--line:light-dark(#a9c2cd,#516682);--ink:light-dark(#19343f,#f0f4f8);--mute:light-dark(#456270,#b4c3d3);--brand:light-dark(#205a70,#ffb08a);--brand-ink:light-dark(#ffffff,#26303f);--send:light-dark(#1f6b4b,#7fd6a8);--wall:#2c4754;--r:14px;
+:root{color-scheme:light dark;--bg:light-dark(#eaf2f5,#222d3c);--card:light-dark(#d9e7ed,#2d3b50);--line:light-dark(#a9c2cd,#516682);--ink:light-dark(#19343f,#f0f4f8);--mute:light-dark(#456270,#b4c3d3);--brand:light-dark(#205a70,#ffb08a);--brand-ink:light-dark(#ffffff,#26303f);--send:light-dark(#1f6b4b,#7fd6a8);--wall:var(--rock);--r:14px;
 --rock:light-dark(#cfe0e7,#33445a);--shade:light-dark(#b3cdd8,#29384b);--lite:light-dark(#e4eff3,#40546d);--ln:light-dark(#5e8597,#8199b4);--cont:light-dark(#b9d1da,#40546d);--acc:light-dark(#d64a36,#ffb08a);--bkedge:light-dark(#24262a,#9fb2c6);--bar:light-dark(#2b5f73,#182130);--danger:light-dark(#b5301e,#ff9c8c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -670,29 +670,43 @@ function blob(ctx,x,y,r,rand,poly,k){const pts=[];
 
 const hexRgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255]};
 const mixC=(h,t,k)=>{const a=hexRgb(h);return`rgb(${a.map((v,i)=>Math.round(v+(t[i]-v)*k)).join(',')})`};
-/* still 3D-style drawing: holds placed exactly as in the photo, scaled to fit and centred */
-function drawRoute(cv,route){const W=cv.width,H=cv.height,x=cv.getContext('2d'),sc=W/400;
-  const gr=x.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#46697a');gr.addColorStop(1,'#23404d');x.fillStyle=gr;x.fillRect(0,0,W,H);
-  x.strokeStyle='rgba(0,0,0,.28)';x.lineWidth=1.5*sc;const pw=W/3;x.beginPath();for(let i=1;i<3;i++){x.moveTo(i*pw,0);x.lineTo(i*pw,H)}for(let yy=pw;yy<H;yy+=pw){x.moveTo(0,yy);x.lineTo(W,yy)}x.stroke();
-  const st=W/12;for(let yy=st/2;yy<H;yy+=st)for(let xx=st/2;xx<W;xx+=st){x.fillStyle='rgba(255,255,255,.06)';x.beginPath();x.arc(xx,yy+sc,1.8*sc,0,7);x.fill();x.fillStyle='rgba(0,0,0,.4)';x.beginPath();x.arc(xx,yy,1.8*sc,0,7);x.fill()}
-  const hs=route.holds||[];if(!hs.length)return;const ar=route.ar||1.33,col=route.hex||'#e8845a',dark=hexRgb(col).reduce((a,b)=>a+b)<200;
+/* guidebook drawing of a route: sketched rock, flat hand-drawn holds placed and shaped exactly as in the photo. No line between holds, that would suggest beta */
+const darkMQ=matchMedia('(prefers-color-scheme: dark)');
+const wallTones=()=>darkMQ.matches?{rock:'#33445a',shade:'#29384b',lite:'#40546d',ln:'#8199b4',cont:'#465b75',ink:'#f0f4f8',paper:'#222d3c',cast:'#1c2737',bk:'#9fb2c6',top:'#ffb08a',start:'#7fd6a8'}:{rock:'#cfe0e7',shade:'#b9d1db',lite:'#dfecf1',ln:'#5e8597',cont:'#b5ced8',ink:'#19343f',paper:'#ffffff',cast:'#9dbdca',bk:'#24262a',top:'#c23f2c',start:'#1f6b4b'};
+function drawRoute(cv,route){const W=cv.width,H=cv.height,x=cv.getContext('2d'),sc=W/400,p=wallTones(),r=rnd('wall'+route.id),R=(a,b)=>a+r()*(b-a);
+  x.lineJoin=x.lineCap='round';x.fillStyle=p.rock;x.fillRect(0,0,W,H);
+  const poly=(a,fill)=>{x.fillStyle=fill;x.beginPath();a.forEach(([u,v])=>x.lineTo(u*W,v*H));x.closePath();x.fill()};
+  const ink=(d,w,c=p.ln)=>{x.strokeStyle=c;x.lineWidth=w*sc;x.stroke(new Path2D(d))};
+  /* a pencil line: slightly shaky, gone over twice */
+  const sketch=(a,b,c,d,w=1.3)=>{for(let k=0;k<2;k++){const n=7,q=Array.from({length:n+1},(_,i)=>{const t=i/n;return[lerp(a,c,t)*W+R(-1.8,1.8)*sc,lerp(b,d,t)*H+R(-1.8,1.8)*sc]});ink(smooth(q),k?w*.55:w)}};
+  const f=R(.3,.42),g=R(.6,.72),m=R(.4,.52),t=R(.12,.2),lo=R(.78,.86);
+  poly([[0,t],[f,t-.06],[f+.08,m],[f-.12,m+.12],[0,m+.06]],p.shade);poly([[f,t-.06],[f+.1,0],[1,0],[1,t+.1],[g,t+.16]],p.lite);poly([[1,m],[g,m-.08],[g-.1,lo-.04],[g+.06,lo+.06],[1,lo]],p.shade);poly([[0,lo-.1],[f-.06,lo-.14],[f+.06,1],[0,1]],p.lite);
+  for(let k=0;k<7;k++){const u=(k+.5)/7,q=[];for(let v=-.05;v<=1.06;v+=.1)q.push([(u+Math.sin(v*7+k*.8)*.035)*W,v*H]);ink(smooth(q),1.1,p.cont)}
+  sketch(f,t-.06,f+.08,m);sketch(f+.08,m,f-.12,m+.12);sketch(g,m-.08,1.02,m);sketch(g,m-.08,g-.1,lo-.04);sketch(f-.06,lo-.14,-.02,lo-.1);sketch(f+.1,-.02,f,t-.06);sketch(g-.1,lo-.04,g+.06,lo+.06,1);
+  for(let k=0;k<9;k++){const u=g+.03+k*.035,v=m-.075+(u-g)*.2;ink(`M${u*W} ${v*H}l${-7*sc} ${R(11,20)*sc}`,1)}
+  for(let k=0;k<6;k++){const u=f+.01+k*.011,v=t+.02+k*.045;ink(`M${u*W} ${v*H}l${-R(9,15)*sc} ${R(5,9)*sc}`,1)}
+  const hs=route.holds||[];if(!hs.length)return;const ar=route.ar||1.33,col=/^#[0-9a-f]{6}$/i.test(route.hex)?route.hex:'#e8845a',tn=holdTones(col),edge=tn.light?p.ln:tn.dark?p.bk:tn.edge;
   const x0=Math.min(...hs.map(h=>h.x-ext(h))),x1=Math.max(...hs.map(h=>h.x+ext(h))),y0=Math.min(...hs.map(h=>h.y*ar-ext(h))),y1=Math.max(...hs.map(h=>h.y*ar+ext(h)));
   const padX=26*sc,padY=40*sc,s=Math.min((W-2*padX)/Math.max(x1-x0,.05),(H-2*padY)/Math.max(y1-y0,.05),W*2.2),ox=(W-(x1-x0)*s)/2-x0*s,oy=(H-(y1-y0)*s)/2-y0*s;
-  const pts=hs.map(h=>{const e=ext(h)*s,r=Math.max(5*sc,Math.min(e,90*sc));return{h,px:ox+h.x*s,py:oy+h.y*ar*s,r,k:s*r/Math.max(e,1e-6)}});
-  const starts=route.starts||[],light=[255,255,255],black=[0,0,0];
-  pts.forEach(({h,px,py,r,k},i)=>{const r1=rnd((h.id||'h'+i)+route.id),r2=rnd((h.id||'h'+i)+route.id);
-    x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=r*.7;x.shadowOffsetX=r*.28;x.shadowOffsetY=r*.38;x.fillStyle=mixC(col,black,.3);blob(x,px,py,r,r1,h.poly,k);x.fill();x.restore();
-    const g=x.createRadialGradient(px-r*.35,py-r*.4,r*.08,px,py,r*1.25);g.addColorStop(0,mixC(col,light,dark?.35:.5));g.addColorStop(.5,col);g.addColorStop(1,mixC(col,black,.5));
-    x.fillStyle=g;blob(x,px,py,r,r2,h.poly,k);x.fill();x.lineWidth=1.5*sc;x.strokeStyle=dark?'rgba(255,255,255,.35)':'rgba(0,0,0,.35)';x.stroke();
-    x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(px-r*.3,py-r*.32,r*.18,r*.11,-.6,0,7);x.fill();
-    x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.arc(px,py,Math.max(1.4*sc,Math.min(r*.11,4*sc)),0,7);x.fill()});
-  const tag=(t,px,py,c)=>{x.font=`600 ${12*sc}px "National Park",system-ui,sans-serif`;const w=x.measureText(t).width+14*sc,hh=20*sc;x.fillStyle=c;x.beginPath();x.roundRect(px-w/2,py-hh/2,w,hh,hh/2);x.fill();x.fillStyle='#14201f';x.textAlign='center';x.textBaseline='middle';x.fillText(t,px,py+.5*sc)};
-  pts.forEach(({h,px,py,r})=>{const isS=starts.includes(h.id),isT=route.top===h.id;if(!isS&&!isT)return;x.strokeStyle=isS?'#8fe0b8':'#ffc48a';x.lineWidth=3*sc;x.setLineDash([6*sc,4*sc]);x.beginPath();x.arc(px,py,r+6*sc,0,7);x.stroke();x.setLineDash([]);
-    if(isS)tag('START',px,Math.min(H-12*sc,py+r+18*sc),'#8fe0b8');else tag('TOP',px,Math.max(12*sc,py-r-18*sc),'#ffc48a')})}
+  const pts=hs.map(h=>{const e=ext(h)*s,q=Math.max(5*sc,Math.min(e,90*sc));return{h,px:ox+h.x*s,py:oy+h.y*ar*s,r:q,k:s*q/Math.max(e,1e-6)}});
+  const starts=route.starts||[];
+  pts.forEach(({h,px,py,r:q,k},i)=>{const id=(h.id||'h'+i)+route.id,shp=(dx=0,dy=0,z=1)=>blob(x,px+dx,py+dy,q*z,rnd(id),h.poly,k*z),j=rnd('ink'+id);
+    x.fillStyle=p.cast;shp(q*.13,q*.2);x.fill();x.fillStyle=col;shp();x.fill();
+    x.save();shp();x.clip();x.fillStyle=tn.shade;shp(q*.3,q*.38);x.fill();
+    /* pencil hatching on the shadow side */
+    x.strokeStyle=edge;x.globalAlpha=tn.dark?.45:.5;x.lineWidth=Math.max(.8*sc,Math.min(1.3*sc,q*.05));const n=q>16*sc?5:3;for(let a=0;a<n;a++){const u=px+q*(.12+a*.2);x.beginPath();x.moveTo(u,py+q*1.1);x.lineTo(u+q*(.42+j()*.12),py+q*(.18-a*.02+j()*.12));x.stroke()}x.restore();
+    const lw=Math.max(1.2*sc,Math.min(2.4*sc,q*.09));x.strokeStyle=edge;x.lineWidth=lw;shp();x.stroke();x.globalAlpha=.55;x.lineWidth=lw*.5;shp((j()-.5)*q*.07,(j()-.5)*q*.07,1.035);x.stroke();x.globalAlpha=1;
+    if(q>9*sc){const b=Math.min(q*.13,4*sc);x.lineWidth=Math.max(.9*sc,b*.35);x.beginPath();x.arc(px-q*.08,py-q*.08,b,0,7);x.stroke()}});
+  const ring=(px,py,q,c,id)=>{const j=rnd('ring'+id);x.strokeStyle=c;x.setLineDash([7*sc,5*sc]);x.lineWidth=2.6*sc;x.stroke(new Path2D(smooth(Array.from({length:10},(_,i)=>{const a=i/10*6.283,z=q+(6+j()*3)*sc;return[px+Math.cos(a)*z,py+Math.sin(a)*z]}),true)));x.setLineDash([])};
+  const tag=(t,px,py,c)=>{x.font=`700 ${13*sc}px "National Park",system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';const w=x.measureText(t).width/2+3*sc;px=clamp(px,w,W-w);x.lineWidth=5*sc;x.strokeStyle=p.rock;x.strokeText(t,px,py);x.fillStyle=c;x.fillText(t,px,py)};
+  pts.forEach(({h,px,py,r:q})=>{const isS=starts.includes(h.id),isT=route.top===h.id;if(!isS&&!isT)return;ring(px,py,q,isS?p.start:p.top,h.id);
+    if(isS)tag('START',px,Math.min(H-10*sc,py+q+20*sc),p.start);else tag('TOP',px,Math.max(11*sc,py-q-19*sc),p.top)})}
+/* the drawings follow the phone when it switches between light and dark */
+const redrawRoutes=()=>{if(/^#route(s|-)/.test(location.hash)&&!$('.sheet-bg'))render()};darkMQ.addEventListener('change',redrawRoutes);
 function sizeCanvas(cv,route,w){cv.width=w;cv.height=Math.round(w*(route.ar||1.33))}
 
 let routeFilter='all';
-views.routes=()=>{let h=header('Routes','Turn a photo of a route into a clean 3D-style map of its holds.')+'<main><div class="row" style="margin-top:16px"><button class="primary big" id="newR">New route from a photo</button></div>';
+views.routes=()=>{let h=header('Routes','Turn a photo of a route into a hand-drawn map of its holds.')+'<main><div class="row" style="margin-top:16px"><button class="primary big" id="newR">New route from a photo</button></div>';
   const shown=[...S.routes].sort((a,b)=>(b.ts||0)-(a.ts||0)).filter(r=>routeIn(r,routeFilter));
   if(S.routes.length)h+=`<div class="chips" style="margin-top:14px">${Object.entries(RF).map(([k,v])=>`<button data-rfl="${k}" class="${k===routeFilter?'on':''}">${v}</button>`).join('')}</div>`;
   if(S.routes.length&&!shown.length)h+=`<div class="empty">No routes saved ${RF[routeFilter].toLowerCase()}.</div>`;
@@ -880,7 +894,7 @@ views.settings=()=>header('Settings','Everything stays on this phone.')+`<main>
   <div class="seg">${Object.entries(FITS).map(([k,v])=>`<button data-fit="${k}" class="${getFit()===k?'on':''}">${v}</button>`).join('')}</div>
   <details style="margin-top:8px"><summary>Screen details</summary><pre id="diag" class="small" style="white-space:pre-wrap;margin:0"></pre></details></div>
   <div class="row" style="margin-top:20px"><button class="danger" id="wipe">Erase everything</button></div>
-  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 22 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
+  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 23 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
 views.settings.mount=()=>{
   $$('[data-gn]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gn].name=e.value.trim()||'Grade';save()});
   $$('[data-gc]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gc].color=e.value;save()});
@@ -917,7 +931,7 @@ addEventListener('hashchange',()=>{const same=location.hash===lastHash;lastHash=
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('.sheet-bg')&&!location.hash.startsWith('#newroute')&&!location.hash.startsWith('#edit-'))render()});
 
 (async()=>{applyFit();await DB.open();const s=await DB.get('state');if(s&&s.v){S=dropCycle(Object.assign(fresh(),s));save()}
-  if(!DB.db)setTimeout(()=>toast('Storage is not available here, so nothing will be kept after closing.',5000),800);render()})();
+  if(!DB.db)setTimeout(()=>toast('Storage is not available here, so nothing will be kept after closing.',5000),800);render();document.fonts.load('700 20px "National Park"').then(redrawRoutes,()=>{})})();
 try{if('serviceWorker'in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 window.__bd={get S(){return S},render,detectHolds,drawRoute};
 }
