@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Boulder diary</title>
-<meta name="claude:search" content="A personal bouldering diary for the phone. Log climbing sessions and routes by colour grade, whether each was sent and in how many tries, plus daily factors like water, sleep and mood. Shows progress charts and turns a photo of a route into a 3D-style drawing of its holds with the start and top marked. Similar to a climbing logbook or training tracker.">
-<meta name="theme-color" content="#23424e">
+<meta name="claude:search" content="A personal bouldering diary for the phone with a hand-drawn climbing guidebook look, pale by day and dark at night. Log a climb in two taps by colour grade, plus sessions and daily factors like water, sleep and mood. History is a rock wall whose route line draws upward as you scroll. Shows progress charts and turns a photo of a route into a drawing of its holds. Similar to a climbing logbook or training tracker.">
+<meta name="theme-color" content="#eaf2f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222d3c" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,39 +15,40 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=National+Park:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f5f7f4,#111819);--card:light-dark(#e9eee9,#1a2426);--line:light-dark(#d3dbd3,#2a3a3d);--ink:light-dark(#1d2a2c,#edf3ee);--mute:light-dark(#5a6a68,#9db0ab);--brand:#3b7a5f;--brand-ink:#ffffff;--send:light-dark(#2d7a58,#6fcf9f);--wall:#232b2f;--r:18px}
+:root{color-scheme:light dark;--bg:light-dark(#eaf2f5,#222d3c);--card:light-dark(#d9e7ed,#2d3b50);--line:light-dark(#a9c2cd,#516682);--ink:light-dark(#19343f,#f0f4f8);--mute:light-dark(#456270,#b4c3d3);--brand:light-dark(#205a70,#ffb08a);--brand-ink:light-dark(#ffffff,#26303f);--send:light-dark(#1f6b4b,#7fd6a8);--wall:#2c4754;--r:14px;
+--rock:light-dark(#cfe0e7,#33445a);--shade:light-dark(#b3cdd8,#29384b);--lite:light-dark(#e4eff3,#40546d);--ln:light-dark(#5e8597,#8199b4);--cont:light-dark(#b9d1da,#40546d);--acc:light-dark(#d64a36,#ffb08a);--bkedge:light-dark(#24262a,#9fb2c6);--bar:light-dark(#2b5f73,#182130);--danger:light-dark(#b5301e,#ff9c8c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;height:100%;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
-html{height:100%;overflow:hidden;background:#23424e}
-#app{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:24px}
+body{margin:0;background:var(--bg);color:var(--ink);position:relative;font:16px/1.45 "National Park",system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;height:100%;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+html{height:100%;overflow:hidden;background:var(--bg)}
+/* the phone clock is always white in the Home Screen app, so it gets a deep strip to sit on */
+body::before{content:"";flex:none;height:env(safe-area-inset-top);background:var(--bar)}
+#app{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:24px;position:relative}
 h1,h2,h3{line-height:1.08;margin:0}
-h1{font-size:clamp(30px,8vw,42px);font-weight:600;letter-spacing:-.025em}
+h1{font-size:clamp(30px,8vw,42px);font-weight:600;letter-spacing:0}
 h2{font-size:21px;font-weight:600;letter-spacing:-.015em;margin:28px 0 10px}
 h3{font-size:17px;font-weight:600}
 p{margin:.4em 0}
 .mute{color:var(--mute)}
 .small{font-size:14px}
 main{max-width:720px;margin:0 auto;padding:0 16px}
-header.top{position:relative;overflow:hidden;color:#fff;background:#23424e;padding:calc(18px + env(safe-area-inset-top)) 16px 92px}
-header.top .in{position:relative;z-index:1}
-header.top .ridge{position:absolute;left:0;bottom:-1px;width:100%;height:84px;display:block}
-.r1{fill:#8eaab0}.r2{fill:#4b6d72}.r3{fill:var(--bg)}.snow{fill:#fbfdfc}
-header.top .in{max-width:720px;margin:0 auto}
-header.top p{opacity:.92;font-size:17px;margin-top:8px}
-.brand{display:flex;align-items:center;gap:8px;margin:0 0 10px;opacity:.95}.brand svg{width:30px;height:30px;display:block}.brand .w{display:flex;flex-direction:column;line-height:1}.brand span{font-weight:600;font-size:16px;letter-spacing:-.01em}.brand em{font-style:normal;font-size:8.6px;letter-spacing:.42em;color:#9fd3b8;margin-top:3px}
-.firstc{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:66;background:#0005;animation:up .25s}.firstc .card{background:#23424e;color:#fff;border-radius:28px;padding:26px 24px 22px;max-width:320px;width:86vw;text-align:center;box-shadow:0 16px 50px #0006;animation:broPop 4.2s ease forwards}.firstc .dot{width:54px;height:54px;border-radius:50%;margin:0 auto 12px;box-shadow:0 0 0 6px #ffffff22,0 0 0 14px #ffffff10}.firstc h2{margin:0;font-size:28px;font-weight:600;letter-spacing:-.02em}.firstc p{margin:8px 0 0;opacity:.9;font-size:16px}
-.askc{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:14px 16px 12px;border-radius:16px;z-index:61;width:min(92vw,360px);text-align:center;animation:up .25s;box-shadow:0 10px 30px #0004}.askc b{display:block;font-weight:600;margin-bottom:10px}.askc .r{display:flex;gap:8px}.askc button{flex:1;min-height:44px;border-radius:12px;font:inherit;font-weight:600;border:0}.askc .y{background:#9fd3b8;color:#1d2a2c}.askc .n{background:#ffffff22;color:inherit}
+header.top{position:relative;overflow:hidden;min-height:212px;padding:14px 16px 20px}
+header.top .in{position:relative;z-index:1;max-width:720px;margin:0 auto}
+header.top .crag{position:absolute;right:0;bottom:0;width:100%;height:212px;display:block}
+header.top p{font-size:16px;margin-top:6px;max-width:min(27ch,52%);line-height:1.35}
+.brand{display:flex;align-items:center;gap:8px;margin:0 0 10px}.brand svg{width:34px;height:34px;display:block}.brand .w{display:flex;flex-direction:column;line-height:1}.brand span{font-weight:700;font-size:16px}.brand em{font-style:normal;font-size:8.6px;font-weight:600;letter-spacing:.42em;color:var(--mute);margin-top:3px}
+.firstc{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:66;background:#0005;animation:up .25s}.firstc .card{background:var(--bg);color:var(--ink);border-radius:28px;padding:26px 24px 22px;max-width:320px;width:86vw;text-align:center;box-shadow:0 16px 50px #0006;animation:broPop 4.2s ease forwards}.firstc .dot{width:54px;height:54px;border-radius:50%;margin:0 auto 12px;box-shadow:0 0 0 6px var(--rock),0 0 0 14px var(--lite)}.firstc h2{margin:0;font-size:28px;font-weight:600;letter-spacing:-.02em}.firstc p{margin:8px 0 0;opacity:.9;font-size:16px}
+.askc{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--up,92px) + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:14px 16px 12px;border-radius:16px;z-index:61;width:min(92vw,360px);text-align:center;animation:up .25s;box-shadow:0 10px 30px #0004}.askc b{display:block;font-weight:600;margin-bottom:10px}.askc .r{display:flex;gap:8px}.askc button{flex:1;min-height:44px;border-radius:12px;font:inherit;font-weight:600;border:0}.askc .y{background:var(--bg);color:var(--ink)}.askc .n{background:#8884;color:inherit}
 button,.btn{font:inherit;font-weight:500;border:0;border-radius:14px;min-height:44px;padding:10px 16px;background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
-button.primary{background:var(--brand);color:#fff}
+button.primary,.btn.primary{background:var(--brand);color:var(--brand-ink)}
 button.dark{background:var(--ink);color:var(--bg)}
 button.big{min-height:60px;font-size:19px;width:100%;border-radius:18px}
 button.ghost{background:transparent;border:2px solid var(--line)}
-button.danger{background:transparent;color:#d5341e;border:2px solid #d5341e44}
+button.danger{background:transparent;color:var(--danger);border:2px solid color-mix(in srgb,var(--danger) 45%,transparent)}
 button.on{background:var(--ink);color:var(--bg)}
 input,select,textarea{font:inherit;font-size:16px;width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px}
 textarea{min-height:70px;resize:vertical}
@@ -55,21 +57,20 @@ label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
 .row>*{flex:1 1 0}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .card{background:var(--card);border-radius:var(--r);padding:16px;margin:12px 0}
-.hero-card{background:linear-gradient(160deg,#28363a,#1a2427);color:#f0f5f1;border-radius:var(--r);padding:20px;margin-top:-34px;position:relative;box-shadow:0 8px 24px #0003}
-.hero-card .mute{color:inherit;opacity:.7}
-.timer{font-size:58px;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
+.live{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:8px 0 12px}
+.timer{font-size:54px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
 .fig{background:var(--card);border-radius:16px;padding:12px 14px}
-.fig b{display:block;font-size:32px;font-weight:400;letter-spacing:-.02em;line-height:1.1}
+.fig b{display:block;font-size:32px;font-weight:500;line-height:1.1}
 .fig span{font-size:14px;color:var(--mute)}
 .fig em{display:block;font-style:normal;font-size:13px;color:var(--send);font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 12px 6px 8px;background:var(--bg);border:2px solid var(--line);font-size:14px;font-weight:600;min-height:36px}
-.dot{width:20px;height:20px;border-radius:50%;flex:none;border:2px solid #0002;display:inline-block}
+.dot{width:20px;height:20px;border-radius:46% 54% 58% 42%/54% 44% 56% 46%;flex:none;border:1.5px solid color-mix(in srgb,var(--ln) 70%,transparent);box-shadow:inset -4px -5px 0 #1b243026;display:inline-block}
 .gradepick{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .gradepick button{flex-direction:column;gap:4px;min-height:66px;border:3px solid transparent;background:var(--card)}
 .gradepick button.on{border-color:var(--ink);background:var(--card);color:var(--ink)}
-.gradepick .dot{width:28px;height:28px}
+.gradepick svg{width:40px;height:40px}
 .seg{display:flex;background:var(--card);border-radius:14px;padding:4px;gap:4px}
 .seg button{flex:1;min-height:40px;background:transparent;border-radius:10px;padding:6px 8px;font-size:15px}
 .seg button.on{background:var(--ink);color:var(--bg)}
@@ -77,9 +78,9 @@ label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
 .stepper button{width:52px;height:52px;font-size:26px;padding:0;border-radius:50%}
 .stepper output{font-size:30px;font-weight:600;min-width:2.2ch;text-align:center}
 nav.tabs{position:relative;flex:none;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
-nav.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:600;padding:4px 0;min-height:48px;border-radius:12px}
+nav.tabs a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600;padding:4px 0;min-height:52px;border-radius:12px}
 nav.tabs a svg{width:26px;height:26px}
-nav.tabs a.on{color:var(--brand)}
+nav.tabs a.on{color:var(--ink)}nav.tabs a.on svg{stroke-width:2.8}
 .sheet-bg{position:fixed;inset:0;background:#0008;z-index:40;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
 .sheet{background:var(--bg);box-shadow:0 -10px 40px #0004;width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));animation:up .25s ease-out}
 .sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
@@ -104,18 +105,18 @@ nav.tabs a.on{color:var(--brand)}
 @keyframes broT{from{opacity:0;transform:translateY(6px)}}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 @keyframes fade{from{opacity:0}}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;max-width:92vw;text-align:center;animation:up .25s}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--up,92px) + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;max-width:92vw;width:max-content;text-align:center;animation:up .25s}
 .sess{background:var(--card);border-radius:var(--r);padding:14px 16px;margin:12px 0}
 .sess .hd{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
 .sess .chips{margin:10px 0}
 .climb{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);width:100%;background:none;border-radius:0;min-height:52px;justify-content:flex-start;text-align:left;font-weight:500}
-.climb .dot{width:26px;height:26px}
+.climb svg{width:36px;height:36px;flex:none}
 .climb .tag{margin-left:auto;font-weight:600;font-size:14px}
 .tag.sent{color:var(--send)}
 .bars{display:grid;gap:8px}
 .bar{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;align-items:center;gap:10px;font-size:14px}
 .bar .track{height:24px;background:var(--card);border-radius:8px;overflow:hidden;display:flex}
-.bar .track i{display:block;height:100%}
+.bar .track i{display:block;height:100%;box-shadow:inset 0 0 0 1px #1b243033}
 .bar b{text-align:right}
 .heat{display:grid;gap:4px;font-size:12px;align-items:center}
 .heat .c{aspect-ratio:1;border-radius:6px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px}
@@ -136,20 +137,39 @@ nav.tabs a.on{color:var(--brand)}
 .cmp div{background:var(--bg);border-radius:12px;padding:10px}
 .cmp div.win{outline:2px solid var(--send)}
 .cmp b{font-size:22px;display:block}
-.pill{display:inline-block;background:var(--brand);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
-.guess{border-left:4px solid var(--brand);padding:8px 12px;background:var(--card);border-radius:0 12px 12px 0;font-size:14px}
+.pill{display:inline-block;background:var(--brand);color:var(--brand-ink);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+.guess{padding:10px 14px;background:var(--card);border-radius:12px;font-size:14px}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:70}
 .flexsp{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{min-height:36px;padding:0 14px;border-radius:999px;font-size:14px;background:var(--card);border:1px solid var(--line)}.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .rpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;max-height:330px;overflow-y:auto;padding:2px}.rpick button{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px;border-radius:14px;background:var(--card);border:2px solid transparent;text-align:left;min-height:0;font-weight:500}.rpick button.on{background:var(--card);color:var(--ink);border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 25%,transparent)}.rpick canvas{width:100%;border-radius:9px;display:block;background:var(--wall);aspect-ratio:3/4;object-fit:cover}.rpick span{display:flex;align-items:center;gap:5px;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rpick em{font-style:normal;font-size:11px;color:var(--mute)}
-.setlogo{width:40px;height:40px}
+.setlogo{width:52px;height:52px}
+/* two-tap logging */
+#dock{flex:none;padding:6px 8px 8px;border-top:1px solid var(--line);background:var(--bg);position:relative;z-index:19}#dock[hidden]{display:none}
+#dock .dh{display:flex;justify-content:space-between;align-items:center;font-weight:600;padding:0 6px;max-width:720px;margin:auto}#dock .dh button{background:none;padding:0 4px;text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:15px}
+#dock .rack{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(46px,1fr);overflow-x:auto;max-width:720px;margin:auto}
+#dock .rack button{background:none;flex-direction:column;gap:1px;padding:2px 0;min-height:74px;font-size:13px;font-weight:600;border-radius:12px;touch-action:manipulation}#dock .rack svg{width:48px;height:48px}#dock .rack span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dock .rack button:active svg{transform:scale(.9)}
+#dock .res{display:grid;grid-template-columns:52px 1fr 1fr 1fr;gap:8px;max-width:720px;margin:auto}#dock .res button{flex-direction:column;gap:3px;min-height:74px;padding:4px;font-weight:700;font-size:18px;line-height:1.1;touch-action:manipulation}#dock .res small{font-weight:500;font-size:13px}
+.hasdock{--up:204px}
+.logged{position:absolute;left:12px;right:12px;bottom:calc(196px + env(safe-area-inset-bottom));max-width:480px;margin:auto;z-index:22;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 8px 4px 16px;font-weight:600;line-height:1.3}.logged .r{display:flex;align-items:center;gap:2px}.logged button{background:none;color:inherit;padding:0 10px}.logged .r u{margin-left:auto;text-decoration:none}.logged .sq{font-size:24px;width:44px;padding:0}.logged .tx{text-decoration:underline;text-underline-offset:3px}
+/* history as a wall */
+.htop{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.htop h1{font-size:30px}
+.rockw{position:relative;overflow:hidden;max-width:720px;margin:0 auto}.rockw .ln,.rockw .lay,.rockw .rev{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}.rockw .lay,.rockw .rev{width:100%}.rockw .rev{overflow:hidden}
+.rockw .tip{position:absolute;left:0;top:0;width:0;height:0;z-index:3;pointer-events:none}.rockw .tip svg{position:absolute;left:-24px;top:-24px;width:48px;height:48px}
+.stop{position:absolute;left:0;width:100%;height:120px;min-height:0;padding:0;background:none;display:block;z-index:2;text-align:left;font-weight:500}.stop .hs{position:absolute;width:62px;height:62px;top:29px;transition:transform .45s cubic-bezier(.3,1.8,.5,1);transform:scale(.8)}button.stop.on{background:none;color:var(--ink)}.stop.on .hs{transform:none}.stop .hs svg{width:100%;height:100%;display:block}
+.stop .lb{position:absolute;top:50%;transform:translateY(-50%);padding:6px 10px;border-radius:10px;background:var(--rock)}.ht{font-weight:700;font-size:18px;display:inline-block;transform-origin:0 0;line-height:1.15}.stop small{display:block;font-size:14px;line-height:1.25}
+.holdsvg{overflow:visible}
+#det{position:absolute;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column}#det[hidden]{display:none}#det::before{content:"";flex:none;height:env(safe-area-inset-top);background:var(--bar)}
+#det .body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 16px}#det .body>*{max-width:688px;margin-left:auto;margin-right:auto}#det .dhold{width:96px;height:96px;transform-origin:0 0;position:relative;z-index:1}#det .dhold svg{width:100%;height:100%;display:block}#det .dt{font-size:34px;font-weight:600;line-height:1.05;display:inline-block;transform-origin:0 0;margin:12px 0 2px;position:relative;z-index:1}
+#det .foot{flex:none;border-top:1px solid var(--line);padding:10px 16px calc(12px + env(safe-area-inset-bottom))}#det .foot button{width:100%;max-width:688px;margin:auto;display:flex;min-height:56px;font-weight:700;font-size:18px}
 .shareimg{display:block;width:min(62%,260px);margin:14px auto 4px;border-radius:14px;box-shadow:0 8px 24px #0003}
 </style>
 </head>
 <body>
 <div id="app"><header class="top"><div class="in"><h1>Boulder diary</h1><p>Loading your climbs…</p></div></header></div>
+<div id="dock" hidden></div>
 <nav class="tabs" id="tabs" aria-label="Main">
   <a href="#today" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Today</a>
   <a href="#history" data-v="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9"/></svg>History</a>
@@ -157,6 +177,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
   <a href="#stats" data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Progress</a>
   <a href="#settings" data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Settings</a>
 </nav>
+<div id="det" hidden></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <script>
 {
@@ -247,11 +268,40 @@ function confetti(colors,N=140){if(reduce)return;const c=$('#fx'),x=c.getContext
 /* ---------- views ---------- */
 const views={};
 let anims=[],ticker=null;
-const RIDGE='<svg class="ridge" viewBox="0 0 720 120" preserveAspectRatio="none" aria-hidden="true"><path class="r1" d="M0 80L60 52L110 70L190 20L260 65L330 34L400 72L480 26L560 66L640 40L720 70V120H0Z"/><path class="snow" d="M171 36L190 20L210 38L199 33L190 40L181 33Z M313 46L330 34L348 48L338 44L330 49L322 44Z M460 41L480 26L501 43L490 38L480 45L470 38Z"/><path class="r2" d="M0 96L80 64L150 88L230 56L320 92L420 62L510 94L600 68L720 96V120H0Z"/><path class="snow" d="M213 70L230 56L247 71L238 67L230 73L222 67Z M403 76L420 62L437 77L428 73L420 79L412 73Z"/><path class="r3" d="M0 112L120 101L260 110L420 99L580 110L720 103V120H0Z"/></svg>';
+
+/* ---------- guidebook drawing kit: holds, rock, springs, chalk ---------- */
+const lerp=(a,b,t)=>a+(b-a)*t,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lum=c=>{const[r,g,b]=hexRgb(c);return(r*299+g*587+b*114)/1000};
+const smooth=(p,close)=>{const n=p.length,g=i=>close?p[(i+n)%n]:p[clamp(i,0,n-1)];let d=`M${p[0].map(v=>v.toFixed(1))}`;
+  for(let i=0;i<(close?n:n-1);i++){const a=g(i-1),b=g(i),c=g(i+1),e=g(i+2);d+=`C${[b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6,c[0]-(e[0]-b[0])/6,c[1]-(e[1]-b[1])/6,c[0],c[1]].map(v=>v.toFixed(1))}`}return d+(close?'Z':'')};
+let holdN=0;
+/* one climbing hold in a grade colour; the same seed always gives the same shape */
+function holdShape(seed){const r=rnd('h'+seed),P=[],sx=.92+r()*.2,sy=.78+r()*.2;for(let i=0;i<9;i++){const a=i/9*6.283+r()*.35,R=34+r()*12;P.push([50+Math.cos(a)*R*sx,50+Math.sin(a)*R*sy])}return smooth(P,true)}
+function holdTones(col){const l=lum(col);return{light:l>225,dark:l<60,shade:l>225?'#d3d9da':l<60?mixC(col,[120,128,138],.25):mixC(col,[27,36,48],.16),edge:l>225?'var(--ln)':l<60?'var(--bkedge)':mixC(col,[27,36,48],.3)}}
+function hold(seed,col){if(!/^#[0-9a-f]{6}$/i.test(col))col='#999999';const id='hc'+(++holdN),b=holdShape(seed),t=holdTones(col);
+  return`<svg class="holdsvg" viewBox="0 0 100 100" aria-hidden="true"><clipPath id="${id}"><path d="${b}"/></clipPath><path d="${b}" fill="${col}"/><g clip-path="url(#${id})"><path d="${b}" fill="${t.shade}" transform="translate(16 20)"/></g><path d="${b}" fill="none" stroke="${t.edge}" stroke-width="3" stroke-linejoin="round"/></svg>`}
+const gHold=g=>hold('grade'+g.id,g.color);
+/* springs share one loop that sleeps when nothing moves; a new target simply bends the motion, so it can always be interrupted */
+const springs=new Set();let sprRaf=0,sprT=0;
+function sprLoop(t){const dt=Math.min(.032,(t-sprT)/1000||.016);sprT=t;for(const s of springs)if(!s.step(dt))springs.delete(s);sprRaf=springs.size?requestAnimationFrame(sprLoop):0}
+class Spring{constructor(x,fn,k,c,eps){Object.assign(this,{x,to:x,v:0,fn,k,c,eps})}
+  set(to){this.to=to;if(reduce){this.jump(to);return}springs.add(this);if(!sprRaf){sprT=performance.now();sprRaf=requestAnimationFrame(sprLoop)}}
+  jump(x){this.x=this.to=x;this.v=0;springs.delete(this);this.fn(x)}
+  step(dt){for(let i=0;i<2;i++){const h=dt/2;this.v+=((this.to-this.x)*this.k-this.v*this.c)*h;this.x+=this.v*h}const done=Math.abs(this.v)<this.eps&&Math.abs(this.to-this.x)<this.eps;if(done)this.x=this.to;this.fn(this.x);return!done}}
+/* chalk puff on a send: decoration only, never blocks a tap */
+let puffSpr=null;
+function puff(px,py){if(reduce)return;const c=document.createElement('canvas'),d=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;c.setAttribute('aria-hidden','true');c.className='puff';c.style.cssText='position:fixed;left:0;top:0;pointer-events:none;z-index:71';c.style.width=W+'px';c.style.height=H+'px';c.width=W*d;c.height=H*d;document.body.append(c);
+  if(!puffSpr)puffSpr=['255,255,255','190,200,204'].map(k=>{const s=document.createElement('canvas');s.width=s.height=64;const x=s.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,`rgba(${k},.75)`);g.addColorStop(.5,`rgba(${k},.32)`);g.addColorStop(1,`rgba(${k},0)`);x.fillStyle=g;x.fillRect(0,0,64,64);return s});
+  let ps=Array.from({length:54},(_,i)=>{const a=-1.57+(Math.random()-.5)*3.6,v=50+Math.random()*250;return{vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:i>36?3+Math.random()*4:26+Math.random()*52,k:i%3?0:1,l:.55+Math.random()*.45}});
+  const x=c.getContext('2d'),t0=performance.now();x.scale(d,d);requestAnimationFrame(function f(t){const e=Math.max(0,(t-t0)/1000);x.clearRect(0,0,W,H);ps=ps.filter(p=>e<p.l);for(const p of ps){const q=e/p.l,m=(1-Math.exp(-5*e))/5,s=p.s*(1+q*1.4);x.globalAlpha=Math.pow(1-q,1.4);x.drawImage(puffSpr[p.k],px+p.vx*m-s/2,py+p.vy*m+40*e*e-s/2,s,s)}ps.length?requestAnimationFrame(f):c.remove()})}
 /* logo: b and d back to back form one boulder, split by a crack, with three holds */
 const LOGO_P={b1:'M8 4L22 4L22 34Q30 26 44 26L44 90L22 90Q8 90 8 76Z',b2:'M44 26Q62 26 66 46Q70 60 66 74Q60 90 44 90Z',d1:'M96 4L82 4L82 34Q74 26 60 26L60 90L82 90Q96 90 96 76Z',d2:'M60 26Q42 26 38 46Q34 60 38 74Q44 90 60 90Z',cr:'M52 24L50 40L54 52L49 66L53 78L51 92'};
 const LOGO_H=[[30,62,5,'#ffd60a'],[76,50,5,'#1f6fff'],[72,74,4,'#22a447']];
-function logoMark(fg,acc,crack,cls=''){return `<svg class="${cls}" viewBox="4 0 96 96" aria-hidden="true"><path d="${LOGO_P.b1}" fill="${fg}"/><path d="${LOGO_P.b2}" fill="${fg}"/><path d="${LOGO_P.d1}" fill="${acc}"/><path d="${LOGO_P.d2}" fill="${acc}"/><path d="${LOGO_P.cr}" stroke="${crack}" stroke-width="3" fill="none" stroke-linejoin="round"/>${LOGO_H.map(([x,y,r,c])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('')}</svg>`}
+/* each half is one letter; the crack is the gap between them */
+const LOGO2={b:'M8 4H22V34Q30 26 50 25L48 40L52 52L47 66L51 78L49 91H22Q8 90 8 76Z',d:'M96 4H82V34Q74 26 55 25L53 40L57 52L52 66L56 78L54 91H82Q96 90 96 76Z',bs:'M8 66L22 72L34 91H22Q8 90 8 76Z M22 34L30 29L26 50L22 58Z M47 66L51 78L49 91H40Z',ds:'M96 4L89 4L88 44L78 70L64 91H82Q96 90 96 76Z',
+  h:[[30,61,8,'#ffd21f','#dcb522','#b8992a'],[73,49,8,'#1f6fe0','#1e63c4','#1e569f'],[70,74,6.5,'#22a447','#219040','#207a3b']]};
+const logoHold=([x,y,r])=>smooth([[-1,-.35],[-.35,-.95],[.55,-.85],[1,-.1],[.6,.75],[-.3,.9],[-.95,.4]].map(([a,b])=>[x+a*r,y+b*r]),true);
+function logoMark(cls=''){const L=LOGO2;return `<svg class="${cls}" viewBox="4 0 96 96" aria-hidden="true"><path d="${L.b}" fill="var(--lite)"/><path d="${L.bs}" fill="var(--rock)"/><path d="${L.d}" fill="light-dark(#8db5c5,#6d89a8)"/><path d="${L.ds}" fill="light-dark(#74a0b2,#5a7592)"/><path d="${L.b}${L.d}" fill="none" stroke="light-dark(#2f6277,#b9cbdd)" stroke-width="3" stroke-linejoin="round"/>${L.h.map(h=>`<path d="${logoHold(h)}" fill="${h[3]}" stroke="${h[5]}" stroke-width="1.6"/>`).join('')}</svg>`}
 function drawLogo(x,cx,base,h,fg,acc,crack){/* mark + stacked "boulder / DIARY", centered at cx, bottom at base, mark height h */
   const k=h/96,F=(w,px)=>`${w} ${px}px Manrope, system-ui, sans-serif`;x.save();x.font=F(600,h*.57);const tw=x.measureText('boulder').width,gap=h*.27,mw=96*k,l=cx-(mw+gap+tw)/2;
   x.save();x.translate(l-4*k,base-h);x.scale(k,k);[['b1',fg],['b2',fg],['d1',acc],['d2',acc]].forEach(([n,c])=>{x.fillStyle=c;x.fill(new Path2D(LOGO_P[n]))});
@@ -259,7 +309,11 @@ function drawLogo(x,cx,base,h,fg,acc,crack){/* mark + stacked "boulder / DIARY",
   x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle=fg;x.fillText('boulder',l+mw+gap,base-h*.48);
   x.font=F(500,h*.3);x.fillStyle=acc;const dw=x.measureText('DIARY').width,ls=Math.min(h*.2,(tw-dw)/4);let px=l+mw+gap+1;for(const ch of 'DIARY'){x.fillText(ch,px,base-h*.1);px+=x.measureText(ch).width+ls}x.restore()}
 
-function header(title,sub){return `<header class="top"><div class="in"><div class="brand">${logoMark('#fff','#9fd3b8','#23424e')}<div class="w"><span>boulder</span><em>DIARY</em></div></div><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</div>${RIDGE}</header>`}
+/* the ink-and-stone crag behind every page title */
+function crag(){const W=402,X=x=>+(W*(.5+(x-.22)*.645)).toFixed(1),p=a=>a.map(([x,y],i)=>`${i?'L':'M'}${X(x)} ${y}`).join('');let c='';for(let k=0;k<6;k++)c+=`<path d="M-10 ${120+k*20}C${W*.2} ${70+k*22} ${W*.45} ${165+k*12} ${W*.7} ${96+k*20}S${W} ${92+k*20} ${W+10} ${70+k*24}" stroke="var(--cont)" stroke-width="1.3"/>`;
+  const Q=[[.42,212],[.47,176],[.55,150],[.6,120],[.7,102],[.78,72],[.845,46]].map(([x,y])=>[X(x),y]),gs=S.grades,pin=[[.47,176,0],[.6,120,1],[.78,72,2]].filter(q=>gs[q[2]]);
+  return`<svg class="crag" viewBox="0 0 402 212" preserveAspectRatio="xMaxYMax slice" fill="none" stroke="var(--ln)" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${c}<path fill="var(--shade)" stroke="none" opacity=".55" d="${p([[-.75,214],[-.75,184],[-.5,160],[-.2,180],[.1,150],[.2,166],[.34,128],[.5,160],[.5,214]])}Z"/><path fill="var(--rock)" stroke-width="2" d="${p([[.22,214],[.3,182],[.38,172],[.46,136],[.56,122],[.64,84],[.74,74],[.8,44],[.88,38],[.94,62],[1.02,70],[1.02,214]])}"/><path fill="var(--shade)" stroke="none" d="${p([[.88,39],[.94,62],[1.02,70],[1.02,214],[.8,214],[.82,170],[.79,142],[.86,108]])}Z"/><path fill="var(--lite)" stroke="none" opacity=".7" d="${p([[.64,85],[.74,75],[.8,45],[.76,100],[.66,128],[.58,170],[.5,176],[.56,123]])}Z"/>${Array.from({length:8},(_,i)=>`<path stroke-width="1.1" d="M${X(.56+i*.045)} ${205-i*12}l${-7-i*3%5} ${12+i*5%8}"/>`).join('')}<path stroke-width="1.5" d="${p([[.8,214],[.82,170],[.79,142],[.86,108]])}${p([[.82,170],[.92,150],[1,156]])}"/><path d="${smooth(Q)}" stroke="var(--acc)" stroke-width="4.5"/>${pin.map(([x,y,i])=>`<svg x="${X(x)-14}" y="${y-14}" width="28" height="28" viewBox="0 0 100 100">${gHold(gs[i])}</svg>`).join('')}</svg>`}
+function header(title,sub){return `<header class="top">${crag()}<div class="in"><div class="brand">${logoMark()}<div class="w"><span>boulder</span><em>DIARY</em></div></div><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</div></header>`}
 
 function encouragement(){const t=todayS(),wk=weekStart(t),lastWk=addDays(wk,-7);
   const sendsThis=S.climbs.filter(c=>c.sent&&c.date>=wk).length,sendsLast=S.climbs.filter(c=>c.sent&&c.date>=lastWk&&c.date<wk).length;
@@ -275,17 +329,15 @@ views.today=()=>{const t=todayS(),a=activeSession(),wk=weekStart(t);
   const wkS=S.sessions.filter(s=>s.date>=wk),wkC=S.climbs.filter(c=>c.date>=wk),sends=wkC.filter(c=>c.sent).length,streak=weekStreak();
   const d=S.days[t]||{};const L=((d.water||0)*S.glass/1000).toFixed(2).replace(/0$/,'');
   const cd=cycleDay(t);
-  let h=header(new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}),esc(encouragement()))+'<main>';
+  const nd=new Date();let h=header(esc(nd.toLocaleDateString(undefined,{weekday:'long'})),esc(nd.toLocaleDateString(undefined,{day:'numeric',month:'long'})+'. '+encouragement()))+'<main>';
   if(a){const cl=sessClimbs(a.id);
-    h+=`<div class="hero-card"><div class="flexsp"><span class="mute">Session since ${esc(a.start)}</span><span class="pill">Live</span></div>
-      <div class="timer" id="timer">0:00</div><p class="mute">${plural(cl.filter(c=>c.sent).length,'send')} · ${plural(cl.length,'route')} tried</p>
-      <div class="row" style="margin-top:14px"><button class="primary big" id="logBtn">Log a climb</button></div>
-      <div class="row" style="margin-top:10px"><button class="ghost" style="color:inherit" id="endBtn">End session</button></div></div>
-      ${cl.length?`<div class="card">${cl.slice().reverse().map(climbRow).join('')}</div>`:''}`}
-  else h+=`<div class="hero-card"><h3 style="font-size:22px">Ready to climb?</h3><p class="mute">Start a session when you arrive at the gym. It keeps the time for you.</p>
+    h+=`<div class="live"><div><span class="mute">Session since ${esc(a.start)}</span><div class="timer" id="timer">0:00</div></div><button class="ghost" id="endBtn">End session</button></div>
+      <p class="mute" style="margin:0 0 8px">${plural(cl.filter(c=>c.sent).length,'send')} · ${plural(cl.length,'route')} tried</p>
+      ${cl.length?`<div>${cl.slice().reverse().map(climbRow).join('')}</div>`:''}`}
+  else h+=`<div class="card"><h3 style="font-size:22px">Ready to climb?</h3><p class="mute">Start a session when you arrive at the gym. It keeps the time for you.</p>
       <div class="row" style="margin-top:14px"><button class="primary big" id="startBtn">Start session</button></div>
-      <div class="row" style="margin-top:10px"><button class="ghost" style="color:inherit" id="pastBtn">Add an earlier session</button></div></div>`;
-  h+=`<div class="figs"><div class="fig"><b>${wkS.length}</b><span>sessions this week</span></div><div class="fig"><b>${sends}</b><span>sends this week</span></div>
+      <div class="row" style="margin-top:10px"><button class="ghost" id="pastBtn">Add an earlier session</button></div></div>`;
+  h+=`<div class="figs" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="fig"><b>${wkS.length}</b><span>sessions this week</span></div><div class="fig"><b>${sends}</b><span>sends this week</span></div>
       <div class="fig"><b>${streak}</b><span>${streak===1?'week':'weeks'} in a row</span>${streak?'<em>a missed week won’t break it</em>':''}</div></div>`;
   h+=`<h2>Your day</h2><div class="card"><div class="flexsp"><div><b>Water</b><div class="mute small">${plural(d.water||0,'glass').replace('glasss','glasses')} · ${L} L</div></div>
       <div class="stepper"><button id="wMinus" aria-label="One glass less">−</button><output>${d.water||0}</output><button id="wPlus" class="primary" aria-label="One glass more">+</button></div></div>
@@ -294,12 +346,12 @@ views.today=()=>{const t=todayS(),a=activeSession(),wk=weekStart(t);
   return h+'</main>'};
 views.today.mount=()=>{const t=todayS(),a=activeSession();
   if(a){const tick=()=>{const el=$('#timer');if(!el)return;const s0=a.startTs||pd(a.date).getTime()+mins('00:00',a.start)*6e4;const m=Math.max(0,Math.floor((Date.now()-s0)/1000));el.textContent=`${Math.floor(m/3600)}:${pad(Math.floor(m/60)%60)}`+(m<3600?`:${pad(m%60)}`:'')};tick();ticker=setInterval(tick,1000);
-    $('#logBtn').onclick=()=>climbSheet({});$('#endBtn').onclick=()=>endSheet(a);$$('[data-climb]').forEach(b=>b.onclick=()=>climbSheet(S.climbs.find(c=>c.id===b.dataset.climb)))}
+    $('#endBtn').onclick=()=>endSheet(a);$$('[data-climb]').forEach(b=>b.onclick=()=>climbSheet(S.climbs.find(c=>c.id===b.dataset.climb)))}
   else{$('#startBtn').onclick=()=>{const n=new Date();S.sessions.push({id:uid(),date:todayS(),start:hm(n),startTs:n.getTime(),end:null,fun:null,note:''});save();render();toast('Session started. Have fun up there.')};$('#pastBtn').onclick=()=>sessionSheet(null)}
   const w=dd=>{const d=S.days[t]=S.days[t]||{};d.water=Math.max(0,(d.water||0)+dd);save();render()};$('#wPlus').onclick=()=>w(1);$('#wMinus').onclick=()=>w(-1);$('#dayBtn').onclick=()=>daySheet(t)};
 
 function climbRow(c){const g=G(c.grade),r=c.rid&&S.routes.find(x=>x.id===c.rid);
-  return `<button class="climb" data-climb="${esc(c.id)}">${dot(g.color)}<span><b>${esc(g.name)}</b>${r?' · '+esc(r.name||'Route'):''}<br><span class="mute small">${plural(c.att||1,'try').replace('trys','tries')} · ${esc(c.feel||'')}${c.love?' · loved it':''}</span></span><span class="tag ${c.sent?'sent':''}">${c.sent?(c.att===1?'Flash':'Sent'):'Project'}</span></button>`}
+  return `<button class="climb" data-climb="${esc(c.id)}">${hold(c.id,g.color)}<span><b>${esc(g.name)}</b>${r?' · '+esc(r.name||'Route'):''}<br><span class="mute small">${plural(c.att||1,'try').replace('trys','tries')} · ${esc(c.feel||'')}${c.love?' · loved it':''}</span></span><span class="tag ${c.sent?'sent':''}">${c.sent?(c.att===1?'Flash':'Sent'):'Project'}</span></button>`}
 
 /* ---- climb sheet ---- */
 let lastGrade=null;
@@ -335,12 +387,45 @@ function routePicker(rid,f){const list=[...S.routes].sort((a,b)=>(b.ts||0)-(a.ts
   return `<div class="chips" style="margin-top:10px">${Object.entries(RF).map(([k,v])=>`<button data-rf="${k}" class="${k===f?'on':''}">${v}</button>`).join('')}</div>
   ${list.length?`<div class="rpick">${list.map(r=>{const g=G(r.grade);return `<button data-pick="${esc(r.id)}" class="${r.id===rid?'on':''}" aria-pressed="${r.id===rid}"><canvas data-pr="${esc(r.id)}"></canvas><span>${dot(g.color)}${esc(r.name||'Unnamed')}</span><em>${r.ts?esc(fmtShort(routeDay(r))):''}</em></button>`}).join('')}</div>`
    :`<p class="mute small">No routes saved ${f==='all'?'yet':RF[f].toLowerCase()}.</p>`}`}
+/* one way in for every new climb, from the full form or the two-tap rack */
+function addClimb(d,opts={}){let s=opts.sid?S.sessions.find(z=>z.id===opts.sid):activeSession(),made=false;lastGrade=d.grade;
+  if(!s){s=S.sessions.filter(z=>z.date===todayS()).sort((a,b)=>(b.start||'').localeCompare(a.start||''))[0]}
+  if(!s){const n=new Date();s={id:uid(),date:todayS(),start:hm(n),startTs:n.getTime(),end:null,fun:null,note:''};S.sessions.push(s);made=true}
+  const firstOfGrade=d.sent&&!S.climbs.some(z=>z.sent&&z.grade===d.grade);
+  const hardest=Math.max(-1,...S.climbs.filter(z=>z.sent).map(z=>gi(z.grade)));
+  const typ=typicalGrade();const rec={id:uid(),sid:s.id,date:s.date,ts:Date.now(),...d};delete rec.tagsOpen;delete rec.useR;delete rec.rf;S.climbs.push(rec);save();render();
+  const above=typ!=null&&gi(d.grade)>typ,newH=firstOfGrade&&gi(d.grade)>hardest&&hardest>=0;
+  const msg=sendMsg(rec,typ,firstOfGrade&&rec.sent,newH);if(opts.quick)loggedCard(rec,(made?'Session started. ':'')+msg,made?s.id:null);else setTimeout(()=>toast((made?'Started a session for you. ':'')+msg,d.sent?4600:3600),150);
+  if(d.sent){const g=G(d.grade);puff(opts.x??innerWidth/2,opts.y??innerHeight*.6);brofist();
+    /* the big confetti is kept for climbs that stand out */
+    if(above||newH)confetti([g.color,'#ffffff','#e8845a','#9ec5d6','#6fcf9f'],260);
+    if(firstOfGrade&&!(typ!=null&&gi(d.grade)<typ))setTimeout(()=>{if(S.climbs.some(z=>z.id===rec.id))askFirstEver(rec)},3300)}
+  return rec}
+/* after two taps: fix the tries, add details or undo, all optional */
+let cardTm=0;const dropCard=()=>{clearTimeout(cardTm);$$('.logged').forEach(e=>e.remove())};
+function loggedCard(rec,msg,newSid){dropCard();$$('.toast').forEach(t=>t.remove());const k=document.createElement('div');k.className='logged';k.setAttribute('role','status');document.body.append(k);
+  const stay=()=>{clearTimeout(cardTm);cardTm=setTimeout(dropCard,8000)};
+  const draw=()=>{k.innerHTML=`<div>${esc(msg)}</div><div class="r"><button class="sq" data-t="-1" aria-label="One less try">−</button><span>${plural(rec.att,'try').replace('trys','tries')}</span><button class="sq" data-t="1" aria-label="One more try">+</button><u></u><button class="tx" data-de>Details</button><button class="tx" data-un>Undo</button></div>`;
+    $$('[data-t]',k).forEach(b=>b.onclick=()=>{rec.att=Math.max(1,rec.att+ +b.dataset.t);save();render();draw();stay()});
+    $('[data-de]',k).onclick=()=>{dropCard();climbSheet(rec)};
+    $('[data-un]',k).onclick=()=>{dropCard();$$('.askc,.bro').forEach(e=>e.remove());S.climbs=S.climbs.filter(c=>c.id!==rec.id);if(newSid&&!sessClimbs(newSid).length)S.sessions=S.sessions.filter(z=>z.id!==newSid);save();render();toast('Climb removed')}};
+  draw();stay()}
+let dockPick=null;
+function dock(on){const k=$('#dock');k.hidden=!on;document.body.classList.toggle('hasdock',on);if(!on){dockPick=null;dropCard();return}
+  const g=dockPick&&S.grades.find(z=>z.id===dockPick);
+  if(!g){k.innerHTML=`<div class="dh"><span>Log a climb: tap its grade</span><button data-full>Full form</button></div><div class="rack">${S.grades.map(z=>`<button data-q="${esc(z.id)}">${gHold(z)}<span>${esc(z.name)}</span></button>`).join('')}</div>`;
+    $('[data-full]',k).onclick=()=>climbSheet({});$$('[data-q]',k).forEach(b=>b.onclick=()=>{dockPick=b.dataset.q;dropCard();dock(true)});return}
+  k.innerHTML=`<div class="dh"><span>${esc(g.name)}: how did it go?</span><button data-full>Full form</button></div><div class="res"><button data-r="-" aria-label="Back to grades">‹</button><button class="primary" data-r="1">Flash<small>first try</small></button><button class="primary" data-r="2">Sent<small>a few tries</small></button><button data-r="0">Not yet<small>still a project</small></button></div>`;
+  $('[data-full]',k).onclick=()=>{const id=g.id;dockPick=null;dock(true);climbSheet({},{grade:id})};
+  $$('[data-r]',k).forEach(b=>b.onclick=()=>{const r=b.dataset.r,q=b.getBoundingClientRect();dockPick=null;if(r==='-'){dock(true);return}
+    addClimb({grade:g.id,sent:r!=='0',att:r==='2'?2:1,feel:'Good',love:false,rid:'',note:'',hts:[],sts:[]},{quick:true,x:q.left+q.width/2,y:q.top})})}
+
 function climbSheet(c,opts={}){const isNew=!c.id;const d={grade:c.grade||opts.grade||lastGrade||S.grades[0].id,sent:c.sent??true,att:c.att||1,feel:c.feel||'Good',love:!!c.love,rid:c.rid||opts.rid||'',note:c.note||'',hts:[...(c.hts||S.routes.find(r=>r.id===(c.rid||opts.rid))?.hts||[])],sts:[...(c.sts||S.routes.find(r=>r.id===(c.rid||opts.rid))?.sts||[])],tagsOpen:false,useR:!!(c.rid||opts.rid),rf:null};
   const draw=el=>{const rs=S.routes;if(!d.rf)d.rf=S.routes.some(r=>routeDay(r)===todayS())?'today':'all';
     el.innerHTML=`<div class="grab"></div><h2>${isNew?'Log a climb':'Edit climb'}</h2>
     ${rs.length?`<label>Is this route saved in the app?</label><div class="seg"><button data-ur="0" class="${!d.useR?'on':''}">Not saved</button><button data-ur="1" class="${d.useR?'on':''}">Yes, pick it</button></div>
     ${d.useR?routePicker(d.rid,d.rf):''}`:''}
-    <label>Grade</label><div class="gradepick">${S.grades.map(g=>`<button data-g="${esc(g.id)}" class="${g.id===d.grade?'on':''}">${dot(g.color)}${esc(g.name)}</button>`).join('')}</div>
+    <label>Grade</label><div class="gradepick">${S.grades.map(g=>`<button data-g="${esc(g.id)}" class="${g.id===d.grade?'on':''}">${gHold(g)}${esc(g.name)}</button>`).join('')}</div>
     <label>Did you top it?</label><div class="seg"><button data-s="1" class="${d.sent?'on':''}">Sent it</button><button data-s="0" class="${!d.sent?'on':''}">Still working on it</button></div>
     <label>${d.sent?'Tries until the send':'Tries today'}</label><div class="stepper"><button data-att="-1" aria-label="One less try">−</button><output>${d.att}</output><button data-att="1" class="primary" aria-label="One more try">+</button>${d.sent&&d.att===1?'<span class="pill">Flash</span>':''}</div>
     <label>How did it feel?</label><div class="seg">${FEELS.map(f=>`<button data-f="${f}" class="${f===d.feel?'on':''}">${f}</button>`).join('')}</div>
@@ -362,16 +447,7 @@ function climbSheet(c,opts={}){const isNew=!c.id;const d={grade:c.grade||opts.gr
     const x=$('[data-x]',el);if(x)x.onclick=closeSheet;
     const del=$('[data-del]',el);if(del)del.onclick=async()=>{if(await ask('Delete this climb?','Delete')){S.climbs=S.climbs.filter(z=>z.id!==c.id);save();render()}};
     $('[data-ok]',el).onclick=()=>{lastGrade=d.grade;
-      if(isNew){let s=opts.sid?S.sessions.find(z=>z.id===opts.sid):activeSession();
-        if(!s){s=S.sessions.filter(z=>z.date===todayS()).sort((a,b)=>(b.start||'').localeCompare(a.start||''))[0]}
-        if(!s){const n=new Date();s={id:uid(),date:todayS(),start:hm(n),startTs:n.getTime(),end:null,fun:null,note:''};S.sessions.push(s);toast('Started a session for you.')}
-        const firstOfGrade=d.sent&&!S.climbs.some(z=>z.sent&&z.grade===d.grade);
-        const hardest=Math.max(-1,...S.climbs.filter(z=>z.sent).map(z=>gi(z.grade)));
-        const typ=typicalGrade();const rec={id:uid(),sid:s.id,date:s.date,ts:Date.now(),...d};delete rec.tagsOpen;delete rec.useR;delete rec.rf;S.climbs.push(rec);save();closeSheet();render();
-        const above=typ!=null&&gi(d.grade)>typ,newH=firstOfGrade&&gi(d.grade)>hardest&&hardest>=0;
-        if(d.sent){const g=G(d.grade);confetti([g.color,'#ffffff','#e8845a','#9ec5d6','#6fcf9f'],above||newH?260:140);brofist();setTimeout(()=>toast(sendMsg(rec,typ,firstOfGrade,newH),4600),150);
-          if(firstOfGrade&&!(typ!=null&&gi(d.grade)<typ))setTimeout(()=>askFirstEver(rec),3300)}
-        else toast(sendMsg(rec,typ,false,false),3600)}
+      if(isNew){closeSheet();addClimb(d,opts)}
       else{Object.assign(c,d);delete c.tagsOpen;delete c.useR;delete c.rf;save();closeSheet();render();toast('Saved')}}};
   sheet('',draw)}
 
@@ -481,24 +557,63 @@ async function shareSheet(s,msg){
     if(canShare)$('[data-sh]',el).onclick=async()=>{try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')dl()}};
     else $('[data-dl]',el).onclick=dl})}
 
-views.history=()=>{const ss=sortedSessions();let h=header('History',ss.length?`${plural(ss.length,'session')}, ${plural(S.climbs.filter(c=>c.sent).length,'send')} so far.`:'Your sessions will show up here.')+'<main><div class="row" style="margin-top:16px"><button class="dark" id="addSess">Add an earlier session</button></div>';
-  if(!ss.length)h+='<div class="empty">Nothing yet. Start a session on the Today tab, or add one from the past.</div>';
-  ss.forEach(s=>{const cl=sessClimbs(s.id),dy=S.days[s.date]||{},cd=cycleDay(s.date);
-    h+=`<div class="sess"><div class="hd"><h3>${esc(fmtDate(s.date))}</h3><span class="mute small">${esc(s.start||'')}${s.end?'–'+esc(s.end)+' · '+fmtDur(mins(s.start,s.end)):' · in progress'}</span></div>
-    <p class="small"><b>${plural(cl.filter(c=>c.sent).length,'send')}</b> of ${plural(cl.length,'route')}${s.fun?` · fun ${s.fun}/5 (${FUN[s.fun-1]})`:''}</p>
-    ${[dy.water?`${((dy.water)*S.glass/1000).toFixed(1)} L water`:'',dy.sleep?`${dy.sleep}h sleep`:'',dy.mood?`mood ${MOODS[dy.mood-1].toLowerCase()}`:'',cd?`cycle day ${cd}`:''].filter(Boolean).length?`<p class="mute small">${[dy.water?`${((dy.water)*S.glass/1000).toFixed(1)} L water`:'',dy.sleep?`${dy.sleep}h sleep`:'',dy.mood?`mood ${MOODS[dy.mood-1].toLowerCase()}`:'',cd?`cycle day ${cd}`:''].filter(Boolean).join(' · ')}</p>`:''}
-    ${s.note?`<p class="small">${esc(s.note)}</p>`:''}
-    <div>${cl.map(climbRow).join('')}</div>
-    <div class="row" style="margin-top:8px"><button class="primary" data-add="${esc(s.id)}">Add climb</button><button data-edit="${esc(s.id)}">Edit</button><button data-day="${esc(s.date)}">Day</button>${s.end?`<button data-share="${esc(s.id)}">Share</button>`:''}</div></div>`});
-  return h+'</main>'};
-views.history.mount=()=>{$('#addSess').onclick=()=>sessionSheet(null);
-  $$('[data-add]').forEach(b=>b.onclick=()=>climbSheet({},{sid:b.dataset.add}));
-  $$('[data-edit]').forEach(b=>b.onclick=()=>sessionSheet(S.sessions.find(s=>s.id===b.dataset.edit)));
-  $$('[data-day]').forEach(b=>b.onclick=()=>daySheet(b.dataset.day));
-  $$('[data-share]').forEach(b=>b.onclick=()=>shareSheet(S.sessions.find(s=>s.id===b.dataset.share)));
-  $$('[data-climb]').forEach(b=>b.onclick=()=>climbSheet(S.climbs.find(c=>c.id===b.dataset.climb)))};
+/* The page is the wall. It opens at the foot on the latest session; scrolling up climbs back in time and draws the line. Native scrolling only. */
+const HSTEP=176,HPAGE=20;let histN=HPAGE,histFoot=null,histUpd=null,detSid=null,detSpr=null;
+const topHold=s=>{const c=sessClimbs(s.id).filter(c=>c.sent);const g=c.length?S.grades[Math.max(0,...c.map(z=>gi(z.grade)))]:null;return hold(s.id,g?g.color:'#a9b8bf')};
+const sessDay=s=>s.date===todayS()?'Today':fmtDate(s.date);
+const sessSub=s=>{const cl=sessClimbs(s.id);return`${cl.filter(c=>c.sent).length} of ${cl.length} sent${s.end?', '+fmtDur(mins(s.start,s.end)):', in progress'}`};
+views.history=()=>{const n=S.sessions.length;return`<div class="htop"><h1>History</h1><span class="mute small">${n?`${plural(n,'session')}, ${plural(S.climbs.filter(c=>c.sent).length,'send')}`:''}</span></div>
+  ${n?'<div class="rockw" id="rockw"></div>':'<div class="empty">Nothing yet. Start a session on the Today tab, or add one from the past.</div>'}<main style="padding-top:14px"><button class="primary big" id="addSess">Add an earlier session</button></main>`};
+function rockScene(W,H,pts){const r=rnd('crag');let far='',ink='',sh='';const str=a=>a.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L');
+  for(let k=0;k<9;k++){const a=[];for(let y=-200;y<=H+200;y+=70)a.push([W*(-.05+k*.14)+Math.sin(y/210+k*.55)*34+Math.sin(y/90+k)*7,y]);far+=`<path d="${smooth(a)}"/>`}
+  const edge=x=>{const a=[];for(let y=30;y<=H-30;y+=24+r()*30)a.push([x+(r()-.5)*18+Math.sin(y/170)*9,y]);return a},l=edge(17),g=edge(W-17);
+  const body=`M${str(l)}L${l[l.length-1][0]} ${H-12}L${g[g.length-1][0]} ${H-12}L${str([...g].reverse())}Z`;
+  for(let y=60,k=0;y<H;y+=230,k++){const x=W*(k%2?.62:.3);sh+=`<path fill="var(--shade)" opacity=".5" d="${k%2?`M${W} ${y-30}L${x+40} ${y+30}L${x-20} ${y+170}L${x+60} ${y+250}L${W} ${y+200}Z`:`M0 ${y}L${x} ${y+40}L${x-40} ${y+190}L0 ${y+240}Z`}"/><path fill="var(--lite)" opacity=".5" d="${k%2?`M0 ${y+20}L${x-90} ${y}L${x-130} ${y+130}L0 ${y+170}Z`:`M${W} ${y+30}L${x+130} ${y+10}L${x+90} ${y+150}L${W} ${y+180}Z`}"/>`}
+  pts.forEach(([x,y],i)=>{const m=y-88,l=i%2?W*.04:W*.42,w=W*.5,q=Array.from({length:12},(_,k)=>[l+w*k/11,m+Math.sin(k*1.1+i)*7+(r()-.5)*6]);
+    if(i%2===0){sh+=`<path fill="var(--shade)" d="M${str(q)}L${l+w*.86} ${m+22}L${l+w*.5} ${m+34}L${l+w*.16} ${m+24}Z"/>`;ink+=`<path d="M${str(q)}" stroke-width="2"/>`+q.slice(1).filter((_,k)=>k%2).map(p=>`<path d="M${p[0]} ${p[1]}l-7 ${10+r()*7}" stroke-width="1.1"/>`).join('')}
+    else{let cx=l+w*.3,cy=m+70,c=`M${cx} ${cy}`;for(let k=0;k<7;k++){cx+=(r()-.45)*20;cy-=16+r()*14;c+=`L${cx.toFixed(1)} ${cy.toFixed(1)}`;if(k===3)ink+=`<path d="M${cx} ${cy}l${18+r()*16} ${-14-r()*12}l9 -18" stroke-width="1"/>`}ink+=`<path d="${c}" stroke-width="1.6"/>`}});
+  const gy=`M0 ${H-24}Q${W*.3} ${H-34} ${W*.6} ${H-24}T${W} ${H-26}`,sv=`<svg class="ln" width="${W}" height="${H}"`;
+  return`${sv}><clipPath id="rockc"><path d="${body}"/></clipPath><path d="${body}" fill="var(--rock)"/><g clip-path="url(#rockc)">${sh}</g></svg><div class="lay">${sv} fill="none" stroke="var(--cont)" stroke-width="1.3">${far}</svg></div>${sv} fill="none" stroke="var(--ln)" stroke-linejoin="round" stroke-linecap="round"><path d="M${str(l)}M${str(g)}" stroke-width="1.8"/>${ink}<path d="${gy}V${H+10}H0Z" fill="var(--shade)" stroke="none"/><path d="${gy}" stroke-width="2"/></svg>`}
+views.history.mount=()=>{const A=$('#app'),w=$('#rockw');histUpd=null;$('#addSess').onclick=()=>sessionSheet(null);if(!w){showDet();return}
+  const all=sortedSessions(),ss=all.slice(0,histN),more=all.length-ss.length,W=w.clientWidth,vh=A.clientHeight,foot=150,top=more?190:130;
+  const H=Math.max(top+(ss.length-1)*HSTEP+foot,vh-w.offsetTop-108),pts=ss.map((_,i)=>[W*[.3,.66,.36,.7,.26,.6][i%6],H-foot-i*HSTEP]);
+  /* a wandering line that always gains height, so it can be uncovered from below */
+  const r=rnd('line'),P=[],raw=[[W*.5,H-34],...pts];raw.forEach((p,i)=>{P.push(p);const q=raw[i+1];if(!q)return;const n=Math.max(1,Math.round((p[1]-q[1])/46));for(let k=1;k<n;k++){const t=k/n,e=t*t*(3-2*t);P.push([lerp(p[0],q[0],e)+(r()-.5)*26,lerp(p[1],q[1],t)])}});
+  const xAt=y=>{for(let i=1;i<P.length;i++)if(y>=P[i][1]){const a=P[i-1],b=P[i];return lerp(a[0],b[0],clamp((a[1]-y)/(a[1]-b[1]||1),0,1))}return P[P.length-1][0]};
+  const d=smooth(P),y0=P[0][1],y1=P[P.length-1][1],sv=`<svg class="ln" width="${W}" height="${H}" fill="none"`;
+  w.style.height=H+'px';w.innerHTML=`${rockScene(W,H,pts)}${sv}><path d="${d}" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="2 9" stroke-linecap="round"/></svg>
+    <div class="rev" style="height:${H}px"><div>${sv}><path d="${d}" stroke="var(--lite)" stroke-width="9"/><path d="${d}" stroke="var(--acc)" stroke-width="5" stroke-linecap="round"/></svg></div></div>
+    ${ss.map((s,i)=>{const[x,y]=pts[i],left=x>W*.5;return`<button class="stop" data-sess="${esc(s.id)}" style="top:${y-60}px"><span class="hs" style="left:${x-31}px">${topHold(s)}</span><span class="lb" style="${left?`right:${W-x+39}px`:`left:${x+39}px`};max-width:${(left?x:W-x)-47}px"><span class="ht">${esc(sessDay(s))}</span><small>${esc(sessSub(s))}</small></span></button>`}).join('')}
+    <div class="tip"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="8" fill="var(--acc)" stroke="var(--lite)" stroke-width="3"/></svg></div>
+    ${more?`<button id="older" style="position:absolute;left:50%;transform:translateX(-50%);top:46px;z-index:3;border:2px solid var(--line)">Show ${Math.min(more,HPAGE)} older</button>`:''}`;
+  const rev=$('.rev',w),inn=rev.firstElementChild,tip=$('.tip',w),lay=$('.lay',w),st=$$('.stop',w),off=w.offsetTop;
+  const sp=new Spring(y0,y=>{y=clamp(y,y1,y0);rev.style.transform=`translate3d(0,${y}px,0)`;inn.style.transform=`translate3d(0,${-y}px,0)`;tip.style.transform=`translate3d(${xAt(y)}px,${y}px,0)`;st.forEach((b,i)=>b.classList.toggle('on',pts[i][1]>=y-14))},120,17,.3);
+  const upd=()=>{const max=A.scrollHeight-vh,s=A.scrollTop;histFoot=max-s;if(reduce){sp.jump(y1);return}const y=max<8?y1:s-off+vh*lerp(.24,.6,clamp(s/max,0,1));sp.set(y);lay.style.transform=`translate3d(0,${(s-max)*.12}px,0)`};
+  A.scrollTop=A.scrollHeight-vh-(histFoot??0);upd();if(histFoot>4)sp.jump(sp.to);histUpd=upd;
+  st.forEach(b=>b.onclick=()=>{detSid=b.dataset.sess;showDet(b)});const o=$('#older');if(o)o.onclick=()=>{histN+=HPAGE;render()};
+  showDet()};
+let histRaf=0;$('#app').addEventListener('scroll',()=>{if(histUpd&&!histRaf)histRaf=requestAnimationFrame(()=>{histRaf=0;histUpd&&histUpd()})},{passive:true});
+let histW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==histW){histW=innerWidth;if(histUpd&&!$('.sheet-bg'))render()}});
+/* one session. Its hold and date travel here from the wall; Back turns them round, even half way */
+function hideDet(){const o=detSpr;detSpr=null;detSid=null;if(o){springs.delete(o);if(o.src)o.src.style.visibility=''}$('#det').hidden=true}
+function showDet(src){const det=$('#det'),s=detSid&&S.sessions.find(z=>z.id===detSid);if(!s){hideDet();return}
+  const keep=!src&&!det.hidden?$('.body',det)?.scrollTop||0:0,cl=sessClimbs(s.id),sent=cl.filter(c=>c.sent),dy=S.days[s.date]||{};if(detSpr){springs.delete(detSpr);detSpr=null}
+  const day=[dy.water?`${(dy.water*S.glass/1000).toFixed(1)} L water`:'',dy.sleep?`${dy.sleep}h sleep`:'',dy.mood?`mood ${MOODS[dy.mood-1].toLowerCase()}`:''].filter(Boolean).join(' · ');
+  det.hidden=false;det.style.clipPath='none';det.innerHTML=`<div class="body"><div><div class="dhold">${topHold(s)}</div></div><div><span class="dt">${esc(sessDay(s))}</span></div><div class="rest">
+    <p class="mute">${esc(s.start||'')}${s.end?'–'+esc(s.end)+' · '+fmtDur(mins(s.start,s.end)):' · in progress'}${s.fun?` · fun ${s.fun}/5 (${FUN[s.fun-1]})`:''}</p>
+    <div class="figs" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="fig"><b>${sent.length}</b><span>${sent.length===1?'send':'sends'}</span></div><div class="fig"><b>${cl.length}</b><span>${cl.length===1?'route':'routes'} tried</span></div><div class="fig"><b>${sent.filter(c=>(c.att||1)===1).length}</b><span>flashed</span></div></div>
+    ${day?`<p class="mute small">${day}</p>`:''}${s.note?`<p>${esc(s.note)}</p>`:''}<div style="margin-top:12px">${cl.map(climbRow).join('')}</div>
+    <button class="primary" data-add style="width:100%;margin-top:12px;min-height:52px">Add climb</button><div class="row" style="margin-top:10px"><button data-edit>Edit</button><button data-day>Day</button>${s.end?'<button data-share>Share</button>':''}</div></div></div><div class="foot"><button data-back>Back</button></div>`;
+  $('[data-add]',det).onclick=()=>climbSheet({},{sid:s.id});$('[data-edit]',det).onclick=()=>sessionSheet(s);$('[data-day]',det).onclick=()=>daySheet(s.date);const sh=$('[data-share]',det);if(sh)sh.onclick=()=>shareSheet(s);
+  $$('[data-climb]',det).forEach(b=>b.onclick=()=>climbSheet(S.climbs.find(c=>c.id===b.dataset.climb)));
+  const back=$('[data-back]',det);back.onclick=()=>{if(reduce||!detSpr){hideDet();return}detSpr.closing=true;detSpr.set(0)};
+  $('.body',det).scrollTop=keep;if(!src||reduce){return}
+  const D=det.getBoundingClientRect(),hs=$('.hs',src),dh=$('.dhold',det),dt=$('.dt',det),rest=$('.rest',det),rel=(a,b)=>{const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();return[p.left-q.left,p.top-q.top,p.height/q.height]},h=rel(hs,dh),t=rel($('.ht',src),dt),v=hs.getBoundingClientRect(),cx=v.left+v.width/2-D.left,cy=v.top+v.height/2-D.top,R=Math.hypot(D.width,D.height);
+  hs.style.visibility='hidden';const mv=(e,r,p)=>{e.style.transform=`translate(${r[0]*(1-p)}px,${r[1]*(1-p)}px) scale(${lerp(r[2],1,p)})`};
+  const sp=new Spring(0,p=>{const q=clamp(p,0,1);det.style.clipPath=q>.995?'none':`circle(${lerp(31,R,q)}px at ${cx}px ${cy}px)`;mv(dh,h,p);mv(dt,t,p);rest.style.opacity=clamp(q*2.6-1.6,0,1);if(sp.closing&&q<.02&&detSpr===sp)hideDet()},190,25,.002);
+  sp.src=hs;detSpr=sp;sp.fn(0);sp.set(1)}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('.sheet-bg')&&!$('#det').hidden)$('[data-back]',$('#det')).click()});
 
-/* ---------- route visuals ---------- */
 const rnd=seed=>{let s=0;for(const ch of seed)s=(s*31+ch.charCodeAt(0))>>>0;return()=>((s=(s*1664525+1013904223)>>>0)/4294967296)};
 function rgb2hsv(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,mx?d/mx:0,mx]}
 function hsv2hex(h,s,v){const f=n=>{const k=(n+h/60)%6;return Math.round(255*(v-v*s*Math.max(0,Math.min(k,4-k,1))))};return'#'+[f(5),f(3),f(1)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -558,7 +673,7 @@ const hexRgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255]}
 const mixC=(h,t,k)=>{const a=hexRgb(h);return`rgb(${a.map((v,i)=>Math.round(v+(t[i]-v)*k)).join(',')})`};
 /* still 3D-style drawing: holds placed exactly as in the photo, scaled to fit and centred */
 function drawRoute(cv,route){const W=cv.width,H=cv.height,x=cv.getContext('2d'),sc=W/400;
-  const gr=x.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#3d474b');gr.addColorStop(1,'#1f272a');x.fillStyle=gr;x.fillRect(0,0,W,H);
+  const gr=x.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#46697a');gr.addColorStop(1,'#23404d');x.fillStyle=gr;x.fillRect(0,0,W,H);
   x.strokeStyle='rgba(0,0,0,.28)';x.lineWidth=1.5*sc;const pw=W/3;x.beginPath();for(let i=1;i<3;i++){x.moveTo(i*pw,0);x.lineTo(i*pw,H)}for(let yy=pw;yy<H;yy+=pw){x.moveTo(0,yy);x.lineTo(W,yy)}x.stroke();
   const st=W/12;for(let yy=st/2;yy<H;yy+=st)for(let xx=st/2;xx<W;xx+=st){x.fillStyle='rgba(255,255,255,.06)';x.beginPath();x.arc(xx,yy+sc,1.8*sc,0,7);x.fill();x.fillStyle='rgba(0,0,0,.4)';x.beginPath();x.arc(xx,yy,1.8*sc,0,7);x.fill()}
   const hs=route.holds||[];if(!hs.length)return;const ar=route.ar||1.33,col=route.hex||'#e8845a',dark=hexRgb(col).reduce((a,b)=>a+b)<200;
@@ -572,7 +687,7 @@ function drawRoute(cv,route){const W=cv.width,H=cv.height,x=cv.getContext('2d'),
     x.fillStyle=g;blob(x,px,py,r,r2,h.poly,k);x.fill();x.lineWidth=1.5*sc;x.strokeStyle=dark?'rgba(255,255,255,.35)':'rgba(0,0,0,.35)';x.stroke();
     x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(px-r*.3,py-r*.32,r*.18,r*.11,-.6,0,7);x.fill();
     x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.arc(px,py,Math.max(1.4*sc,Math.min(r*.11,4*sc)),0,7);x.fill()});
-  const tag=(t,px,py,c)=>{x.font=`600 ${12*sc}px Manrope,system-ui,sans-serif`;const w=x.measureText(t).width+14*sc,hh=20*sc;x.fillStyle=c;x.beginPath();x.roundRect(px-w/2,py-hh/2,w,hh,hh/2);x.fill();x.fillStyle='#14201f';x.textAlign='center';x.textBaseline='middle';x.fillText(t,px,py+.5*sc)};
+  const tag=(t,px,py,c)=>{x.font=`600 ${12*sc}px "National Park",system-ui,sans-serif`;const w=x.measureText(t).width+14*sc,hh=20*sc;x.fillStyle=c;x.beginPath();x.roundRect(px-w/2,py-hh/2,w,hh,hh/2);x.fill();x.fillStyle='#14201f';x.textAlign='center';x.textBaseline='middle';x.fillText(t,px,py+.5*sc)};
   pts.forEach(({h,px,py,r})=>{const isS=starts.includes(h.id),isT=route.top===h.id;if(!isS&&!isT)return;x.strokeStyle=isS?'#8fe0b8':'#ffc48a';x.lineWidth=3*sc;x.setLineDash([6*sc,4*sc]);x.beginPath();x.arc(px,py,r+6*sc,0,7);x.stroke();x.setLineDash([]);
     if(isS)tag('START',px,Math.min(H-12*sc,py+r+18*sc),'#8fe0b8');else tag('TOP',px,Math.max(12*sc,py-r-18*sc),'#ffc48a')})}
 function sizeCanvas(cv,route,w){cv.width=w;cv.height=Math.round(w*(route.ar||1.33))}
@@ -666,9 +781,9 @@ function mergeHolds(a,b,ar){const A=ed.holds.find(h=>h.id===a),B=ed.holds.find(h
   ed.starts=ed.starts.filter(z=>z!==a&&z!==b);if(wasS)ed.starts.push(nh.id);if(wasT)ed.top=nh.id}
 function edPaint(){const cv=$('#edCv'),c=cv.getContext('2d');c.drawImage(ed.img,0,0);const W=cv.width,H=cv.height;
   const lw=Math.max(2,W/300),fs=Math.max(14,W/26);ed.holds.forEach(h=>{const R0=Math.max(ext(h)*W,8),S0=ed.starts.includes(h.id),T0=ed.top===h.id;if(h.poly)blob(c,h.x*W,h.y*H,0,null,h.poly,W);else{c.beginPath();c.arc(h.x*W,h.y*H,R0,0,7)}c.lineWidth=Math.max(3,W/180);c.strokeStyle='#000';c.stroke();c.lineWidth=lw;c.strokeStyle=h.id===ed.joinA?'#ffd166':'#fff';if(h.id===ed.joinA)c.lineWidth=lw*2.5;c.stroke();
-    if(S0||T0){const cc=S0?'#8fe0b8':'#ffc48a';c.beginPath();c.arc(h.x*W,h.y*H,R0+lw*3,0,7);c.lineWidth=lw*2.2;c.strokeStyle=cc;c.stroke();c.font=`700 ${fs}px Manrope,sans-serif`;c.textAlign='center';const ty=S0?h.y*H+R0+fs*1.4:h.y*H-R0-fs*.6;c.lineWidth=lw*2.5;c.strokeStyle='#000';c.strokeText(S0?'START':'TOP',h.x*W,ty);c.fillStyle=cc;c.fillText(S0?'START':'TOP',h.x*W,ty)}})}
+    if(S0||T0){const cc=S0?'#8fe0b8':'#ffc48a';c.beginPath();c.arc(h.x*W,h.y*H,R0+lw*3,0,7);c.lineWidth=lw*2.2;c.strokeStyle=cc;c.stroke();c.font=`700 ${fs}px "National Park",sans-serif`;c.textAlign='center';const ty=S0?h.y*H+R0+fs*1.4:h.y*H-R0-fs*.6;c.lineWidth=lw*2.5;c.strokeStyle='#000';c.strokeText(S0?'START':'TOP',h.x*W,ty);c.fillStyle=cc;c.fillText(S0?'START':'TOP',h.x*W,ty)}})}
 function edForm(){return `<h2>Details</h2><label for="rName">Name</label><input id="rName" value="${esc(ed.name)}" placeholder="e.g. Blue overhang by the window">
-  <label>Grade</label><div class="gradepick">${S.grades.map(g=>`<button data-rg="${esc(g.id)}" class="${g.id===ed.grade?'on':''}">${dot(g.color)}${esc(g.name)}</button>`).join('')}</div>
+  <label>Grade</label><div class="gradepick">${S.grades.map(g=>`<button data-rg="${esc(g.id)}" class="${g.id===ed.grade?'on':''}">${gHold(g)}${esc(g.name)}</button>`).join('')}</div>
   <label>Hold types</label>${tagPick('rh',HOLDS,ed.hts)}<label>Route style</label>${tagPick('rs',STYLES,ed.sts)}
   <div class="row" style="margin-top:18px"><button class="ghost" id="rCancel">Cancel</button><button class="primary" id="rSave">Save route</button></div>`}
 function edFormMount(){const nm=$('#rName');if(!nm)return;nm.oninput=()=>ed.name=nm.value;
@@ -766,7 +881,7 @@ views.settings=()=>header('Settings','Everything stays on this phone.')+`<main>
   <div class="seg">${Object.entries(FITS).map(([k,v])=>`<button data-fit="${k}" class="${getFit()===k?'on':''}">${v}</button>`).join('')}</div>
   <details style="margin-top:8px"><summary>Screen details</summary><pre id="diag" class="small" style="white-space:pre-wrap;margin:0"></pre></details></div>
   <div class="row" style="margin-top:20px"><button class="danger" id="wipe">Erase everything</button></div>
-  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('var(--ink)','var(--brand)','var(--bg)','setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 20 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
+  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 21 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
 views.settings.mount=()=>{
   $$('[data-gn]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gn].name=e.value.trim()||'Grade';save()});
   $$('[data-gc]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gc].color=e.value;save()});
@@ -796,10 +911,10 @@ views.settings.mount=()=>{
 function render(){resetScroll();clearInterval(ticker);anims.forEach(a=>a.run=false);anims=[];closeSheet();
   const h=location.hash.slice(1)||'today';let v=h,arg=null;
   if(h.startsWith('route-')){v='route';arg=h.slice(6)}else if(h.startsWith('edit-')){v='edit';arg=h.slice(5)}else if(!views[h]){v='today'}
-  const app=$('#app');app.innerHTML=views[v](arg);views[v].mount&&views[v].mount(arg);
+  histUpd=null;if(v!=='history')hideDet();dock(v==='today');const app=$('#app');app.innerHTML=views[v](arg);views[v].mount&&views[v].mount(arg);
   const tab={route:'routes',edit:'routes',newroute:'routes'}[v]||v;$$('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===tab))}
 let lastHash=location.hash;
-addEventListener('hashchange',()=>{const same=location.hash===lastHash;lastHash=location.hash;if(!same)$('#app').scrollTop=0;render()});
+addEventListener('hashchange',()=>{const same=location.hash===lastHash;lastHash=location.hash;if(!same){histFoot=null;histN=HPAGE;detSid=null;$('#app').scrollTop=0}render()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('.sheet-bg')&&!location.hash.startsWith('#newroute')&&!location.hash.startsWith('#edit-'))render()});
 
 (async()=>{applyFit();await DB.open();const s=await DB.get('state');if(s&&s.v){S=dropCycle(Object.assign(fresh(),s));save()}
