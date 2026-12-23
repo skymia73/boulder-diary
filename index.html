@@ -15,13 +15,11 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preload" href="fonts/title.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/notes.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/text.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/text-bold.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* three kinds of lettering: Sketch for page and pop-up titles, Notes for numbers and section names, Figtree for the rest and the logo */
+/* two kinds of lettering: Sketch, pencil-shaded, for page and pop-up titles; Figtree for everything else */
 @font-face{font-family:Sketch;src:url(fonts/title.woff2) format("woff2");font-display:block}
-@font-face{font-family:Notes;src:url(fonts/notes.woff2) format("woff2");size-adjust:114%;font-display:block}
 @font-face{font-family:Figtree;src:url(fonts/text.woff2) format("woff2");font-weight:100 500;font-display:block}
 @font-face{font-family:Figtree;src:url(fonts/text-bold.woff2) format("woff2");font-weight:501 900;font-display:block}
 :root{color-scheme:light dark;--bg:light-dark(#eaf2f5,#222d3c);--card:light-dark(#d9e7ed,#2d3b50);--line:light-dark(#a9c2cd,#516682);--ink:light-dark(#19343f,#f0f4f8);--mute:light-dark(#456270,#b4c3d3);--brand:light-dark(#205a70,#ffb08a);--brand-ink:light-dark(#ffffff,#26303f);--send:light-dark(#1f6b4b,#7fd6a8);--wall:var(--rock);--r:14px;
@@ -167,7 +165,7 @@ input:not([type=range]):not([type=color]),select,textarea{border-color:transpare
 input[type=color]{border-color:transparent;border-radius:0;background:none}
 .card,.sess,.guess{padding-left:2px;padding-right:2px}.fig{padding:12px 2px}.fig>span{display:block;margin-top:12px}.figs{gap:10px}
 .firstc .card{padding-left:24px;padding-right:24px}
-.bar .track,.sk .track{background:none;overflow:visible;border-radius:0}.heat .c{border-radius:3px 1px 4px 2px/2px 4px 1px 3px;background:var(--card)}.heat .c.f{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ln) 75%,transparent)}.bests{grid-template-columns:repeat(3,minmax(0,1fr))}.bests b{font-size:28px!important;white-space:nowrap}
+.bar .track,.sk .track{background:none;overflow:visible;border-radius:0}.heat .c{border-radius:3px 1px 4px 2px/2px 4px 1px 3px;background:var(--card)}.heat .c.f{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ln) 75%,transparent)}.bests{grid-template-columns:repeat(3,minmax(0,1fr))}.bests b{font-size:24px!important;white-space:nowrap}
 .rcard{background:none;padding:0}.stage,.rcard canvas,.rpick canvas,.shareimg{border-radius:0;box-shadow:none;clip-path:polygon(.6% .7%,14% .2%,31% .9%,52% .3%,70% 1%,86% .2%,99.5% .8%,99.9% 17%,99.1% 36%,99.8% 58%,99.2% 81%,99.6% 99.4%,83% 99.9%,64% 99.2%,45% 99.8%,26% 99.1%,11% 99.8%,.4% 99.3%,.9% 79%,.1% 60%,.8% 38%,.2% 18%)}
 .cmp div{background:none;border-radius:0;padding:4px 0}.pill{background:none;color:var(--brand);border-radius:0;padding:0}
 .sheet{border-radius:0;clip-path:polygon(0 6px,9% 3px,22% 5px,37% 1px,55% 4px,71% 2px,88% 6px,100% 3px,100% 100%,0 100%)}.sheet .grab{border-radius:0;height:3px;transform:rotate(-1.5deg)}
@@ -175,14 +173,14 @@ input[type=color]{border-color:transparent;border-radius:0;background:none}
 .stop .lb{background:none;border-radius:0;text-shadow:0 0 3px var(--rock),0 0 3px var(--rock),0 0 6px var(--rock),0 0 6px var(--rock)}
 .stepper button{border-radius:0}.rpick{padding:4px}
 /* lettering */
-h2,h3,.timer,.fig b,.ht,.stepper output{font-family:Notes,Figtree,sans-serif;font-weight:400;letter-spacing:0}
-h1,.sheet>h2:first-of-type,.firstc h2,#det .dt{font-family:Sketch,Notes,sans-serif;font-weight:400;letter-spacing:0;-webkit-text-stroke:.012em}
-h1{font-size:40px;text-wrap:balance;overflow-wrap:break-word}header.top h1{max-width:74%}.htop h1{flex:none;font-size:36px}h2{font-size:28px}h3{font-size:22px}.sheet>h2:first-of-type,.firstc h2,#det .dt{font-size:36px}
+h2,h3,.timer,.fig b,.ht,.stepper output{font-weight:600;letter-spacing:-.015em}.timer,.fig b,.stepper output{letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+h1,.sheet>h2:first-of-type,.firstc h2,#det .dt{font-family:Sketch,Figtree,sans-serif;font-weight:400;letter-spacing:0;-webkit-text-stroke:.012em}
+h1{font-size:40px;text-wrap:balance;overflow-wrap:break-word}header.top h1{max-width:74%}.htop h1{flex:none;font-size:36px}h2{font-size:22px}h3{font-size:18px}.sheet>h2:first-of-type,.firstc h2,#det .dt{font-size:36px}
 .mini{min-height:90px!important;padding:14px 16px 12px!important}.mini .crag{height:90px!important}.mini .in{display:flex;align-items:center;gap:12px;min-height:62px}.mini .in>svg{width:36px;height:36px;flex:none}.mini h1{font-size:30px;max-width:none!important}.mini p{font-size:14px!important;margin:3px 0 0;max-width:32ch!important}
 .slim{min-height:0!important;padding:6px 16px 4px!important;display:flex;align-items:baseline;justify-content:space-between;gap:12px;max-width:720px;margin:auto}.slim h1{font-size:26px;flex:none;max-width:none!important}.slim p{margin:0;font-size:14px!important;max-width:none!important;text-align:right}
-details.sec{margin:18px 0 0}details.sec>summary{gap:12px;min-height:56px;list-style:none;padding:8px 0;border-top:1px solid var(--line)}details.sec>summary::-webkit-details-marker{display:none}details.sec>summary h2{margin:0;font-size:24px}details.sec>summary p{margin:2px 0 0;font-weight:500}details.sec>summary>div{flex:1}details.sec>summary>svg{width:22px;height:22px;flex:none;color:var(--mute);transition:transform .2s}details.sec[open]>summary>svg{transform:rotate(90deg)}details.sec+details.sec{margin-top:4px}
+details.sec{margin:18px 0 0}details.sec>summary{gap:12px;min-height:56px;list-style:none;padding:8px 0;border-top:1px solid var(--line)}details.sec>summary::-webkit-details-marker{display:none}details.sec>summary h2{margin:0;font-size:20px}details.sec>summary p{margin:2px 0 0;font-weight:500}details.sec>summary>div{flex:1}details.sec>summary>svg{width:22px;height:22px;flex:none;color:var(--mute);transition:transform .2s}details.sec[open]>summary>svg{transform:rotate(90deg)}details.sec+details.sec{margin-top:4px}
 .grow{display:flex;align-items:center;border-bottom:1px solid var(--line);background:var(--bg);position:relative}.grow button{background:none;border-radius:0}.grip{width:48px;min-height:54px;padding:0;flex:none;touch-action:none;color:var(--mute);cursor:grab}.grip svg{width:24px;height:24px}.ged{flex:1;justify-content:flex-start;padding:6px 4px;min-height:54px;gap:12px}.ged .holdsvg{width:36px;height:36px}.ged>svg:last-child{width:20px;height:20px;margin-left:auto;color:var(--mute)}.grs.go .grow{transition:transform .16s}.grs .grow.drag{z-index:2;transition:none!important}
-.fig b{font-size:36px}.timer{font-size:58px}.brand span{font-size:18px;font-weight:600;letter-spacing:-.01em}.brand em{font-size:9.5px;letter-spacing:.66em}.ht{font-size:22px}
+.fig b{font-size:32px}.timer{font-size:52px}.brand span{font-size:18px;font-weight:600;letter-spacing:-.01em}.brand em{font-size:9.5px;letter-spacing:.66em}.ht{font-size:18px}
 </style>
 </head>
 <body>
@@ -346,8 +344,8 @@ const LOGO2={b:'M8 4H22V34Q30 26 50 25L48 40L52 52L47 66L51 78L49 91H22Q8 90 8 7
   h:[[30,61,8,'#ffd21f','#dcb522','#b8992a'],[73,49,8,'#1f6fe0','#1e63c4','#1e569f'],[70,74,6.5,'#22a447','#219040','#207a3b']]};
 const logoHold=([x,y,r])=>smooth([[-1,-.35],[-.35,-.95],[.55,-.85],[1,-.1],[.6,.75],[-.3,.9],[-.95,.4]].map(([a,b])=>[x+a*r,y+b*r]),true);
 function logoMark(cls=''){const L=LOGO2;return `<svg class="${cls}" viewBox="4 0 96 96" aria-hidden="true"><path d="${L.b}" fill="var(--lite)"/><path d="${L.bs}" fill="var(--rock)"/><path d="${L.d}" fill="light-dark(#8db5c5,#6d89a8)"/><path d="${L.ds}" fill="light-dark(#74a0b2,#5a7592)"/><path d="${L.b}${L.d}" fill="none" stroke="light-dark(#2f6277,#b9cbdd)" stroke-width="3" stroke-linejoin="round"/>${L.h.map(h=>`<path d="${logoHold(h)}" fill="${h[3]}" stroke="${h[5]}" stroke-width="1.6"/>`).join('')}</svg>`}
-/* lettering inside pictures: 900 is Sketch, 700 is Notes, lighter is Figtree */
-const drawFont=(w,px)=>`${w<700?w:400} ${px}px ${w>800?'Sketch':w>600?'Notes':'Figtree'}, Figtree, sans-serif`,drawFonts=()=>Promise.all([400,600,700,900].map(w=>document.fonts.load(drawFont(w,20))));
+/* lettering inside pictures: 900 is Sketch, anything lighter is Figtree */
+const drawFont=(w,px)=>`${w>800?400:Math.min(w,600)} ${px}px ${w>800?'Sketch':'Figtree'}, Figtree, sans-serif`,drawFonts=()=>Promise.all([400,600,700,900].map(w=>document.fonts.load(drawFont(w,20))));
 /* the same logo on a canvas: mark plus "boulder / DIARY", centred at cx, standing on base, h tall */
 function drawLogo(x,p,cx,base,h){const F=drawFont,k=h/92,L=LOGO2;x.save();x.textAlign='left';x.font=F(600,h*.54);const tw=x.measureText('boulder').width,gap=h*.28,l=cx-(96*k+gap+tw)/2;
   x.save();x.translate(l-4*k,base-h);x.scale(k,k);const f=(d,c)=>{x.fillStyle=c;x.fill(new Path2D(d))},st=(d,c,w)=>{x.strokeStyle=c;x.lineWidth=w;x.stroke(new Path2D(d))};f(L.b,p.lite);f(L.bs,p.rock);f(L.d,'#8db5c5');f(L.ds,'#74a0b2');st(L.b,'#2f6277',3.4);st(L.d,'#2f6277',3.4);L.h.forEach(q=>{f(logoHold(q),q[3]);st(logoHold(q),q[5],1.6)});x.restore();
@@ -981,7 +979,7 @@ views.stats=()=>{const[a,b,pa,pb]=range(period),inR=(x,lo,hi)=>x.date>=lo&&x.dat
   let title;if(!S.climbs.length)title='Your progress will grow here';else if(!cl.length)title=period==='all'?'Nothing logged yet':`No climbs logged ${label} yet`;else{title=`${plural(sends,'send')} ${label}`}
   let sub='';if(plabel&&cl.length){const d=sends-prevSends;sub=d>0?`${d} more than ${plabel}.`:d===0&&sends?`Same as ${plabel}.`:prevSends?`${plabel[0].toUpperCase()+plabel.slice(1)} you had ${prevSends}.`:''}
   let h=mini(esc(title),esc(sub))+`<main><div class="seg" style="margin-top:16px">${['day','week','month','all'].map(p=>`<button data-per="${p}" class="${p===period?'on':''}">${{day:'Today',week:'Week',month:'Month',all:'All time'}[p]}</button>`).join('')}</div>
-   <div class="figs"><div class="fig"><b>${ss.length}</b><span>sessions</span></div><div class="fig"><b>${sends}</b><span>sends</span></div><div class="fig"><b>${tries}</b><span>tries</span></div><div class="fig"><b>${time?fmtDur(time):'–'}</b><span>on the wall</span></div></div>`;
+   <div class="figs"><div class="fig"><b>${ss.length}</b><span>sessions</span></div><div class="fig"><b>${sends}</b><span>sends</span></div><div class="fig"><b>${tries}</b><span>tries</span></div><div class="fig"><b>${time?fmtDur(time):'–'}</b><span>session duration</span></div></div>`;
   /* ten weeks at a glance */
   if(S.climbs.length){const wks=[];let w=weekStart(todayS());for(let i=0;i<10;i++){wks.unshift(w);w=addDays(w,-7)}
     h+=`<h2>Ten weeks</h2><div class="heat" style="grid-template-columns:64px repeat(10,minmax(0,1fr))">`;
@@ -1084,7 +1082,7 @@ views.settings=()=>mini('Settings','Everything stays on this phone.')+`<main>
   <div class="seg">${Object.entries(FITS).map(([k,v])=>`<button data-fit="${k}" class="${getFit()===k?'on':''}">${v}</button>`).join('')}</div>
   <details style="margin-top:8px"><summary>Screen details</summary><pre id="diag" class="small" style="white-space:pre-wrap;margin:0"></pre></details></div></details>
   <div class="row" style="margin-top:20px"><button class="danger" id="wipe">Erase everything</button></div>
-  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 31 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
+  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 32 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
 views.settings.mount=()=>{
   const mv=(i,j)=>{const g=S.grades.splice(i,1)[0];S.grades.splice(j,0,g);save();render()},box=$('#grs'),rows=$$('.grow',box);
   $$('[data-ge]').forEach(b=>b.onclick=()=>gradeSheet(+b.dataset.ge));$('#addG').onclick=()=>gradeSheet(-1);
