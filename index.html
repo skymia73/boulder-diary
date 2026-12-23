@@ -143,7 +143,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .dock .dh{display:flex;justify-content:space-between;align-items:center;font-weight:600;padding:0 6px;max-width:720px;margin:auto}.dock .dh button{background:none;padding:0 4px;text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:16px}
 .dock .rack{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(46px,1fr);overflow-x:auto;max-width:720px;margin:auto}
 .dock .rack button{background:none;flex-direction:column;gap:1px;padding:2px 0;min-height:74px;font-size:14px;font-weight:600;border-radius:12px;touch-action:manipulation}.dock .rack svg{width:48px;height:48px}.dock .rack span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dock .rack button:active svg{transform:scale(.9)}
-.dock .res{display:grid;grid-template-columns:52px 1fr 1fr 1fr;gap:8px;max-width:720px;margin:auto}.dock .res button{flex-direction:column;gap:3px;min-height:74px;padding:4px;font-weight:700;font-size:18px;line-height:1.1;touch-action:manipulation}.dock .res small{font-weight:500;font-size:14px}
+.dock .res{display:grid;grid-template-columns:52px 1fr 1fr 1fr;gap:8px;max-width:720px;margin:auto}.dock .res button{flex-direction:column;gap:3px;min-height:74px;padding:4px;font-weight:700;font-size:16px;line-height:1.1;touch-action:manipulation}.dock .res small{font-weight:500;font-size:14px}
 .dock .res.r3{grid-template-columns:repeat(3,1fr)}.dock .dh{gap:8px}.dock .dh span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dock .dh button{flex:none}#det .dock{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 #det .climb{scroll-margin-bottom:120px}
 .dtop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.dtop button{flex:none;margin-top:12px}
@@ -336,6 +336,11 @@ function holdShape(seed){const r=rnd('h'+seed),P=[],sx=.92+r()*.2,sy=.78+r()*.2;
 function holdTones(col){const l=lum(col);return{light:l>225,dark:l<60,shade:l>225?'#d3d9da':l<60?mixC(col,[120,128,138],.25):mixC(col,[27,36,48],.16),edge:l>225?'var(--ln)':l<60?'var(--bkedge)':mixC(col,[27,36,48],.3)}}
 function hold(seed,col){if(!/^#[0-9a-f]{6}$/i.test(col))col='#999999';const id='hc'+(++holdN),b=holdShape(seed),t=holdTones(col);
   return`<svg class="holdsvg" viewBox="0 0 100 100" aria-hidden="true"><clipPath id="${id}"><path d="${b}"/></clipPath><path d="${b}" fill="${col}"/><g clip-path="url(#${id})"><path d="${b}" fill="${t.shade}" transform="translate(16 20)"/></g><path d="${b}" fill="none" stroke="${t.edge}" stroke-width="3" stroke-linejoin="round"/></svg>`}
+/* a project is only outlined in dots, with one chalk mark for every extra try, five at most */
+const MARKS=[[37,38],[60,33],[64,59],[39,63],[50,48]],marksOf=c=>c.sent?0:clamp((c.att||1)-1,0,5);
+function projHold(seed,col,n){if(!/^#[0-9a-f]{6}$/i.test(col))col='#999999';const b=holdShape(seed),t=holdTones(col);
+  return`<svg class="holdsvg proj" viewBox="0 0 100 100" aria-hidden="true"><path d="${b}" fill="${col}" opacity=".2"/><path d="${b}" fill="none" stroke="${t.light||t.dark?t.edge:mixC(col,[27,36,48],.12)}" stroke-width="6" stroke-linecap="round" stroke-dasharray=".1 11"/>${MARKS.slice(0,n).map(([x,y],i)=>`<g transform="translate(${x} ${y}) rotate(${i*47%60-30})"><g class="mk" stroke-linecap="round"><path d="M-5 1L5 -1" stroke="var(--ln)" stroke-width="9"/><path d="M-5 1L5 -1" stroke="#fff" stroke-width="5.5"/></g></g>`).join('')}</svg>`}
+const climbHold=c=>c.sent?hold(c.id,G(c.grade).color):projHold(c.id,G(c.grade).color,marksOf(c));
 const gHold=g=>hold('grade'+g.id,g.color);
 /* two chalky fists, only for the big moments */
 const fist=`<path d="M0 25C14 22 26 21 37 16C47 9 62 8 73 12C83 12 89 18 88 25C94 29 94 37 90 42C93 48 90 56 84 58C83 65 76 68 68 66C56 71 43 68 35 61C24 58 12 58 0 59Z" fill="var(--card)" stroke="none"/><path d="M37 60C48 64 58 60 66 63C76 65 82 60 84 55C90 53 91 47 89 42C80 48 62 56 44 50C36 50 34 55 37 60Z" fill="var(--shade)" stroke="none"/><path d="M52 14C62 11 72 14 80 19M66 24l9-1M70 38l8 0M46 20l7-4" stroke="#fff" stroke-width="5" opacity=".85"/><path d="M0 25C14 22 26 21 37 16C47 9 62 8 73 12C83 12 89 18 88 25C94 29 94 37 90 42C93 48 90 56 84 58C83 65 76 68 68 66C56 71 43 68 35 61C24 58 12 58 0 59"/><path d="M88 25C80 28 72 26 64 28M90 42C82 43 74 41 66 43M84 58C78 58 72 55 66 56M64 28C60 33 63 38 66 43C62 47 63 53 66 56M39 35C46 27 57 29 62 36C64 45 57 50 50 47C45 44 41 45 37 48"/><path d="M27 21C24 33 24 47 28 58M21 23C18 34 18 47 22 58" stroke-width="1.4"/>`;
@@ -374,7 +379,7 @@ function crag(){const W=402,X=x=>+(W*(.5+(x-.22)*.645)).toFixed(1),p=a=>a.map(([
   const Q=[[.42,212],[.47,176],[.55,150],[.6,120],[.7,102],[.78,72],[.845,50],[.878,40]].map(([x,y])=>[X(x),y]),line=smooth(Q);
   return`<svg class="crag" viewBox="0 0 402 212" preserveAspectRatio="xMaxYMax slice" fill="none" stroke="var(--ln)" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${c}<path fill="var(--shade)" stroke="none" opacity=".55" d="${p([[-.75,214],[-.75,184],[-.5,160],[-.2,180],[.1,150],[.2,166],[.34,128],[.5,160],[.5,214]])}Z"/><path fill="var(--rock)" stroke-width="2" d="${p([[.22,214],[.3,182],[.38,172],[.46,136],[.56,122],[.64,84],[.74,74],[.8,44],[.88,38],[.94,62],[1.02,70],[1.02,214]])}"/><path fill="var(--shade)" stroke="none" d="${p([[.88,39],[.94,62],[1.02,70],[1.02,214],[.8,214],[.82,170],[.79,142],[.86,108]])}Z"/><path fill="var(--lite)" stroke="none" opacity=".7" d="${p([[.64,85],[.74,75],[.8,45],[.76,100],[.66,128],[.58,170],[.5,176],[.56,123]])}Z"/>${Array.from({length:8},(_,i)=>`<path stroke-width="1.1" d="M${X(.56+i*.045)} ${205-i*12}l${-7-i*3%5} ${12+i*5%8}"/>`).join('')}<path stroke-width="1.5" d="${p([[.8,214],[.82,170],[.79,142],[.86,108]])}${p([[.82,170],[.92,150],[1,156]])}"/><path class="todo" d="${line}" stroke-width="2.6" stroke-dasharray=".5 7.500"/><path class="done" d="${line}" stroke="var(--acc)" stroke-width="4.5" visibility="hidden"/><g class="hs"></g><g class="flag" stroke-width="2.4" visibility="hidden"><path d="M${X(.88)} 40V12"/><path fill="var(--acc)" stroke="var(--acc)" stroke-width="1.5" d="M${X(.88)} 12c7 2 12 5 19 6c-6 2-12 4-19 7Z"/></g></svg>`}
 /* what the mountain shows is kept here, so a re-render picks up exactly where it was and only a real change moves */
-let mt={sid:null,line:0,flag:0,h:{}},mtSpr=null,mtFlag=null,mtPts=null;
+let mt={sid:null,line:0,flag:0,h:{}},mtSpr=null,mtFlag=null,mtPts=null,mtAt=()=>null;
 const mtSess=()=>activeSession()||sortedSessions().find(s=>s.end&&(s.date===todayS()||Date.now()-startMs(s)<OPEN_MS))||null;
 function mtGoal(s){const cl=s?sessClimbs(s.id).filter(c=>c.sent).sort((a,b)=>(a.ts||0)-(b.ts||0)):[],n=cl.length,gap=.93/Math.max(7,n+1),L=205,size=clamp(gap*L*(n>12?1.75:1.25),13,30),z=n>9?clamp((n-9)/8,0,1)*size*.36:0,h={};
   cl.forEach((c,i)=>h[c.id]={u:gap*(i+1),o:i%2?z:-z,s:size,c:G(c.grade).color});return{line:n?gap*n:0,h}}
@@ -383,6 +388,7 @@ function mountain(){const svg=$('header.top .crag'),g=svg&&$('.hs',svg);if(!g)re
   if(mtSpr){springs.delete(mtSpr);mtSpr=null}
   const from=fresh?null:{line:mt.line,h:mt.h};mt.sid=s?.id??null;
   const ids=[...new Set([...Object.keys(from?.h||{}),...Object.keys(goal.h)])],pair=ids.map(id=>{const b=goal.h[id],a=from?from.h[id]||{u:from.line,o:0,s:0}:b;return[id,a,b||{...a,s:0},(b||a).c]});
+  mtAt=id=>{const v=goal.h[id],m=g.getScreenCTM();if(!v||!m)return null;const[x,y,dx,dy]=at(v.u),l=Math.hypot(dx,dy)||1,q=new DOMPoint(x-dy/l*v.o,y+dx/l*v.o).matrixTransform(m);return{x:q.x,y:q.y,w:v.s*m.a,el:el[pair.findIndex(z=>z[0]===id)]}};
   g.innerHTML=pair.map(([id,,,c])=>`<g><g transform="translate(-.5 -.5) scale(.01)">${hold(id,c).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g></g>`).join('');const el=[...g.children];
   const at=u=>{const q=clamp(u,0,1)*120,i=Math.min(119,Math.floor(q)),a=mtPts.P[i],b=mtPts.P[i+1];return[lerp(a[0],b[0],q-i),lerp(a[1],b[1],q-i),b[0]-a[0],b[1]-a[1]]};
   const show=t=>{const h={};mt.line=from?lerp(from.line,goal.line,t):goal.line;const u=clamp(mt.line,0,1);done.setAttribute('visibility',u>.004?'visible':'hidden');done.setAttribute('stroke-dasharray',`${u*mtPts.len} 999`);
@@ -461,7 +467,7 @@ views.today.mount=()=>{const t=todayS(),a=activeSession();mountain();
   const w=dd=>{const d=S.days[t]=S.days[t]||{};d.water=Math.max(0,(d.water||0)+dd);save();render()};$('#wPlus').onclick=()=>w(1);$('#wMinus').onclick=()=>w(-1);$('#dayBtn').onclick=()=>daySheet(t);fillBottle(t,(S.days[t]||{}).water||0)};
 
 function climbRow(c){const g=G(c.grade),live=!c.sent&&c.sid===activeSession()?.id,r=c.rid&&S.routes.find(x=>x.id===c.rid);
-  return `<button class="climb" data-climb="${esc(c.id)}">${hold(c.id,g.color)}<span><b>${esc(g.name)}</b>${r?' · '+esc(r.name||'Route'):''}<br><span class="mute small">${plural(c.att||1,'try').replace('trys','tries')} · ${esc(c.feel||'')}${c.love?' · loved it':''}</span></span><span class="tag ${c.sent?'sent':''}">${c.sent?(c.att===1?'Flash':'Sent'):'Project'}</span></button>${live?`<div class="pact"><button class="ghost" data-try="${esc(c.id)}">+1 try</button><button class="primary" data-sent="${esc(c.id)}">Sent it!</button></div>`:''}`}
+  return `<button class="climb" data-climb="${esc(c.id)}">${climbHold(c)}<span><b>${esc(g.name)}</b>${r?' · '+esc(r.name||'Route'):''}<br><span class="mute small">${plural(c.att||1,'try').replace('trys','tries')} · ${esc(c.feel||'')}${c.love?' · loved it':''}</span></span><span class="tag ${c.sent?'sent':''}">${c.sent?(c.att===1?'Flash':'Sent'):'Project'}</span></button>${live?`<div class="pact"><button class="ghost" data-try="${esc(c.id)}">+1 try</button><button class="primary" data-sent="${esc(c.id)}">Sent it!</button></div>`:''}`}
 
 /* ---- climb sheet ---- */
 let lastGrade=null;
@@ -496,7 +502,7 @@ function routePicker(rid,f){const list=[...S.routes].sort((a,b)=>(b.ts||0)-(a.ts
    :`<p class="mute small">No routes saved ${f==='all'?'yet':RF[f].toLowerCase()}.</p>`}`}
 /* the hold that was just logged flies from the rack to its row; decoration only */
 function flyHold(rec){if(reduce)return 0;const a=$$(`.dock [data-q="${rec.grade}"] svg`).pop()?.getBoundingClientRect(),row=$(`[data-climb="${rec.id}"] svg`),b=row?.getBoundingClientRect();if(!a||!b||!row.animate)return 0;
-  const c=document.createElement('div');c.className='flyh';c.innerHTML=hold(rec.id,G(rec.grade).color);c.style.cssText=`left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`;document.body.append(c);
+  const c=document.createElement('div');c.className='flyh';c.innerHTML=climbHold(rec);c.style.cssText=`left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`;document.body.append(c);
   const dx=a.left+a.width/2-b.left-b.width/2,dy=a.top+a.height/2-b.top-b.height/2,k=a.width/b.width,T=(x,y,s,q)=>({transform:`translate(${x}px,${y}px) scale(${s}) rotate(${q}deg)`});
   c.animate([T(dx,dy,k,0),T(dx*.72+(dx>0?-18:18),dy*.4,k*1.12,-14),T(0,0,1,0)],{duration:400,easing:'cubic-bezier(.35,.1,.3,1)'}).onfinish=()=>c.remove();setTimeout(()=>c.remove(),600);
   row.animate([{opacity:0},{opacity:0,offset:.92},{opacity:1}],{duration:400});return 400}
@@ -519,10 +525,20 @@ function addClimb(d,opts={}){let s=sessFor(opts.sid),made=false;lastGrade=d.grad
 /* a project that becomes a send, from its row or from the form. old is the climb as it was, for Undo */
 const putBack=(c,old)=>{Object.keys(c).forEach(k=>delete c[k]);Object.assign(c,old)};
 function sentNow(c,old,at){const s=S.sessions.find(z=>z.id===c.sid),live=s&&s===activeSession(),f=facts(c,c);if(live)c.ts=Date.now();save();render();
-  const b=at||$(`[data-climb="${c.id}"] svg`)?.getBoundingClientRect();if(b)puff(b.left+b.width/2,b.top+b.height/2);
-  feedback(c,f,live||c.date===todayS()?sendMsg(c,s,f.first,f.newH):`${G(c.grade).name} from ${fmtDate(c.date)}, now sent.`,0,{undo:()=>putBack(c,old),undone:'Back to a project'})}
+  const b=at||$(`[data-climb="${c.id}"] svg`)?.getBoundingClientRect();if(b)puff(b.left+b.width/2,b.top+b.height/2);const fly=fillHold(c,old);
+  feedback(c,f,live||c.date===todayS()?sendMsg(c,s,f.first,f.newH):`${G(c.grade).name} from ${fmtDate(c.date)}, now sent.`,fly,{undo:()=>putBack(c,old),undone:'Back to a project'})}
+/* the dotted hold fills with its colour, then flies to its place on the mountain, 560 ms in all */
+function fillHold(c,old){const row=$(`[data-climb="${c.id}"] svg`);if(reduce||!row||!row.animate)return 0;const app=$('#app'),up=!$('#dock').hidden&&dockKey==='today'&&c.sid===mtSess()?.id,b=row.getBoundingClientRect();if(!b.width)return 0;
+  if(up)app.scrollTop=0;const m=up?mtAt(c.id):null,f=document.createElement('div');f.className='flyh';f.style.cssText=`left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`;f.innerHTML=projHold(c.id,G(c.grade).color,marksOf(old))+hold(c.id,G(c.grade).color);document.body.append(f);[...f.children].forEach(e=>e.style.cssText='position:absolute;inset:0');
+  f.lastChild.animate([{clipPath:'circle(0% at 50% 60%)'},{clipPath:'circle(75% at 50% 60%)'}],{duration:180,easing:'ease-out',fill:'backwards'});row.animate([{opacity:0},{opacity:0,offset:.99},{opacity:1}],{duration:180});
+  const done=()=>{f.remove();if(m)m.el.style.visibility=''};if(!m){setTimeout(done,190);return 180}
+  m.el.style.visibility='hidden';const dx=m.x-b.left-b.width/2,dy=m.y-b.top-b.height/2,k=m.w/b.width,T=(x,y,s,q)=>({transform:`translate(${x}px,${y}px) scale(${s}) rotate(${q}deg)`});
+  f.animate([T(0,0,1,0),T(dx*.35-14,dy*.6,1.1,-14),T(dx,dy,k,0)],{delay:180,duration:380,easing:'cubic-bezier(.4,.05,.3,1)',fill:'both'}).onfinish=done;setTimeout(done,640);return 560}
+/* one more try: the hold wobbles and gets its new chalk mark */
+function wobble(c){const v=$(`[data-climb="${c.id}"] svg`);if(reduce||!v||!v.animate)return;v.animate([0,-13,10,-6,3,0].map(a=>({transform:`rotate(${a}deg)`})),{duration:360,easing:'ease-out'});
+  const k=(c.att||1)-1<=5&&$$('.mk',v).pop();if(k)k.animate([{transform:'scale(0)'},{transform:'scale(1.5)',offset:.6},{transform:'scale(1)'}],{duration:260,easing:'ease-out'})}
 function sendIt(c,at){const old={...c};c.att=(c.att||1)+1;c.sent=true;sentNow(c,old,at)}
-function tryMore(c){const old={...c};c.att=(c.att||1)+1;if(c.sid===activeSession()?.id)c.ts=Date.now();save();render();
+function tryMore(c){const old={...c};c.att=(c.att||1)+1;if(c.sid===activeSession()?.id)c.ts=Date.now();save();render();wobble(c);
   fbN++;loggedCard(c,`${G(c.grade).name} project, ${c.att} tries so far.`,{undo:()=>putBack(c,old),undone:'Try removed'})}
 function bindRows(root){$$('[data-climb]',root).forEach(b=>b.onclick=()=>climbSheet(S.climbs.find(c=>c.id===b.dataset.climb)));
   $$('[data-try]',root).forEach(b=>b.onclick=()=>tryMore(S.climbs.find(c=>c.id===b.dataset.try)));
@@ -547,9 +563,9 @@ function loggedCard(rec,msg,o={}){let{newSid,ask1,big}=o;dropCard();cardN++;$$('
 let dockPick=null,dockKey='';
 function dock(ctx){const k=$('#dock'),key=ctx?ctx.rid||'today':'';k.hidden=!ctx;if(key!==dockKey){dockKey=key;dockPick=null;dropCard()}if(ctx)drawDock(k,ctx)}
 function drawDock(k,ctx){const r=ctx.rid&&S.routes.find(z=>z.id===ctx.rid),g=r?G(r.grade):dockPick&&S.grades.find(z=>z.id===dockPick),again=()=>drawDock(k,ctx),
-    head=t=>`<div class="dh">${ctx.sid?'<button data-back>Back</button>':''}<span>${t}</span><button data-full>Full form</button></div>`;
+    head=t=>`<div class="dh">${ctx.sid?'<button data-back>Back</button>':''}<span>${t}</span><button data-full>Add details</button></div>`;
   if(!g)k.innerHTML=`${head(ctx.sid?'Add a climb: tap a grade':'Log a climb: tap its grade')}<div class="rack">${S.grades.map(z=>`<button data-q="${esc(z.id)}">${gHold(z)}<span>${esc(z.name)}</span></button>`).join('')}</div>`;
-  else k.innerHTML=`${head(r?'How did it go?':`${esc(g.name)}: how did it go?`)}<div class="res${r?' r3':''}">${r?'':'<button data-r="-" aria-label="Back to grades">‹</button>'}<button class="primary" data-r="1">Flash<small>first try</small></button><button class="primary" data-r="2">Sent<small>a few tries</small></button><button data-r="0">Not yet<small>still a project</small></button></div>`;
+  else k.innerHTML=`${head(r?'How did it go?':`${esc(g.name)}: how did it go?`)}<div class="res${r?' r3':''}">${r?'':'<button data-r="-" aria-label="Back to grades">‹</button>'}<button class="primary" data-r="1">Flash<small>first try</small></button><button class="primary" data-r="2">Sent<small>a few tries</small></button><button data-r="0">Still trying<small>a project</small></button></div>`;
   $('[data-full]',k).onclick=()=>{const o={sid:ctx.sid,rid:ctx.rid,grade:g?.id};dockPick=null;again();climbSheet({},o)};const bk=$('[data-back]',k);if(bk)bk.onclick=backDet;
   $$('[data-q]',k).forEach(b=>b.onclick=()=>{dockPick=b.dataset.q;dropCard();again()});
   $$('[data-r]',k).forEach(b=>b.onclick=()=>{const v=b.dataset.r,q=b.getBoundingClientRect();dockPick=null;if(v==='-'){again();return}
@@ -563,7 +579,7 @@ function climbSheet(c,opts={}){const isNew=!c.id;const d={grade:c.grade||opts.gr
     ${rs.length?`<label>Is this route saved in the app?</label><div class="seg"><button data-ur="0" class="${!d.useR?'on':''}">Not saved</button><button data-ur="1" class="${d.useR?'on':''}">Yes, pick it</button></div>
     ${d.useR?routePicker(d.rid,d.rf):''}`:''}
     <label>Grade</label><div class="gradepick">${S.grades.map(g=>`<button data-g="${esc(g.id)}" class="${g.id===d.grade?'on':''}">${gHold(g)}${esc(g.name)}</button>`).join('')}</div>
-    <label>Did you top it?</label><div class="seg"><button data-s="1" class="${d.sent?'on':''}">Sent it</button><button data-s="0" class="${!d.sent?'on':''}">Still working on it</button></div>
+    <label>Did you send it?</label><div class="seg"><button data-s="1" class="${d.sent?'on':''}">Sent it</button><button data-s="0" class="${!d.sent?'on':''}">Still trying</button></div>
     <label>${d.sent?'Tries until the send':'Tries today'}</label><div class="stepper"><button data-att="-1" aria-label="One less try">−</button><output>${d.att}</output><button data-att="1" class="primary" aria-label="One more try">+</button>${d.sent&&d.att===1?'<span class="pill">Flash</span>':''}</div>
     <label>How did it feel?</label><div class="seg">${FEELS.map(f=>`<button data-f="${f}" class="${f===d.feel?'on':''}">${f}</button>`).join('')}</div>
     <label>Extra</label><button class="${d.love?'on':'ghost'}" data-love style="width:100%">${d.love?'Loved this one':'Mark as a favourite move'}</button>
@@ -704,12 +720,12 @@ async function shareCanvas(s){
   if(firsts.length)sub=`First ever ${G(firsts[0]).name.toLowerCase()}.`;
   else if(hard&&before.length&&gi(hard.grade)>Math.max(...before.map(c=>gi(c.grade))))sub=`New hardest grade: ${G(hard.grade).name}.`;
   else if(flashes>=2)sub=`${flashes} flashes.`;
-  else if(sent.length)sub=`Hardest top: ${G(hard.grade).name}.`;
+  else if(sent.length)sub=`Hardest send: ${G(hard.grade).name}.`;
   else if(cl.length)sub=`${plural(cl.length,'route')} tried.`;
   const today=s.date===todayS();
-  const head=sent.length?`${plural(sent.length,'top')}${today?' today':''}`:(today?'Climbed today':'Session done');
+  const head=sent.length?`${plural(sent.length,'send')}${today?' today':''}`:(today?'Climbed today':'Session done');
   const dateTxt=pd(s.date).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
-  /* the crag, with the hardest tops of the day on its route */
+  /* the crag, with the hardest sends of the day on its route */
   const Y0=172;x.save();x.beginPath();x.rect(0,0,W,Y0);x.clip();x.fillStyle=p.rock;x.fillRect(0,0,W,Y0);const k0=Y0/206,sc=a=>a.map(([u,v])=>[u,v*k0]);
   for(let k=0;k<4;k++){const b=8+k*17;path(`M-10 ${b}C60 ${b-16} 120 ${b+10} 180 ${b-8}S250 ${b-20} 280 ${b-30}`,0,p.cont,.9)}
   path(shape(sc([[-5,214],[-5,200],[40,189],[78,199],[130,182],[172,190],[206,126],[226,108],[244,58],[262,48],[275,56],[275,214]])),p.shade,p.ln,1.5);path(shape(sc([[206,127],[226,109],[244,59],[240,118],[214,160],[196,208],[164,208],[173,189]])),p.lite);
@@ -719,7 +735,7 @@ async function shareCanvas(s){
   /* headline, shrunk or wrapped so it never climbs onto the crag */
   T(dateTxt,18,80,500,11,p.mute);let hs=32;x.font=F(900,hs);while(x.measureText(head).width>168&&hs>18){hs--;x.font=F(900,hs)}T(head,18,111,900,hs,p.ink);
   x.font=F(500,13);const fits=x.measureText(sub).width<=158,ls=[''];if(fits)ls[0]=sub;else sub.split(' ').forEach(w=>{const l=ls[ls.length-1],n=l?l+' '+w:w;if(l&&(x.measureText(n).width>148||/[.:]$/.test(l)))ls.push(w);else ls[ls.length-1]=n});ls.slice(0,2).forEach((l,i)=>T(l,18,132+i*16,500,13,p.ink,'left',150));
-  /* one rock layer per grade, hardest on top like in the month picture, thicker with more tops; a grade that is only a project is outlined */
+  /* one rock layer per grade, hardest on top like in the month picture, thicker with more sends; a grade that is only a project is outlined */
   const by={};cl.forEach(c=>{by[c.grade]=by[c.grade]||{t:0,p:0};c.sent?by[c.grade].t++:by[c.grade].p++});
   const rows=Object.keys(by).sort((a,b)=>gi(b)-gi(a)).slice(0,8),raw=rows.map(id=>by[id].t?24+10*Math.min(by[id].t-1,4):22),sum=raw.reduce((a,b)=>a+b,0)||1,low=13.5,fit=Math.max(0,130-low*rows.length)/sum;
   /* straight-edged rock like the crag; the layers are the chart, so their words stay small. All names share one size and one left edge, all counts one size and one right edge, each centred on the lit part of its layer */
@@ -740,39 +756,42 @@ y=Y0;rows.forEach((id,i)=>{const t=by[id].t;path(edge(wave(y,i)),0,t?p.ln:hex(G(
 
 /* the month as a mountain: every week is a stretch of ridge, every grade a layer in it, easiest at the foot and hardest at the summit */
 const monthOf=d=>d.slice(0,7),monthName=(ym,y)=>pd(ym+'-01').toLocaleDateString('en-GB',y?{month:'long',year:'numeric'}:{month:'long'});
-async function monthCanvas(ym){
+async function monthCanvas(ym,bare){
   const{W,cv,x,F,p,T,path,shape,hex,figures}=await picKit(),inM=o=>monthOf(o.date)===ym,line=a=>'M'+a.map(q=>q.join(' ')).join('L');
   const cl=S.climbs.filter(inM),ss=S.sessions.filter(inM),sent=cl.filter(c=>c.sent),flashes=sent.filter(c=>(+c.att||1)===1).length,dur=ss.reduce((a,s)=>a+mins(s.start,s.end),0);
   const first=pd(ym+'-01'),days=new Date(first.getFullYear(),first.getMonth()+1,0).getDate(),cur=monthOf(todayS())===ym,pm=monthOf(addDays(ym+'-01',-1)),before=S.climbs.filter(c=>c.sent&&monthOf(c.date)===pm).length;
   const top=l=>l.reduce((m,c)=>!m||gi(c.grade)>gi(m.grade)?c:m,null),fe=top(sent.filter(c=>c.firstEver)),hard=top(sent);
   /* kind and true: a month is only compared with the one before when there is more to tell */
-  const sub=fe?`First ever ${G(fe.grade).name.toLowerCase()}.`:before&&sent.length>before?`${sent.length-before} more than ${monthName(pm)}.`:hard?`Hardest top: ${G(hard.grade).name}.`:cl.length?`${plural(cl.length,'route')} tried.`:'';
+  const sub=fe?`First ever ${G(fe.grade).name.toLowerCase()}.`:before&&sent.length>before?`${sent.length-before} more than ${monthName(pm)}.`:hard?`Hardest send: ${G(hard.grade).name}.`:cl.length?`${plural(cl.length,'route')} tried.`:'';
   path('M0 0H270V310H0Z',p.rock);for(let k=0;k<4;k++){const b=8+k*17;path(`M-10 ${b}C60 ${b-16} 120 ${b+10} 180 ${b-8}S250 ${b-20} 280 ${b-30}`,0,p.cont,.9)}
-  T(cur?`${monthName(ym)} so far`:monthName(ym,1),18,80,500,11,p.mute);T(sent.length?plural(sent.length,'top'):'Still climbing',18,111,900,32,p.ink);T(sub,18,132,500,13,p.ink,'left',234);
+  T(cur?`${monthName(ym)} so far`:monthName(ym,1),18,80,500,11,p.mute);T(sent.length?plural(sent.length,'send'):'Still climbing',18,111,900,32,p.ink);T(sub,18,132,500,13,p.ink,'left',234);
   const B=300,wk=[...Array(Math.ceil(days/7)).keys()],wOf=c=>Math.floor((+c.date.slice(8)-1)/7),last=cur?wOf({date:todayS()}):wk.length-1,ids=[...new Set(sent.map(c=>c.grade))].sort((a,b)=>gi(a)-gi(b)),
     n=wk.map(w=>Object.fromEntries(ids.map(id=>[id,sent.filter(c=>c.grade===id&&wOf(c)===w).length]))),un=Math.min(12,128/Math.max(1,...n.map(o=>ids.reduce((a,id)=>a+o[id],0)))),cw=234/wk.length,cx=w=>18+cw*(w+.5);
   path(shape([[-5,310],[-5,262],[40,250],[88,264],[140,240],[190,256],[232,236],[280,252],[280,310]]),p.shade,p.ln,1);
   /* the ridge: two corners per week, a saddle between weeks, down to the ground at both ends */
   const pts=[[cx(0)-cw*.62,()=>0]];wk.slice(0,last+1).forEach(w=>{pts.push([cx(w)-cw*.2,id=>n[w][id]*.94],[cx(w)+cw*.12,id=>n[w][id]]);if(w<last)pts.push([cx(w)+cw*.5,id=>(n[w][id]+n[w+1][id])*.36])});pts.push([cx(last)+cw*.62,()=>0]);
-  let base=pts.map(q=>[q[0],B]);const edges=ids.map(id=>{const up=base.map(([a,b],i)=>[a,b-pts[i][1](id)*un]),col=hex(G(id).color),low=[...base].reverse();path(shape([...up,...low]),col);path(shape([...base.map(([a,b],i)=>[a,b-(b-up[i][1])*.2]),...low]),holdTones(col).shade);return base=up});
+  if(!bare){let base=pts.map(q=>[q[0],B]);const edges=ids.map(id=>{const up=base.map(([a,b],i)=>[a,b-pts[i][1](id)*un]),col=hex(G(id).color),low=[...base].reverse();path(shape([...up,...low]),col);path(shape([...base.map(([a,b],i)=>[a,b-(b-up[i][1])*.2]),...low]),holdTones(col).shade);return base=up});
   edges.forEach((e,i)=>path(line(e),0,p.ln,i===edges.length-1?1.5:.8));
-  /* pencilled only: weeks still to come, and weeks with projects but no top yet */
-  wk.forEach(w=>{if(w>last?w===last+1:!ids.some(id=>n[w][id])&&cl.some(c=>wOf(c)===w))path(line([[cx(w)-cw*.38,B],[cx(w)-cw*.1,B-26],[cx(w)+cw*.18,B-20],[cx(w)+cw*.42,B]]),0,p.ln,1.3,[5,4])});
+  /* pencilled only: weeks still to come, and weeks with projects but no send yet */
+  wk.forEach(w=>{if(w>last?w===last+1:!ids.some(id=>n[w][id])&&cl.some(c=>wOf(c)===w))path(line([[cx(w)-cw*.38,B],[cx(w)-cw*.1,B-26],[cx(w)+cw*.18,B-20],[cx(w)+cw*.42,B]]),0,p.ln,1.3,[5,4])})}
   path(`M-10 ${B}H280V500H-10Z`,p.shade);path(shape([[150,B],[280,B],[280,500],[176,500],[196,410]]),p.deep);path(shape([[-10,B],[96,B],[62,384],[-10,410]]),p.rock);path(`M-10 ${B}H280`,0,p.ln,1.4);
   wk.forEach(w=>{const a=w*7+1,z=Math.min(days,a+6);T(a===z?a:`${a}-${z}`,cx(w),B+12,500,8.5,p.mute,'center')});
   const gw=Math.min(40,238/Math.max(1,ids.length)),hs=Math.min(13,gw*.34),lf=gw<33?8.5:9.5;ids.forEach((id,i)=>{const col=hex(G(id).color),t=holdTones(col),b=new Path2D(holdShape('d'+i)),a=18+i*gw;x.save();x.translate(a-1,B+30-hs/2);x.scale(hs/100,hs/100);x.fillStyle=col;x.fill(b);x.save();x.clip(b);x.translate(16,20);x.fillStyle=t.shade;x.fill(b);x.restore();x.strokeStyle=t.light?p.ln:t.dark?'#24262a':t.edge;x.lineWidth=50/hs;x.stroke(b);x.restore();T('×'+sent.filter(c=>c.grade===id).length,a+hs+1.5,B+33.4,600,lf,p.ink,'left',gw-hs-5)});
   figures([['ses',String(ss.length),ss.length===1?'session':'sessions'],['time',fmtDur(dur),'session duration'],['flash',String(flashes),flashes===1?'flash':'flashes']],371);
   return cv}
+/* the ridge appears from left to right: a copy without it lies on the picture and is wiped away. Any tap skips it, and the shared file never has it */
+async function reveal(img,url,cover,el){cover.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';img.after(cover);const end=()=>{cover.remove();el.removeEventListener('pointerdown',end)};
+  img.src=url;await img.decode().catch(()=>{});if(!cover.animate){end();return}el.addEventListener('pointerdown',end);cover.animate([{clipPath:'inset(0 0 0 0)'},{clipPath:'inset(0 0 0 100%)'}],{duration:850,delay:80,easing:'cubic-bezier(.45,.1,.4,1)',fill:'both'}).onfinish=end;setTimeout(end,1000)}
 /* arrows walk through the months that hold a session */
 function monthSheet(){
   const ms=[...new Set(S.sessions.map(s=>monthOf(s.date)))].filter(m=>m<=monthOf(todayS())).sort();if(!ms.length)return;let i=ms.length-1,url='',file=null,run=0;
   const canShare=(()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File([''],'a.png',{type:'image/png'})]}))}catch(e){return false}})(),ar=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   sheet('',el=>{el.innerHTML=`<div class="grab"></div><h2>Share your month</h2>
     <div class="mpick"><button class="ghost" data-mo="-1" aria-label="Earlier month">${ar('M15 5C12.800 7.500 10.600 9.700 8.500 12C10.700 14.200 13 16.600 15 19')}</button><b aria-live="polite"></b><button class="ghost" data-mo="1" aria-label="Later month">${ar('M9 5C11.200 7.500 13.400 9.700 15.500 12C13.300 14.200 11 16.600 9 19')}</button></div>
-    <img class="shareimg" style="aspect-ratio:9/16" alt="Month summary picture"><div class="actions"><button class="primary" data-sh>${canShare?'Share or save':'Save picture'}</button><button class="ghost" data-x>Close</button></div>`;
-    const img=$('.shareimg',el),sh=$('[data-sh]',el);
+    <div class="shareimg" style="position:relative;aspect-ratio:9/16"><img style="display:block;width:100%" alt="Month summary picture"></div><div class="actions"><button class="primary" data-sh>${canShare?'Share or save':'Save picture'}</button><button class="ghost" data-x>Close</button></div>`;
+    const img=$('.shareimg img',el),sh=$('[data-sh]',el);
     const show=async()=>{const me=++run,m=ms[i];$('.mpick b',el).textContent=monthName(m,1);$('[data-mo="-1"]',el).disabled=!i;$('[data-mo="1"]',el).disabled=i===ms.length-1;sh.disabled=true;
-      const cv=await monthCanvas(m),blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(me!==run)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);file=new File([blob],`boulder-${m}.png`,{type:'image/png'});img.src=url;sh.disabled=false};
+      const first=me===1&&!reduce&&S.climbs.some(c=>monthOf(c.date)===m),cover=first&&await monthCanvas(m,true),cv=await monthCanvas(m),blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(me!==run)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);file=new File([blob],`boulder-${m}.png`,{type:'image/png'});if(first)await reveal(img,url,cover,el);else img.src=url;sh.disabled=false};
     $$('[data-mo]',el).forEach(b=>b.onclick=()=>{i=clamp(i+ +b.dataset.mo,0,ms.length-1);show()});$('[data-x]',el).onclick=closeSheet;
     sh.onclick=()=>savePic(file,url,canShare);show()})}
 const savePic=async(file,url,canShare)=>{const dl=()=>{const a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove()};if(!canShare)return dl();try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')dl()}};
@@ -967,7 +986,7 @@ views.routes.mount=()=>{$('#newR').onclick=()=>{location.hash='newroute'};$$('[d
 views.route=id=>{const r=S.routes.find(z=>z.id===id);if(!r)return mini('Route not found')+'<main><p><a href="#routes">Back to routes</a></p></main>';const g=G(r.grade),cl=S.climbs.filter(c=>c.rid===r.id),sent=cl.find(c=>c.sent),tries=cl.reduce((a,c)=>a+(c.att||1),0);
   return mini(esc(r.name||'Unnamed route'),`${esc(g.name)} · ${r.holds.length} holds${r.ts?' · saved '+esc(fmtShort(routeDay(r))):''}${[...(r.sts||[]),...(r.hts||[])].length?' · '+esc([...(r.sts||[]),...(r.hts||[])].join(', ')):''}`)+`<main><div class="stage" style="margin-top:16px"><canvas id="big"></canvas><img id="ph" alt="Route photo" style="display:none;width:100%"></div>
   <div class="row" style="margin-top:10px"><button id="photoT">Show photo</button><button id="editR">Edit holds</button></div>
-  <div class="figs"><div class="fig"><b>${tries}</b><span>tries logged</span></div><div class="fig"><b>${sent?'Yes':'Not yet'}</b><span>${sent?'sent on '+esc(fmtShort(sent.date)):'sent'}</span></div></div>
+  <div class="figs"><div class="fig"><b>${tries}</b><span>tries logged</span></div><div class="fig"><b class="mid">${sent?'Sent':cl.length?'Still trying':'–'}</b><span>${sent?'on '+esc(fmtShort(sent.date)):cl.length?'not sent yet':'no tries yet'}</span></div></div>
   ${cl.length?`<h2>Your tries</h2><div class="card">${cl.map(c=>climbRow(c).replace('<b>',`<b>${esc(fmtShort(c.date))} · `)).join('')}</div>`:''}
   <div class="row" style="margin-top:20px"><button class="danger" id="delR">Delete route</button></div></main>`};
 views.route.mount=async id=>{const r=S.routes.find(z=>z.id===id);if(!r)return;const cv=$('#big');sizeCanvas(cv,r,Math.min(900,Math.round(cv.parentElement.clientWidth*devicePixelRatio)||600));if(routeOpened)playRoute(cv,r);else drawRoute(cv,r);routeOpened=false;$('#editR').onclick=()=>{location.hash='edit-'+r.id};
@@ -1195,7 +1214,7 @@ views.settings=()=>mini('Settings','Everything stays on this phone.')+`<main>
   <div class="seg">${Object.entries(FITS).map(([k,v])=>`<button data-fit="${k}" class="${getFit()===k?'on':''}">${v}</button>`).join('')}</div>
   <details style="margin-top:8px"><summary>Screen details</summary><pre id="diag" class="small" style="white-space:pre-wrap;margin:0"></pre></details></div></details>
   <div class="row" style="margin-top:20px"><button class="danger" id="wipe">Erase everything</button></div>
-  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 34 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
+  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 35 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
 views.settings.mount=()=>{
   const mv=(i,j)=>{const g=S.grades.splice(i,1)[0];S.grades.splice(j,0,g);save();render()},box=$('#grs'),rows=$$('.grow',box);
   $$('[data-ge]').forEach(b=>b.onclick=()=>gradeSheet(+b.dataset.ge));$('#addG').onclick=()=>gradeSheet(-1);
