@@ -155,6 +155,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 #det{position:absolute;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column}#det[hidden]{display:none}#det::before{content:"";flex:none;height:env(safe-area-inset-top);background:var(--bar)}
 #det .body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 16px}#det .body>*{max-width:688px;margin-left:auto;margin-right:auto}#det .dhold{width:96px;height:96px;transform-origin:0 0;position:relative;z-index:1}#det .dhold svg{width:100%;height:100%;display:block}#det .dt{font-size:32px;font-weight:600;line-height:1.05;display:inline-block;transform-origin:0 0;margin:12px 0 2px;position:relative;z-index:1}
 #det .foot{flex:none;border-top:1px solid var(--line);padding:10px 16px calc(12px + env(safe-area-inset-bottom))}#det .foot button{width:100%;max-width:688px;margin:auto;display:flex;min-height:56px;font-weight:700;font-size:18px}
+.mpick{display:flex;align-items:center;gap:10px;margin-top:8px}.mpick b{flex:1;text-align:center}.mpick button{flex:none;width:52px;min-height:48px;padding:0}
 .shareimg{display:block;width:min(62%,260px);margin:14px auto 4px;border-radius:14px;box-shadow:0 8px 24px #0003}
 /* hand-drawn look: things to press and lines are pencil (see pencil() in the script), things to read have no box */
 :root{--ul1:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 10%22 preserveAspectRatio=%22none%22 fill=%22none%22 stroke=%22%235e8597%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M2 5C60 3.4 130 6.2 200 4.6S330 3.6 398 5%22 stroke-width=%221.7%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cpath d=%22M20 8C110 6.8 200 8.6 318 7.4%22 stroke-width=%22.8%22 vector-effect=%22non-scaling-stroke%22/%3E%3C/svg%3E");--ul2:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 10%22 preserveAspectRatio=%22none%22 fill=%22none%22 stroke=%22%235e8597%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M2 4.2C80 6 150 3.4 230 5S340 5.6 397 4%22 stroke-width=%221.7%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cpath d=%22M8 7.6C120 8.8 210 6.9 350 8%22 stroke-width=%22.8%22 vector-effect=%22non-scaling-stroke%22/%3E%3C/svg%3E")}
@@ -619,10 +620,26 @@ const pencil=(()=>{
 
 /* ---- history ---- */
 /* ---------- share picture: 1080x1920 story card, drawn on a canvas ---------- */
-async function shareCanvas(s){
+/* what the session and the month picture share: canvas, palette, pencil helpers, the three figures and the logo */
+async function picKit(){
   const W=270,H=480,K=4,cv=document.createElement('canvas');cv.width=W*K;cv.height=H*K;const x=cv.getContext('2d');x.scale(K,K);
   try{await drawFonts()}catch(e){}
   const F=drawFont;
+  /* the picture always uses the pale palette. Words stay out of Instagram's bars: top 272px and bottom ~350px hold scenery and the logo only */
+  const p={bg:'#eaf2f5',ink:'#19343f',mute:'#456270',rock:'#cfe0e7',shade:'#b3cdd8',deep:'#a6c4d1',lite:'#e4eff3',ln:'#5e8597',cont:'#b9d1da',acc:'#d64a36'};
+  const T=(t,a,b,w,px,col,al='left',max)=>{x.font=F(w,px);x.fillStyle=col;x.textAlign=al;x.fillText(t,a,b,max);if(w>800){x.strokeStyle=col;x.lineWidth=px*.012;x.strokeText(t,a,b,max)}};
+  const path=(d,fill,stroke,w,dash)=>{const q=new Path2D(d);if(fill){x.fillStyle=fill;x.fill(q)}if(stroke){x.strokeStyle=stroke;x.lineWidth=w;x.setLineDash(dash||[]);x.stroke(q);x.setLineDash([])}};
+  const shape=a=>'M'+a.map(q=>q.join(' ')).join('L')+'Z',hex=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#999999';
+  x.lineJoin=x.lineCap='round';x.fillStyle=p.bg;x.fillRect(0,0,W,H);
+  const figures=(kp,ky)=>{
+  const IC={ses:[[0,'M3 20L9.5 7L13 13L15.5 9L21 20Z']],time:[[0,'M12 6a8 8 0 1 0 .01 0ZM12 14L15.4 10.4M9.5 2.5H14.5M12 2.5V6M18.4 6.6L20 5']],tries:[[0,'M19.4 13a7.5 7.5 0 1 1-2.4-5.6'],[1,'M20.6 2.6V9.6H13.6Z']],flash:[[1,'M14 1L4 14H10.6L8.6 23L20 9.4H12.8Z']]};
+  let ks=25,ws;for(;;ks--){ws=kp.map(([,v,l])=>{x.font=F(700,ks);const a=x.measureText(v).width;x.font=F(500,10);return Math.max(a,x.measureText(l).width+15)});if(ws.reduce((a,b)=>a+b,0)<=210||ks<=20)break}
+  const gap=clamp((W-36-ws.reduce((a,b)=>a+b,0))/2,8,40);let kx=18;
+  kp.forEach(([n,v,l],i)=>{T(v,kx,ky,700,ks,p.ink);x.save();x.translate(kx,ky+6.5);x.scale(.46,.46);IC[n].forEach(([f,d])=>path(d,f?p.ink:0,f?0:p.ink,2.5));x.restore();T(l,kx+15,ky+15.5,500,10,p.ink);kx+=ws[i]+gap});
+  drawLogo(x,p,W/2,438,25)};
+  return{W,H,cv,x,F,p,T,path,shape,hex,figures}}
+async function shareCanvas(s){
+  const{W,cv,x,F,p,T,path,shape,hex,figures}=await picKit();
   const cl=sessClimbs(s.id),sent=cl.filter(c=>c.sent),tries=cl.reduce((a,c)=>a+(+c.att||1),0),flashes=sent.filter(c=>(+c.att||1)===1).length;
   const dur=mins(s.start,s.end||hm(new Date()));
   /* highlight of the day, gentle and true */
@@ -638,12 +655,6 @@ async function shareCanvas(s){
   const today=s.date===todayS();
   const head=sent.length?`${plural(sent.length,'top')}${today?' today':''}`:(today?'Climbed today':'Session done');
   const dateTxt=pd(s.date).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
-  /* the picture always uses the pale palette. Words stay out of Instagram's bars: top 272px and bottom ~350px hold scenery and the logo only */
-  const p={bg:'#eaf2f5',ink:'#19343f',mute:'#456270',rock:'#cfe0e7',shade:'#b3cdd8',deep:'#a6c4d1',lite:'#e4eff3',ln:'#5e8597',cont:'#b9d1da',acc:'#d64a36'};
-  const T=(t,a,b,w,px,col,al='left',max)=>{x.font=F(w,px);x.fillStyle=col;x.textAlign=al;x.fillText(t,a,b,max);if(w>800){x.strokeStyle=col;x.lineWidth=px*.012;x.strokeText(t,a,b,max)}};
-  const path=(d,fill,stroke,w,dash)=>{const q=new Path2D(d);if(fill){x.fillStyle=fill;x.fill(q)}if(stroke){x.strokeStyle=stroke;x.lineWidth=w;x.setLineDash(dash||[]);x.stroke(q);x.setLineDash([])}};
-  const shape=a=>'M'+a.map(q=>q.join(' ')).join('L')+'Z',hex=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#999999';
-  x.lineJoin=x.lineCap='round';x.fillStyle=p.bg;x.fillRect(0,0,W,H);
   /* the crag, with the hardest tops of the day on its route */
   const Y0=172;x.save();x.beginPath();x.rect(0,0,W,Y0);x.clip();x.fillStyle=p.rock;x.fillRect(0,0,W,Y0);const k0=Y0/206,sc=a=>a.map(([u,v])=>[u,v*k0]);
   for(let k=0;k<4;k++){const b=8+k*17;path(`M-10 ${b}C60 ${b-16} 120 ${b+10} 180 ${b-8}S250 ${b-20} 280 ${b-30}`,0,p.cont,.9)}
@@ -670,14 +681,47 @@ async function shareCanvas(s){
 y=Y0;path(rows.length?edge(wave(y,0)):'',0,p.ln,1.4);rows.forEach((id,i)=>{y+=hs2[i];const t=by[id].t;path(edge(wave(y,i+1)),0,t?p.ln:hex(G(id).color),t?.9:1.6,t?0:[6,5])});
   /* bedrock: the three main numbers */
   const bt=rows.length?y+16:Y0,bw=[[-10,bt+2],[40,bt-4],[96,bt+4],[150,bt-5],[204,bt+3],[280,bt-4]];path(shape([...bw,[280,500],[-10,500]]),p.shade);path(shape([[150,bt-5],[204,bt+3],[280,bt-4],[280,500],[176,500],[196,410]]),p.deep);path(shape([[-10,bt+2],[40,bt-4],[96,bt+4],[62,384],[-10,410]]),p.rock);path(edge(bw),0,p.ln,1.4);
-  const IC={time:[[0,'M12 6a8 8 0 1 0 .01 0ZM12 14L15.4 10.4M9.5 2.5H14.5M12 2.5V6M18.4 6.6L20 5']],tries:[[0,'M19.4 13a7.5 7.5 0 1 1-2.4-5.6'],[1,'M20.6 2.6V9.6H13.6Z']],flash:[[1,'M14 1L4 14H10.6L8.6 23L20 9.4H12.8Z']]};
-  const kp=[['time',fmtDur(dur),'session duration'],['tries',String(tries),tries===1?'try':'tries'],['flash',String(flashes),flashes===1?'flash':'flashes']],ky=Math.min(371,bt+(424-bt)*.5);
-  let ks=25,ws;for(;;ks--){ws=kp.map(([,v,l])=>{x.font=F(700,ks);const a=x.measureText(v).width;x.font=F(500,10);return Math.max(a,x.measureText(l).width+15)});if(ws.reduce((a,b)=>a+b,0)<=210||ks<=20)break}
-  const gap=clamp((W-36-ws.reduce((a,b)=>a+b,0))/2,8,40);let kx=18;
-  kp.forEach(([n,v,l],i)=>{T(v,kx,ky,700,ks,p.ink);x.save();x.translate(kx,ky+6.5);x.scale(.46,.46);IC[n].forEach(([f,d])=>path(d,f?p.ink:0,f?0:p.ink,2.5));x.restore();T(l,kx+15,ky+15.5,500,10,p.ink);kx+=ws[i]+gap});
-  drawLogo(x,p,W/2,438,25);
+  const kp=[['time',fmtDur(dur),'session duration'],['tries',String(tries),tries===1?'try':'tries'],['flash',String(flashes),flashes===1?'flash':'flashes']];figures(kp,Math.min(371,bt+(424-bt)*.5));
   return cv}
 
+/* the month as a mountain: every week is a stretch of ridge, every grade a layer in it, easiest on top like in the session picture */
+const monthOf=d=>d.slice(0,7),monthName=(ym,y)=>pd(ym+'-01').toLocaleDateString('en-GB',y?{month:'long',year:'numeric'}:{month:'long'});
+async function monthCanvas(ym){
+  const{W,cv,x,F,p,T,path,shape,hex,figures}=await picKit(),inM=o=>monthOf(o.date)===ym,line=a=>'M'+a.map(q=>q.join(' ')).join('L');
+  const cl=S.climbs.filter(inM),ss=S.sessions.filter(inM),sent=cl.filter(c=>c.sent),flashes=sent.filter(c=>(+c.att||1)===1).length,dur=ss.reduce((a,s)=>a+mins(s.start,s.end),0);
+  const first=pd(ym+'-01'),days=new Date(first.getFullYear(),first.getMonth()+1,0).getDate(),cur=monthOf(todayS())===ym,pm=monthOf(addDays(ym+'-01',-1)),before=S.climbs.filter(c=>c.sent&&monthOf(c.date)===pm).length;
+  const top=l=>l.reduce((m,c)=>!m||gi(c.grade)>gi(m.grade)?c:m,null),fe=top(sent.filter(c=>c.firstEver)),hard=top(sent);
+  /* kind and true: a month is only compared with the one before when there is more to tell */
+  const sub=fe?`First ever ${G(fe.grade).name.toLowerCase()}.`:before&&sent.length>before?`${sent.length-before} more than ${monthName(pm)}.`:hard?`Hardest top: ${G(hard.grade).name}.`:cl.length?`${plural(cl.length,'route')} tried.`:'';
+  path('M0 0H270V310H0Z',p.rock);for(let k=0;k<4;k++){const b=8+k*17;path(`M-10 ${b}C60 ${b-16} 120 ${b+10} 180 ${b-8}S250 ${b-20} 280 ${b-30}`,0,p.cont,.9)}
+  T(cur?`${monthName(ym)} so far`:monthName(ym,1),18,80,500,11,p.mute);T(sent.length?plural(sent.length,'top'):'Still climbing',18,111,900,32,p.ink);T(sub,18,132,500,13,p.ink,'left',234);
+  const B=300,wk=[...Array(Math.ceil(days/7)).keys()],wOf=c=>Math.floor((+c.date.slice(8)-1)/7),last=cur?wOf({date:todayS()}):wk.length-1,ids=[...new Set(sent.map(c=>c.grade))].sort((a,b)=>gi(a)-gi(b)),
+    n=wk.map(w=>Object.fromEntries(ids.map(id=>[id,sent.filter(c=>c.grade===id&&wOf(c)===w).length]))),un=Math.min(12,128/Math.max(1,...n.map(o=>ids.reduce((a,id)=>a+o[id],0)))),cw=234/wk.length,cx=w=>18+cw*(w+.5);
+  path(shape([[-5,310],[-5,262],[40,250],[88,264],[140,240],[190,256],[232,236],[280,252],[280,310]]),p.shade,p.ln,1);
+  /* the ridge: two corners per week, a saddle between weeks, down to the ground at both ends */
+  const pts=[[cx(0)-cw*.62,()=>0]];wk.slice(0,last+1).forEach(w=>{pts.push([cx(w)-cw*.2,id=>n[w][id]*.94],[cx(w)+cw*.12,id=>n[w][id]]);if(w<last)pts.push([cx(w)+cw*.5,id=>(n[w][id]+n[w+1][id])*.36])});pts.push([cx(last)+cw*.62,()=>0]);
+  let base=pts.map(q=>[q[0],B]);const edges=[...ids].reverse().map(id=>{const up=base.map(([a,b],i)=>[a,b-pts[i][1](id)*un]),col=hex(G(id).color),low=[...base].reverse();path(shape([...up,...low]),col);path(shape([...base.map(([a,b],i)=>[a,b-(b-up[i][1])*.2]),...low]),holdTones(col).shade);return base=up});
+  edges.forEach((e,i)=>path(line(e),0,p.ln,i===edges.length-1?1.5:.8));
+  /* pencilled only: weeks still to come, and weeks with projects but no top yet */
+  wk.forEach(w=>{if(w>last?w===last+1:!ids.some(id=>n[w][id])&&cl.some(c=>wOf(c)===w))path(line([[cx(w)-cw*.38,B],[cx(w)-cw*.1,B-26],[cx(w)+cw*.18,B-20],[cx(w)+cw*.42,B]]),0,p.ln,1.3,[5,4])});
+  path(`M-10 ${B}H280V500H-10Z`,p.shade);path(shape([[150,B],[280,B],[280,500],[176,500],[196,410]]),p.deep);path(shape([[-10,B],[96,B],[62,384],[-10,410]]),p.rock);path(`M-10 ${B}H280`,0,p.ln,1.4);
+  wk.forEach(w=>{const a=w*7+1,z=Math.min(days,a+6);T(a===z?a:`${a}-${z}`,cx(w),B+12,500,8.5,p.mute,'center')});
+  const gw=Math.min(40,238/Math.max(1,ids.length)),hs=Math.min(13,gw*.34),lf=gw<33?8.5:9.5;ids.forEach((id,i)=>{const col=hex(G(id).color),t=holdTones(col),b=new Path2D(holdShape('d'+i)),a=18+i*gw;x.save();x.translate(a-1,B+30-hs/2);x.scale(hs/100,hs/100);x.fillStyle=col;x.fill(b);x.save();x.clip(b);x.translate(16,20);x.fillStyle=t.shade;x.fill(b);x.restore();x.strokeStyle=t.light?p.ln:t.dark?'#24262a':t.edge;x.lineWidth=50/hs;x.stroke(b);x.restore();T('×'+sent.filter(c=>c.grade===id).length,a+hs+1.5,B+33.4,600,lf,p.ink,'left',gw-hs-5)});
+  figures([['ses',String(ss.length),ss.length===1?'session':'sessions'],['time',fmtDur(dur),'session duration'],['flash',String(flashes),flashes===1?'flash':'flashes']],371);
+  return cv}
+/* arrows walk through the months that hold a session */
+function monthSheet(){
+  const ms=[...new Set(S.sessions.map(s=>monthOf(s.date)))].filter(m=>m<=monthOf(todayS())).sort();if(!ms.length)return;let i=ms.length-1,url='',file=null,run=0;
+  const canShare=(()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File([''],'a.png',{type:'image/png'})]}))}catch(e){return false}})(),ar=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  sheet('',el=>{el.innerHTML=`<div class="grab"></div><h2>Share your month</h2>
+    <div class="mpick"><button class="ghost" data-mo="-1" aria-label="Earlier month">${ar('M15 5C12.800 7.500 10.600 9.700 8.500 12C10.700 14.200 13 16.600 15 19')}</button><b aria-live="polite"></b><button class="ghost" data-mo="1" aria-label="Later month">${ar('M9 5C11.200 7.500 13.400 9.700 15.500 12C13.300 14.200 11 16.600 9 19')}</button></div>
+    <img class="shareimg" style="aspect-ratio:9/16" alt="Month summary picture"><div class="actions"><button class="primary" data-sh>${canShare?'Share or save':'Save picture'}</button><button class="ghost" data-x>Close</button></div>`;
+    const img=$('.shareimg',el),sh=$('[data-sh]',el);
+    const show=async()=>{const me=++run,m=ms[i];$('.mpick b',el).textContent=monthName(m,1);$('[data-mo="-1"]',el).disabled=!i;$('[data-mo="1"]',el).disabled=i===ms.length-1;sh.disabled=true;
+      const cv=await monthCanvas(m),blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(me!==run)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);file=new File([blob],`boulder-${m}.png`,{type:'image/png'});img.src=url;sh.disabled=false};
+    $$('[data-mo]',el).forEach(b=>b.onclick=()=>{i=clamp(i+ +b.dataset.mo,0,ms.length-1);show()});$('[data-x]',el).onclick=closeSheet;
+    sh.onclick=()=>savePic(file,url,canShare);show()})}
+const savePic=async(file,url,canShare)=>{const dl=()=>{const a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove()};if(!canShare)return dl();try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')dl()}};
 const sharePic=async s=>{const cv=await shareCanvas(s);return new Promise(r=>cv.toBlob(r,'image/png'))};
 async function shareSheet(s,msg,pic){
   const blob=await(pic||sharePic(s)),url=URL.createObjectURL(blob),
@@ -687,9 +731,7 @@ async function shareSheet(s,msg,pic){
     <div class="actions">${canShare?'<button class="primary" data-sh>Share or save</button>':'<button class="primary" data-dl>Save picture</button>'}<button class="ghost" data-x>Close</button></div>
     ${canShare?'<p class="mute small" style="text-align:center;margin-top:8px">In the share menu, pick Instagram, Messenger, or Save Image.</p>':''}`;
     $('[data-x]',el).onclick=closeSheet;
-    const dl=()=>{const a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove()};
-    if(canShare)$('[data-sh]',el).onclick=async()=>{try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')dl()}};
-    else $('[data-dl]',el).onclick=dl})}
+    $('[data-sh],[data-dl]',el).onclick=()=>savePic(file,url,canShare)})}
 
 /* The page is the wall. It opens on the latest session, just below a summit that is still to climb; scrolling down goes back in time and draws the line to the ground, where the oldest session sits. Native scrolling only. */
 const HSTEP=176,HPAGE=20;let histN=HPAGE,histTop=null,histUpd=null,detSid=null,detSpr=null;
@@ -979,7 +1021,7 @@ views.stats=()=>{const[a,b,pa,pb]=range(period),inR=(x,lo,hi)=>x.date>=lo&&x.dat
   let title;if(!S.climbs.length)title='Your progress will grow here';else if(!cl.length)title=period==='all'?'Nothing logged yet':`No climbs logged ${label} yet`;else{title=`${plural(sends,'send')} ${label}`}
   let sub='';if(plabel&&cl.length){const d=sends-prevSends;sub=d>0?`${d} more than ${plabel}.`:d===0&&sends?`Same as ${plabel}.`:prevSends?`${plabel[0].toUpperCase()+plabel.slice(1)} you had ${prevSends}.`:''}
   let h=mini(esc(title),esc(sub))+`<main><div class="seg" style="margin-top:16px">${['day','week','month','all'].map(p=>`<button data-per="${p}" class="${p===period?'on':''}">${{day:'Today',week:'Week',month:'Month',all:'All time'}[p]}</button>`).join('')}</div>
-   <div class="figs"><div class="fig"><b>${ss.length}</b><span>sessions</span></div><div class="fig"><b>${sends}</b><span>sends</span></div><div class="fig"><b>${tries}</b><span>tries</span></div><div class="fig"><b>${time?fmtDur(time):'–'}</b><span>session duration</span></div></div>`;
+   <div class="figs"><div class="fig"><b>${ss.length}</b><span>sessions</span></div><div class="fig"><b>${sends}</b><span>sends</span></div><div class="fig"><b>${tries}</b><span>tries</span></div><div class="fig"><b>${time?fmtDur(time):'–'}</b><span>session duration</span></div></div>${period==='month'&&S.sessions.length?`<button class="ghost" data-mpic style="width:100%;margin-top:14px;min-height:48px">${ss.length?'Share this month':'Share an earlier month'}</button>`:''}`;
   /* ten weeks at a glance */
   if(S.climbs.length){const wks=[];let w=weekStart(todayS());for(let i=0;i<10;i++){wks.unshift(w);w=addDays(w,-7)}
     h+=`<h2>Ten weeks</h2><div class="heat" style="grid-template-columns:64px repeat(10,minmax(0,1fr))">`;
@@ -996,7 +1038,7 @@ views.stats=()=>{const[a,b,pa,pb]=range(period),inR=(x,lo,hi)=>x.date>=lo&&x.dat
   if(fs.length){const n=fs.reduce((m,c)=>c.ts>m.ts?c:m);h+=sec('firsts','First sends',`Newest: ${G(n.grade).name}, ${fmtShort(n.date)}.`,fs.map(c=>`<p class="row" style="gap:8px;flex-wrap:nowrap;margin:8px 0"><span style="flex:none;display:flex">${dot(G(c.grade).color)}</span><span>First ${esc(G(c.grade).name)} on ${esc(fmtDate(c.date))}</span></p>`).join(''))}
   h+=sec('skills','Strengths and practice',...skillsHtml())+sec('pat','What goes with good sessions',...conditionsHtml());
   return h+'</main>'};
-views.stats.mount=()=>$$('[data-per]').forEach(b=>b.onclick=()=>{period=b.dataset.per;render()});
+views.stats.mount=()=>{$$('[data-per]').forEach(b=>b.onclick=()=>{period=b.dataset.per;render()});const m=$('[data-mpic]');if(m)m.onclick=monthSheet};
 function isLight(hex){const n=parseInt(hex.slice(1),16);return((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>150}
 function bests(){const sent=S.climbs.filter(c=>c.sent);if(!sent.length)return'';const hard=sent.reduce((m,c)=>gi(c.grade)>gi(m.grade)?c:m);
   const per=S.sessions.map(s=>[s,sessClimbs(s.id).filter(c=>c.sent).length]).sort((a,b)=>b[1]-a[1])[0];
@@ -1082,7 +1124,7 @@ views.settings=()=>mini('Settings','Everything stays on this phone.')+`<main>
   <div class="seg">${Object.entries(FITS).map(([k,v])=>`<button data-fit="${k}" class="${getFit()===k?'on':''}">${v}</button>`).join('')}</div>
   <details style="margin-top:8px"><summary>Screen details</summary><pre id="diag" class="small" style="white-space:pre-wrap;margin:0"></pre></details></div></details>
   <div class="row" style="margin-top:20px"><button class="danger" id="wipe">Erase everything</button></div>
-  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 33 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
+  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 34 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
 views.settings.mount=()=>{
   const mv=(i,j)=>{const g=S.grades.splice(i,1)[0];S.grades.splice(j,0,g);save();render()},box=$('#grs'),rows=$$('.grow',box);
   $$('[data-ge]').forEach(b=>b.onclick=()=>gradeSheet(+b.dataset.ge));$('#addG').onclick=()=>gradeSheet(-1);
