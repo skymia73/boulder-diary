@@ -240,7 +240,7 @@ const fresh=()=>({v:1,grades:DEFAULT_GRADES.map(([name,color])=>({id:uid(),name,
 /* cycle tracking was removed: clear anything stored earlier */
 function dropCycle(st){delete st.periodStart;delete st.cycleLen;Object.values(st.days||{}).forEach(d=>{if(d)delete d.cycle});return st}
 let S=fresh();
-const save=()=>DB.set('state',S);
+const save=()=>{warmPatterns();return DB.set('state',S)};
 
 const G=id=>S.grades.find(g=>g.id===id)||{id,name:'Unknown',color:'#999'};
 const gi=id=>S.grades.findIndex(g=>g.id===id);
@@ -883,11 +883,14 @@ let ed=null;
 const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
 function scaledCanvas(src,w0,h0,max=1000){const k=Math.min(1,max/Math.max(w0,h0)),c=document.createElement('canvas');c.width=Math.round(w0*k);c.height=Math.round(h0*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c}
 views.newroute=()=>slim('New route')+`<main id="edMain"></main>`;
-views.newroute.mount=()=>{ed={id:uid(),step:1,sub:'pick',starts:[],top:null,em:'start',hts:[],sts:[],holds:[],target:null,tol:.5,mode:'pick',name:'',grade:lastGrade||S.grades[0].id,img:null,isNew:true};edDraw()};
+/* what would be lost by leaving the route editor: any photo of a new route, or anything that differs from how the page opened */
+const edSnap=()=>JSON.stringify([ed.holds,ed.starts,ed.top,ed.name,ed.isNew&&!ed.graded?0:ed.grade,[...ed.hts].sort(),[...ed.sts].sort(),...(ed.isNew?[]:[ed.tol,ed.target])]);
+const edDirty=()=>!!(ed&&!ed.saved&&ed.base!=null&&$('#edMain')&&(ed.img!==ed.img0||edSnap()!==ed.base));
+views.newroute.mount=()=>{ed={id:uid(),step:1,sub:'pick',starts:[],top:null,em:'start',hts:[],sts:[],holds:[],target:null,tol:.5,mode:'pick',name:'',grade:lastGrade||S.grades[0].id,img:null,isNew:true};ed.img0=null;ed.base=edSnap();edDraw()};
 views.edit=id=>slim('Edit route')+`<main id="edMain"></main>`;
-views.edit.mount=async id=>{const r=S.routes.find(z=>z.id===id);if(!r){location.hash='routes';return}const u=await DB.get('photo:'+id);
+views.edit.mount=async id=>{ed=null;const here=location.hash,r=S.routes.find(z=>z.id===id);if(!r){location.hash='routes';return}const u=await DB.get('photo:'+id),i=u&&await loadImg(u).catch(()=>null);if(location.hash!==here||!$('#edMain'))return;
   ed={id,step:1,sub:'add',starts:[...(r.starts||[])],top:r.top||null,em:'start',hts:[...(r.hts||[])],sts:[...(r.sts||[])],holds:JSON.parse(JSON.stringify(r.holds)),target:r.target||null,tol:r.tol??.5,mode:'edit',name:r.name||'',grade:r.grade,hex:r.hex,img:null,isNew:false};
-  if(u){const i=await loadImg(u);ed.img=scaledCanvas(i,i.naturalWidth,i.naturalHeight)}edDraw()};
+  if(i)ed.img=scaledCanvas(i,i.naturalWidth,i.naturalHeight);ed.img0=ed.img;ed.base=edSnap();edDraw()};
 function edDraw(){const m=$('#edMain');if(!m)return;
   if(!ed.img){$('#edStep').textContent='';m.innerHTML=`<div class="card" style="margin-top:16px"><label class="btn primary" style="width:100%;min-height:60px;font-size:18px;margin:0" for="fPhoto">Take or choose a photo</label><input type="file" id="fPhoto" accept="image/*" hidden>
     <label class="btn" style="width:100%;margin:10px 0 0" for="fVid">Pick a frame from a video</label><input type="file" id="fVid" accept="video/*" hidden>
@@ -960,7 +963,7 @@ function edFormMount(){const nm=$('#rName');if(!nm)return;nm.oninput=()=>ed.name
   $('#rSave').onclick=async()=>{if(ed.img&&!ed.holds.length){toast('Add at least one hold first.');return}
     const old=S.routes.find(z=>z.id===ed.id),rec={id:ed.id,name:ed.name.trim(),grade:ed.grade,hex:ed.hex||old?.hex||'#e8845a',starts:ed.starts,top:ed.top,hts:ed.hts,sts:ed.sts,holds:ed.holds,target:ed.target,tol:ed.tol,ar:ed.img?ed.img.height/ed.img.width:old?.ar||1.33,ts:old?.ts||Date.now()};
     if(ed.img){try{await DB.set('photo:'+ed.id,ed.img.toDataURL('image/jpeg',.82))}catch(e){}}
-    if(old)Object.assign(old,rec);else S.routes.push(rec);save();lastGrade=ed.grade;location.hash='route-'+ed.id;toast(ed.img&&(!ed.starts.length||!ed.top)?'Route saved. Tip: mark the start and top in step 3.':'Route saved')}}
+    if(old)Object.assign(old,rec);else S.routes.push(rec);save();lastGrade=ed.grade;ed.saved=true;location.hash='route-'+ed.id;toast(ed.img&&(!ed.starts.length||!ed.top)?'Route saved. Tip: mark the start and top in step 3.':'Route saved')}}
 
 /* ---------- progress / analytics ---------- */
 let period='week';
@@ -1019,26 +1022,40 @@ Traverse:['Traverse laps two grades below your max for 5 to 10 minutes, with rel
 Compression:['Squeeze between holds and keep body tension from hands through the hips.','Push-ups and planks, 3 x 10 and 3 x 30 s.'],
 Mantle:['Practise mantles on low boulders: high foot first, then push like a push-up.','Chair dips or push-ups, 3 x 8, plus ankle mobility.'],
 Coordination:['Technique games: flagging, drop knees and one new skill on each easy route.','Hip mobility: frog stretch and pigeon pose, 1 min each side.']};
-function skillsHtml(){const rows=[];[['hts',HOLDS,'Hold types'],['sts',STYLES,'Route styles']].forEach(([k,list])=>list.forEach(t=>{const cl=S.climbs.filter(c=>(c[k]||[]).includes(t));if(cl.length)rows.push({t,k,n:cl.length,s:cl.filter(c=>c.sent).length,hard:cl.filter(c=>c.feel==='Hard'||c.feel==='Brutal').length})}));
+function skillsHtml(){const rows=[];[['hts',HOLDS,'Hold types'],['sts',STYLES,'Route styles']].forEach(([k,list])=>list.forEach(t=>{const cl=S.climbs.filter(c=>(c[k]||[]).includes(t));if(cl.length)rows.push({t,k,n:cl.length,s:cl.filter(c=>c.sent).length})}));
   let h='';if(!rows.length)return['Needs hold types or route styles.','<p class="mute">Add hold types and route style when you log a climb (or on a route) and this will show what you climb well.</p>'];
-  rows.forEach(r=>r.score=r.s/r.n-0.1*r.hard/r.n);const ok=rows.filter(r=>r.n>=3),strong=[...ok].filter(r=>r.s/r.n>=.6).sort((a,b)=>b.score-a.score).slice(0,3),weak=[...ok].filter(r=>r.s/r.n<.75&&!strong.includes(r)).sort((a,b)=>a.score-b.score).slice(0,3);
-  h+=`<div class="card"><p class="mute small" style="margin-top:0">Share of climbs sent, from all your climbs. Faded rows need 3 or more climbs to count.</p>${[...rows].sort((a,b)=>b.n-a.n).map(r=>`<div class="sk ${r.n<3?'few':r.s/r.n<.5?'low':''}"><span>${esc(r.t)}</span><div class="track"><i style="width:${Math.round(r.s/r.n*100)}%"></i></div><b>${r.s}/${r.n}</b></div>`).join('')}</div>`;
+  /* measured against your own overall rate; few climbs are pulled towards it, so a lucky day doesn't count as a strength */
+  const all=S.climbs.filter(c=>c.sent).length/S.climbs.length,MIN=8;rows.forEach(r=>r.d=(r.s+10*all)/(r.n+10)-all);
+  const ok=rows.filter(r=>r.n>=MIN),strong=ok.filter(r=>r.d>=.1-1e-9).sort((a,b)=>b.d-a.d).slice(0,3),weak=ok.filter(r=>r.d<=-.1+1e-9).sort((a,b)=>a.d-b.d).slice(0,3),even='Fairly even across styles so far.';
+  h+=`<div class="card"><p class="mute small" style="margin-top:0">Share of climbs sent, from all your climbs. Faded rows have fewer than ${MIN} climbs, too few to compare.</p>${[...rows].sort((a,b)=>b.n-a.n).map(r=>`<div class="sk ${r.n<MIN?'few':r.s/r.n<.5?'low':''}"><span>${esc(r.t)}</span><div class="track"><i style="width:${Math.round(r.s/r.n*100)}%"></i></div><b>${r.s}/${r.n}</b></div>`).join('')}</div>`;
   h+=strong.length?`<div class="card"><h3>You climb these well</h3><p>${strong.map(r=>esc(r.t)).join(', ')}.</p></div>`:'';
   if(weak.length)h+=`<div class="card"><h3>Worth some practice</h3><p class="mute small">Not weaknesses, just where there is the most room to grow.</p>${weak.map(r=>`<div class="ex"><b>${esc(r.t)}</b> <span class="mute small">(${r.s} of ${r.n} sent)</span><details><summary>Ideas to try</summary><p class="small" style="margin:4px 0"><b>At the gym</b></p><ul class="small"><li>${esc(EX[r.t][0])}</li></ul><p class="small" style="margin:4px 0"><b>At home</b></p><ul class="small"><li>${esc(EX[r.t][1])}</li></ul></details></div>`).join('')}<p class="mute small">Warm up first, rest between sessions, and skip any finger training if you feel pain. This is general advice, not a coach or medical guidance.</p></div>`;
-  else if(ok.length)h+='<div class="card"><h3>Worth some practice</h3><p>Nothing stands out as weak yet.</p></div>';
-  return[strong.length||weak.length?[strong.length?`Going well: ${strong.map(r=>r.t).join(', ')}.`:'',weak.length?`To practise: ${weak.map(r=>r.t).join(', ')}.`:''].filter(Boolean).join(' '):'Needs 3 or more climbs of one type.',h]}
+  if(!strong.length&&!weak.length)h+=`<div class="card"><p>${even}</p></div>`;
+  return[strong.length||weak.length?[strong.length?`Going well: ${strong.map(r=>r.t).join(', ')}.`:'',weak.length?`To practise: ${weak.map(r=>r.t).join(', ')}.`:''].filter(Boolean).join(' '):even,h]}
+/* how often would chance alone give a gap this big? Shuffles which sessions sit on which side; the seed is fixed, so the answer never changes for the same diary */
+const SHUF=2000,permSeen=new Map();
+function shuffleP(a,b,seed){const v=[...a,...b],n=v.length,k=Math.min(a.length,b.length),tot=v.reduce((s,x)=>s+x,0),gap=s=>Math.abs(s/k-(tot-s)/(n-k)),sum=q=>q.reduce((s,x)=>s+x,0),mine=gap(sum(a.length<=b.length?a:b))-1e-9,r=rnd('shuffle'+seed);let hit=0;for(let i=0;i<20;i++)r();
+  for(let q=0;q<SHUF;q++){let s=0;for(let i=0;i<k;i++){const j=i+Math.floor(r()*(n-i)),t=v[i];v[i]=v[j];v[j]=t;s+=v[i]}if(gap(s)>=mine)hit++}return(hit+1)/(SHUF+1)}
+/* the shares are kept until the numbers behind them change */
+function chance(a,b,seed){const key=seed+'|'+a.join()+'|'+b.join();let v=permSeen.get(key);if(v==null){if(permSeen.size>60)permSeen.clear();permSeen.set(key,v=shuffleP(a,b,seed))}return v}
+/* worked out in a quiet moment, so Progress opens at once */
+let warmTm=0;const warmPatterns=()=>{clearTimeout(warmTm);warmTm=setTimeout(()=>{try{conditionsHtml()}catch(e){}},900)};
 /* fun and sends are compared separately, and only once both sides have enough sessions */
 const NEED=5,low=l=>/^\d/.test(l)?l:l.toLowerCase();
 function conditionsHtml(){const now=activeSession(),rows=S.sessions.filter(s=>s!==now&&(s.fun||sessClimbs(s.id).length)).map(s=>{const d=S.days[s.date]||{};return{fun:s.fun||null,sends:sessClimbs(s.id).filter(c=>c.sent).length,water:d.water>0?d.water*S.glass/1000:null,sleep:d.sleep??null,mood:d.mood||null,ate:d.ate||null}});
   const avg=(a,k)=>{const v=a.map(r=>r[k]).filter(x=>x!=null);return v.length>=NEED?v.reduce((s,x)=>s+x,0)/v.length:null};
   const tests=[['Water','water',v=>v>=1.5,'1.5 L or more','Less than 1.5 L'],['Sleep','sleep',v=>v>=7,'7 hours or more','Under 7 hours'],['Food','ate',v=>v==='yes','Ate well','So-so or not'],['Mood','mood',v=>v>=4,'Good mood','Lower mood']];
-  let h='<p class="mute small">Patterns from your own log, not rules.</p>',any=false,ready=false;const found=[];
-  tests.forEach(([nm,k,yes,ly,ln])=>{const on=rows.filter(r=>r[k]!=null),A=on.filter(r=>yes(r[k])),B=on.filter(r=>!yes(r[k]));if(!on.length)return;any=true;
-    if(A.length>=NEED&&B.length>=NEED)ready=true;const need=[[A,ly],[B,ln]].filter(([a])=>a.length<NEED).map(([a,l])=>`${NEED-a.length} more with “${low(l)}”`);
-    const line=(key,word,gap)=>{const a=avg(A,key),b=avg(B,key);if(a==null||b==null)return key==='fun'?`Rate the fun of at least ${NEED} sessions on each side to compare it.`:'';const d=a-b;if(Math.abs(d)>=gap(a,b))found.push(`${key==='fun'?(d>0?'More fun':'Less fun'):(d>0?'More sends':'Fewer sends')} with “${low(ly)}”.`);return Math.abs(d)<gap(a,b)?`${word}: about the same.`:`${word}: ${d>0?'higher':'lower'} with “${low(ly)}”.`};
+  const vals=(a,k)=>a.map(r=>r[k]).filter(x=>x!=null),cards=tests.map(([nm,k,yes,ly,ln])=>{const on=rows.filter(r=>r[k]!=null);return{nm,k,ly,ln,A:on.filter(r=>yes(r[k])),B:on.filter(r=>!yes(r[k]))}}).filter(c=>c.A.length+c.B.length);
+  /* a pattern is claimed only when chance is very unlikely to explain it, and stricter the more comparisons are made */
+  const cmps=[];cards.forEach(c=>{if(c.A.length<NEED||c.B.length<NEED)return;['sends','fun'].forEach(k=>{const a=vals(c.A,k),b=vals(c.B,k);if(a.length>=NEED&&b.length>=NEED)cmps.push(c[k]={up:avg(c.A,k)>avg(c.B,k),p:chance(a,b,c.k+k),k,c})})});
+  const found=cmps.filter(q=>q.p<.05/cmps.length).sort((a,b)=>a.p-b.p);
+  let h='<p class="mute small">Patterns from your own log, not rules.</p>';
+  cards.forEach(c=>{const{nm,ly,ln,A,B}=c,need=[[A,ly],[B,ln]].filter(([a])=>a.length<NEED).map(([a,l])=>`${NEED-a.length} more with “${low(l)}”`);
     const side=(a,l)=>`<div><span class="small">${l}</span>${need.length?'':`<b>${avg(a,'sends').toFixed(1)} sends</b>${avg(a,'fun')==null?'':`<span class="small">fun ${avg(a,'fun').toFixed(1)} of 5</span><br>`}`}<span class="mute small">${plural(a.length,'session')}</span></div>`;
-    h+=`<div class="card"><h3>${nm}</h3><div class="cmp">${side(A,ly)}${side(B,ln)}</div><p class="small">${need.length?`To compare, log ${need.join(' and ')}.`:`${line('sends','Sends',(a,b)=>Math.max(.5,Math.max(a,b)*.15))} ${line('fun','Fun',()=>.4)}`}</p></div>`});
-  if(!any)h+='<div class="empty card">Log water, sleep or mood on a few climbing days and your patterns will show up here.</div>';return[found[0]||(ready?'About the same so far.':'Needs a few more sessions to compare.'),h]}
+    const won=found.filter(q=>q.c===c).map(q=>`${q.k==='fun'?'Fun':'Sends'}: ${q.up?'higher':'lower'} with “${low(ly)}”.`),says=(won.length?won.join(' ')+(won.length<2&&c.sends&&c.fun?` ${c.sends.p<.05/cmps.length?'Fun':'Sends'}: no clear difference yet.`:''):'No clear difference yet.')+(c.fun?'':` Rate the fun of at least ${NEED} sessions on each side to compare it.`);
+    h+=`<div class="card"><h3>${nm}</h3><div class="cmp">${side(A,ly)}${side(B,ln)}</div><p class="small">${need.length?`To compare, log ${need.join(' and ')}.`:says}</p></div>`});
+  if(!cards.length)h+='<div class="empty card">Log water, sleep or mood on a few climbing days and your patterns will show up here.</div>';
+  const f=found[0];return[f?`${f.up?'More':f.k==='fun'?'Less':'Fewer'} ${f.k} with “${low(f.c.ly)}”.`:cmps.length?'No clear difference yet.':'Needs a few more sessions to compare.',h]}
 
 /* ---------- settings ---------- */
 function gradeSheet(i){const g=S.grades[i],isNew=!g,n=S.grades.length+(isNew?1:0),d={name:g?g.name:'',color:g?g.color:'#8a5cff',at:isNew?n-1:i},used=g&&(S.climbs.some(c=>c.grade===g.id)||S.routes.some(r=>r.grade===g.id));
@@ -1066,7 +1083,7 @@ views.settings=()=>mini('Settings','Everything stays on this phone.')+`<main>
   <div class="seg">${Object.entries(FITS).map(([k,v])=>`<button data-fit="${k}" class="${getFit()===k?'on':''}">${v}</button>`).join('')}</div>
   <details style="margin-top:8px"><summary>Screen details</summary><pre id="diag" class="small" style="white-space:pre-wrap;margin:0"></pre></details></div></details>
   <div class="row" style="margin-top:20px"><button class="danger" id="wipe">Erase everything</button></div>
-  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 29 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
+  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 30 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
 views.settings.mount=()=>{
   const mv=(i,j)=>{const g=S.grades.splice(i,1)[0];S.grades.splice(j,0,g);save();render()},box=$('#grs'),rows=$$('.grow',box);
   $$('[data-ge]').forEach(b=>b.onclick=()=>gradeSheet(+b.dataset.ge));$('#addG').onclick=()=>gradeSheet(-1);
@@ -1098,11 +1115,18 @@ function render(){resetScroll();clearInterval(ticker);anims.forEach(a=>a.run=fal
   histUpd=null;if(v!=='history')hideDet();dock(v==='today');const app=$('#app');app.innerHTML=views[v](arg);views[v].mount&&views[v].mount(arg);
   const tab={route:'routes',edit:'routes',newroute:'routes'}[v]||v;$$('#tabs a').forEach(a=>{const on=a.dataset.v===tab;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}
 let lastHash=location.hash;
-addEventListener('hashchange',async()=>{if(sheetDirty()){const to=location.hash;history.replaceState(null,'',lastHash||'#today');if(await leaveSheet())location.hash=to;return}const same=location.hash===lastHash;lastHash=location.hash;if(!same){histTop=null;histN=HPAGE;detSid=null;routeOpened=true;$('#app').scrollTop=0}render();const t=$('.toast.free');if(t)placeToast(t)});
+/* every page has its place in the phone's history, so "Keep editing" can step back to it from a tab, Cancel or a back swipe alike */
+let histAt=history.state?.i??0,leaving=false;history.replaceState({i:histAt},'');
+const histHere=()=>{const i=history.state?.i;if(i!=null)return i;history.replaceState({i:histAt+1},'');return histAt+1};
+addEventListener('hashchange',async()=>{const at=histHere();if(leaving){if(at===histAt&&askClose)askClose(false);return}
+  if(at===histAt&&location.hash===lastHash&&(sheetDirty()||edDirty()))return;
+  if(sheetDirty()||edDirty()){leaving=true;const go=sheetDirty()?await leaveSheet():await ask(ed.isNew?'Discard this route?':'Discard changes?','Discard','Keep editing');leaving=false;
+    if(!go){const d=histAt-histHere();if(d)history.go(d);return}}
+  histAt=histHere();const same=location.hash===lastHash;lastHash=location.hash;if(!same){histTop=null;histN=HPAGE;detSid=null;routeOpened=true;$('#app').scrollTop=0}render();const t=$('.toast.free');if(t)placeToast(t)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('.sheet-bg')&&!location.hash.startsWith('#newroute')&&!location.hash.startsWith('#edit-'))render()});
 
 (async()=>{applyFit();await DB.open();const s=await DB.get('state');if(s&&s.v){S=dropCycle(Object.assign(fresh(),s));save()}
-  if(!DB.db)setTimeout(()=>toast('Storage is not available here, so nothing will be kept after closing.',5000),800);routeOpened=true;render();drawFonts().then(redrawRoutes,()=>{})})();
+  if(!DB.db)setTimeout(()=>toast('Storage is not available here, so nothing will be kept after closing.',5000),800);routeOpened=true;render();warmPatterns();drawFonts().then(redrawRoutes,()=>{})})();
 try{if('serviceWorker'in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 window.__bd={get S(){return S},render,detectHolds,drawRoute};
 }
