@@ -14,23 +14,30 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=National+Park:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/title.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/notes.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/text-bold.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* three kinds of lettering: Sketch for page and pop-up titles, Notes for numbers, section names and the logo, Figtree for the rest */
+@font-face{font-family:Sketch;src:url(fonts/title.woff2) format("woff2");font-display:block}
+@font-face{font-family:Notes;src:url(fonts/notes.woff2) format("woff2");size-adjust:114%;font-display:block}
+@font-face{font-family:Figtree;src:url(fonts/text.woff2) format("woff2");font-weight:100 500;font-display:block}
+@font-face{font-family:Figtree;src:url(fonts/text-bold.woff2) format("woff2");font-weight:501 900;font-display:block}
 :root{color-scheme:light dark;--bg:light-dark(#eaf2f5,#222d3c);--card:light-dark(#d9e7ed,#2d3b50);--line:light-dark(#a9c2cd,#516682);--ink:light-dark(#19343f,#f0f4f8);--mute:light-dark(#456270,#b4c3d3);--brand:light-dark(#205a70,#ffb08a);--brand-ink:light-dark(#ffffff,#26303f);--send:light-dark(#1f6b4b,#7fd6a8);--wall:var(--rock);--r:14px;
 --rock:light-dark(#cfe0e7,#33445a);--shade:light-dark(#b3cdd8,#29384b);--lite:light-dark(#e4eff3,#40546d);--ln:light-dark(#5e8597,#8199b4);--cont:light-dark(#b9d1da,#40546d);--acc:light-dark(#d64a36,#ffb08a);--bkedge:light-dark(#24262a,#9fb2c6);--bar:light-dark(#2b5f73,#182130);--danger:light-dark(#b5301e,#ff9c8c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);position:relative;font:16px/1.45 "National Park",system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;height:100%;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);position:relative;font:16px/1.45 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;height:100%;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
 html{height:100%;overflow:hidden;background:var(--bg)}
 /* the phone clock is always white in the Home Screen app, so it gets a deep strip to sit on */
 body::before{content:"";flex:none;height:env(safe-area-inset-top);background:var(--bar)}
 #app{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:24px;position:relative}
 h1,h2,h3{line-height:1.08;margin:0}
 h1{font-size:clamp(30px,8vw,42px);font-weight:600;letter-spacing:0}
-h2{font-size:21px;font-weight:600;letter-spacing:-.015em;margin:28px 0 10px}
-h3{font-size:17px;font-weight:600}
+h2{font-size:22px;font-weight:600;letter-spacing:-.015em;margin:28px 0 10px}
+h3{font-size:18px;font-weight:600}
 p{margin:.4em 0}
 .mute{color:var(--mute)}
 .small{font-size:14px}
@@ -46,13 +53,13 @@ button,.btn{font:inherit;font-weight:500;border:0;border-radius:14px;min-height:
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 button.primary,.btn.primary{background:var(--brand);color:var(--brand-ink)}
 button.dark{background:var(--ink);color:var(--bg)}
-button.big{min-height:60px;font-size:19px;width:100%;border-radius:18px}
+button.big{min-height:60px;font-size:18px;width:100%;border-radius:18px}
 button.ghost{background:transparent;border:2px solid var(--line)}
 button.danger{background:transparent;color:var(--danger);border:2px solid color-mix(in srgb,var(--danger) 45%,transparent)}
 button.on{background:var(--ink);color:var(--bg)}
 input,select,textarea{font:inherit;font-size:16px;width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px}
 textarea{min-height:70px;resize:vertical}
-label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+label{display:block;font-weight:600;font-size:16px;margin:14px 0 6px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .row>*{flex:1 1 0}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -63,7 +70,7 @@ label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
 .fig{background:var(--card);border-radius:16px;padding:12px 14px}
 .fig b{display:block;font-size:32px;font-weight:500;line-height:1.1}
 .fig span{font-size:14px;color:var(--mute)}
-.fig em{display:block;font-style:normal;font-size:13px;color:var(--send);font-weight:600}
+.fig em{display:block;font-style:normal;font-size:14px;color:var(--send);font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 12px 6px 8px;background:var(--bg);border:2px solid var(--line);font-size:14px;font-weight:600;min-height:36px}
 .dot{width:20px;height:20px;border-radius:46% 54% 58% 42%/54% 44% 56% 46%;flex:none;border:1.5px solid color-mix(in srgb,var(--ln) 70%,transparent);box-shadow:inset -4px -5px 0 #1b243026;display:inline-block}
@@ -72,13 +79,13 @@ label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
 .gradepick button.on{border-color:var(--ink);background:var(--card);color:var(--ink)}
 .gradepick svg{width:40px;height:40px}
 .seg{display:flex;background:var(--card);border-radius:14px;padding:4px;gap:4px}
-.seg button{flex:1;min-height:40px;background:transparent;border-radius:10px;padding:6px 8px;font-size:15px}
+.seg button{flex:1;min-height:40px;background:transparent;border-radius:10px;padding:6px 8px;font-size:16px}
 .seg button.on{background:var(--ink);color:var(--bg)}
 .stepper{display:flex;align-items:center;gap:10px}
-.stepper button{width:52px;height:52px;font-size:26px;padding:0;border-radius:50%}
-.stepper output{font-size:30px;font-weight:600;min-width:2.2ch;text-align:center}
+.stepper button{width:52px;height:52px;font-size:28px;padding:0;border-radius:50%}
+.stepper output{font-size:32px;font-weight:600;min-width:2.2ch;text-align:center}
 nav.tabs{position:relative;flex:none;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
-nav.tabs a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600;padding:4px 0;min-height:52px;border-radius:12px}
+nav.tabs a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mute);text-decoration:none;font-size:14px;font-weight:600;padding:4px 0;min-height:52px;border-radius:12px}
 nav.tabs a svg{width:26px;height:26px}
 nav.tabs a.on{color:var(--ink)}nav.tabs a.on svg{stroke-width:2.8}
 .sheet-bg{position:fixed;inset:0;background:#0008;z-index:40;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
@@ -87,7 +94,7 @@ nav.tabs a.on{color:var(--ink)}nav.tabs a.on svg{stroke-width:2.8}
 .sheet h2{margin-top:4px}
 .sheet .actions{display:flex;gap:10px;margin-top:20px;position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));background:var(--bg);padding:10px 0}
 .sheet .actions>*{flex:1}
-.tp{display:flex;flex-wrap:wrap;gap:8px}.tp button{min-height:40px;padding:6px 14px;border-radius:999px;font-size:15px;background:var(--card);border:2px solid transparent}.tp button.on{background:var(--ink);color:var(--bg)}
+.tp{display:flex;flex-wrap:wrap;gap:8px}.tp button{min-height:40px;padding:6px 14px;border-radius:999px;font-size:16px;background:var(--card);border:2px solid transparent}.tp button.on{background:var(--ink);color:var(--bg)}
 .sk{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px;margin:6px 0}.sk .track{height:20px;background:var(--bg);border-radius:8px;overflow:hidden}.sk .track i{display:block;height:100%;background:var(--send)}.sk.low .track i{background:#d98a4e}.sk.few{opacity:.55}
 .ex{border-top:1px solid var(--line);padding:10px 0}.ex ul{margin:4px 0 8px;padding-left:20px}.ex li{margin:3px 0}
 .steps{display:flex;gap:6px;margin:16px 0 8px}.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--brand)}
@@ -97,7 +104,7 @@ nav.tabs a.on{color:var(--ink)}nav.tabs a.on svg{stroke-width:2.8}
 .bro .fists{display:flex;gap:0;animation:broHit .35s ease .42s}
 .bro .f{font-size:64px;line-height:1;display:inline-block}
 .bro .fl{animation:broL .45s cubic-bezier(.3,1.5,.5,1) both}.bro .fr{margin-left:-8px;animation:broR .45s cubic-bezier(.3,1.5,.5,1) both}
-.bro b{font-weight:600;font-size:20px;margin-top:6px;letter-spacing:-.01em;animation:broT .3s ease .45s both}
+.bro b{font-weight:600;font-size:22px;margin-top:6px;letter-spacing:-.01em;animation:broT .3s ease .45s both}
 @keyframes broPop{0%{opacity:0;transform:scale(.85)}10%{opacity:1;transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:scale(.96)}}
 @keyframes broL{from{transform:translateX(-70px) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes broR{from{transform:translateX(70px) rotate(12deg);opacity:0}to{transform:none;opacity:1}}
@@ -131,38 +138,38 @@ nav.tabs a.on{color:var(--ink)}nav.tabs a.on svg{stroke-width:2.8}
 .swatches button.on{border-color:var(--ink);outline:2px solid var(--bg);outline-offset:-5px}
 .empty{text-align:center;padding:34px 16px;color:var(--mute)}
 .moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.moods button{padding:6px 2px;font-size:13px;flex-direction:column;gap:2px;min-height:58px}
-.moods button b{font-size:20px}
+.moods button{padding:6px 2px;font-size:14px;flex-direction:column;gap:2px;min-height:58px}
+.moods button b{font-size:22px}
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0 16px}
 .cmp div{background:var(--bg);border-radius:12px;padding:10px}
 .cmp div.win{outline:2px solid var(--send)}
 .cmp b{font-size:22px;display:block}
-.pill{display:inline-block;background:var(--brand);color:var(--brand-ink);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+.pill{display:inline-block;background:var(--brand);color:var(--brand-ink);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:600}
 .guess{padding:10px 14px;background:var(--card);border-radius:12px;font-size:14px}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:70}
 .flexsp{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{min-height:36px;padding:0 14px;border-radius:999px;font-size:14px;background:var(--card);border:1px solid var(--line)}.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.rpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;max-height:330px;overflow-y:auto;padding:2px}.rpick button{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px;border-radius:14px;background:var(--card);border:2px solid transparent;text-align:left;min-height:0;font-weight:500}.rpick button.on{background:var(--card);color:var(--ink);border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 25%,transparent)}.rpick canvas{width:100%;border-radius:9px;display:block;background:var(--wall);aspect-ratio:3/4;object-fit:cover}.rpick span{display:flex;align-items:center;gap:5px;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rpick em{font-style:normal;font-size:11px;color:var(--mute)}
+.rpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;max-height:330px;overflow-y:auto;padding:2px}.rpick button{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px;border-radius:14px;background:var(--card);border:2px solid transparent;text-align:left;min-height:0;font-weight:500}.rpick button.on{background:var(--card);color:var(--ink);border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 25%,transparent)}.rpick canvas{width:100%;border-radius:9px;display:block;background:var(--wall);aspect-ratio:3/4;object-fit:cover}.rpick span{display:flex;align-items:center;gap:5px;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rpick em{font-style:normal;font-size:12px;color:var(--mute)}
 .setlogo{width:52px;height:52px}
 /* two-tap logging */
 #dock{flex:none;padding:6px 8px 8px;border-top:1px solid var(--line);background:var(--bg);position:relative;z-index:19}#dock[hidden]{display:none}
-#dock .dh{display:flex;justify-content:space-between;align-items:center;font-weight:600;padding:0 6px;max-width:720px;margin:auto}#dock .dh button{background:none;padding:0 4px;text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:15px}
+#dock .dh{display:flex;justify-content:space-between;align-items:center;font-weight:600;padding:0 6px;max-width:720px;margin:auto}#dock .dh button{background:none;padding:0 4px;text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:16px}
 #dock .rack{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(46px,1fr);overflow-x:auto;max-width:720px;margin:auto}
-#dock .rack button{background:none;flex-direction:column;gap:1px;padding:2px 0;min-height:74px;font-size:13px;font-weight:600;border-radius:12px;touch-action:manipulation}#dock .rack svg{width:48px;height:48px}#dock .rack span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dock .rack button:active svg{transform:scale(.9)}
-#dock .res{display:grid;grid-template-columns:52px 1fr 1fr 1fr;gap:8px;max-width:720px;margin:auto}#dock .res button{flex-direction:column;gap:3px;min-height:74px;padding:4px;font-weight:700;font-size:18px;line-height:1.1;touch-action:manipulation}#dock .res small{font-weight:500;font-size:13px}
+#dock .rack button{background:none;flex-direction:column;gap:1px;padding:2px 0;min-height:74px;font-size:14px;font-weight:600;border-radius:12px;touch-action:manipulation}#dock .rack svg{width:48px;height:48px}#dock .rack span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dock .rack button:active svg{transform:scale(.9)}
+#dock .res{display:grid;grid-template-columns:52px 1fr 1fr 1fr;gap:8px;max-width:720px;margin:auto}#dock .res button{flex-direction:column;gap:3px;min-height:74px;padding:4px;font-weight:700;font-size:18px;line-height:1.1;touch-action:manipulation}#dock .res small{font-weight:500;font-size:14px}
 .hasdock{--up:204px}
-.logged{position:absolute;left:12px;right:12px;bottom:calc(196px + env(safe-area-inset-bottom));max-width:480px;margin:auto;z-index:22;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 8px 4px 16px;font-weight:600;line-height:1.3}.logged .r{display:flex;align-items:center;gap:2px}.logged button{background:none;color:inherit;padding:0 10px}.logged .r u{margin-left:auto;text-decoration:none}.logged .sq{font-size:24px;width:44px;padding:0}.logged .tx{text-decoration:underline;text-underline-offset:3px}
+.logged{position:absolute;left:12px;right:12px;bottom:calc(196px + env(safe-area-inset-bottom));max-width:480px;margin:auto;z-index:22;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 8px 4px 16px;font-weight:600;line-height:1.3}.logged .r{display:flex;align-items:center;gap:2px}.logged button{background:none;color:inherit;padding:0 10px}.logged .r u{margin-left:auto;text-decoration:none}.logged .sq{font-size:22px;width:44px;padding:0}.logged .tx{text-decoration:underline;text-underline-offset:3px}
 /* history as a wall */
-.htop{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.htop h1{font-size:30px}
-.hadd{flex:none;margin-left:auto;min-height:44px;padding:8px 14px;font-size:15px}.htop:has(.hadd){align-items:center}.rockw{position:relative;overflow:hidden;max-width:720px;margin:0 auto -24px}.rockw .ln,.rockw .lay,.rockw .rev{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}.rockw .lay,.rockw .rev{width:100%}.rockw .rev{overflow:hidden}
+.htop{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.htop h1{font-size:32px}
+.hadd{flex:none;margin-left:auto;min-height:44px;padding:8px 14px;font-size:16px}.htop:has(.hadd){align-items:center}.rockw{position:relative;overflow:hidden;max-width:720px;margin:0 auto -24px}.rockw .ln,.rockw .lay,.rockw .rev{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}.rockw .lay,.rockw .rev{width:100%}.rockw .rev{overflow:hidden}
 .rockw .tip{position:absolute;left:0;top:0;width:0;height:0;z-index:3;pointer-events:none}.rockw .tip svg{position:absolute;left:-24px;top:-24px;width:48px;height:48px}
 .stop{position:absolute;left:0;width:100%;height:120px;min-height:0;padding:0;background:none;display:block;z-index:2;text-align:left;font-weight:500}.stop .hs{position:absolute;width:62px;height:62px;top:29px;transition:transform .45s cubic-bezier(.3,1.8,.5,1);transform:scale(.8)}button.stop.on{background:none;color:var(--ink)}.stop.on .hs{transform:none}.stop .hs svg{width:100%;height:100%;display:block}
 .stop .lb{position:absolute;top:50%;transform:translateY(-50%);padding:6px 10px;border-radius:10px;background:var(--rock)}.ht{font-weight:700;font-size:18px;display:inline-block;transform-origin:0 0;line-height:1.15}.stop small{display:block;font-size:14px;line-height:1.25}
 .holdsvg{overflow:visible}
 #det{position:absolute;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column}#det[hidden]{display:none}#det::before{content:"";flex:none;height:env(safe-area-inset-top);background:var(--bar)}
-#det .body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 16px}#det .body>*{max-width:688px;margin-left:auto;margin-right:auto}#det .dhold{width:96px;height:96px;transform-origin:0 0;position:relative;z-index:1}#det .dhold svg{width:100%;height:100%;display:block}#det .dt{font-size:34px;font-weight:600;line-height:1.05;display:inline-block;transform-origin:0 0;margin:12px 0 2px;position:relative;z-index:1}
+#det .body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 16px}#det .body>*{max-width:688px;margin-left:auto;margin-right:auto}#det .dhold{width:96px;height:96px;transform-origin:0 0;position:relative;z-index:1}#det .dhold svg{width:100%;height:100%;display:block}#det .dt{font-size:32px;font-weight:600;line-height:1.05;display:inline-block;transform-origin:0 0;margin:12px 0 2px;position:relative;z-index:1}
 #det .foot{flex:none;border-top:1px solid var(--line);padding:10px 16px calc(12px + env(safe-area-inset-bottom))}#det .foot button{width:100%;max-width:688px;margin:auto;display:flex;min-height:56px;font-weight:700;font-size:18px}
 .shareimg{display:block;width:min(62%,260px);margin:14px auto 4px;border-radius:14px;box-shadow:0 8px 24px #0003}
 /* hand-drawn look: things to press and lines are pencil (see pencil() in the script), things to read have no box */
@@ -181,6 +188,11 @@ input[type=color]{border-color:transparent;border-radius:0;background:none}
 .steps i{border-radius:2px 5px 3px 6px/3px 2px 4px 2px}.steps i:nth-child(even){transform:rotate(-1deg)}.swatches button{border-radius:46% 54% 58% 42%/54% 44% 56% 46%}
 .stop .lb{background:none;border-radius:0;text-shadow:0 0 3px var(--rock),0 0 3px var(--rock),0 0 6px var(--rock),0 0 6px var(--rock)}
 .stepper button{border-radius:0}.rpick{padding:4px}
+/* lettering */
+h2,h3,.timer,.fig b,.brand span,.brand em,.ht,.stepper output{font-family:Notes,Figtree,sans-serif;font-weight:400;letter-spacing:0}
+h1,.sheet>h2:first-of-type,.firstc h2,#det .dt{font-family:Sketch,Notes,sans-serif;font-weight:400;letter-spacing:0}
+h1{font-size:40px;text-wrap:balance;overflow-wrap:break-word}header.top h1{max-width:74%}.htop h1{flex:none;font-size:36px}h2{font-size:28px}h3{font-size:22px}.sheet>h2:first-of-type,.firstc h2,#det .dt{font-size:36px}
+.fig b{font-size:36px}.timer{font-size:58px}.brand span{font-size:19px}.brand em{font-size:10px;letter-spacing:.34em}.ht{font-size:22px}
 </style>
 </head>
 <body>
@@ -316,8 +328,10 @@ const LOGO2={b:'M8 4H22V34Q30 26 50 25L48 40L52 52L47 66L51 78L49 91H22Q8 90 8 7
   h:[[30,61,8,'#ffd21f','#dcb522','#b8992a'],[73,49,8,'#1f6fe0','#1e63c4','#1e569f'],[70,74,6.5,'#22a447','#219040','#207a3b']]};
 const logoHold=([x,y,r])=>smooth([[-1,-.35],[-.35,-.95],[.55,-.85],[1,-.1],[.6,.75],[-.3,.9],[-.95,.4]].map(([a,b])=>[x+a*r,y+b*r]),true);
 function logoMark(cls=''){const L=LOGO2;return `<svg class="${cls}" viewBox="4 0 96 96" aria-hidden="true"><path d="${L.b}" fill="var(--lite)"/><path d="${L.bs}" fill="var(--rock)"/><path d="${L.d}" fill="light-dark(#8db5c5,#6d89a8)"/><path d="${L.ds}" fill="light-dark(#74a0b2,#5a7592)"/><path d="${L.b}${L.d}" fill="none" stroke="light-dark(#2f6277,#b9cbdd)" stroke-width="3" stroke-linejoin="round"/>${L.h.map(h=>`<path d="${logoHold(h)}" fill="${h[3]}" stroke="${h[5]}" stroke-width="1.6"/>`).join('')}</svg>`}
+/* lettering inside pictures: 900 is Sketch, 700 is Notes, lighter is Figtree */
+const drawFont=(w,px)=>`${w<700?w:400} ${px}px ${w>800?'Sketch':w>600?'Notes':'Figtree'}, Figtree, sans-serif`,drawFonts=()=>Promise.all([400,600,700,900].map(w=>document.fonts.load(drawFont(w,20))));
 /* the same logo on a canvas: mark plus "boulder / DIARY", centred at cx, standing on base, h tall */
-function drawLogo(x,p,cx,base,h){const F=(w,px)=>`${w} ${px}px "National Park", system-ui, sans-serif`,k=h/92,L=LOGO2;x.save();x.textAlign='left';x.font=F(700,h*.6);const tw=x.measureText('boulder').width,gap=h*.28,l=cx-(96*k+gap+tw)/2;
+function drawLogo(x,p,cx,base,h){const F=drawFont,k=h/92,L=LOGO2;x.save();x.textAlign='left';x.font=F(700,h*.6);const tw=x.measureText('boulder').width,gap=h*.28,l=cx-(96*k+gap+tw)/2;
   x.save();x.translate(l-4*k,base-h);x.scale(k,k);const f=(d,c)=>{x.fillStyle=c;x.fill(new Path2D(d))},st=(d,c,w)=>{x.strokeStyle=c;x.lineWidth=w;x.stroke(new Path2D(d))};f(L.b,p.lite);f(L.bs,p.rock);f(L.d,'#8db5c5');f(L.ds,'#74a0b2');st(L.b,'#2f6277',3.4);st(L.d,'#2f6277',3.4);L.h.forEach(q=>{f(logoHold(q),q[3]);st(logoHold(q),q[5],1.6)});x.restore();
   x.fillStyle=p.ink;x.fillText('boulder',l+96*k+gap,base-h*.42);x.font=F(600,h*.28);x.fillStyle=p.mute;const ls=(tw-x.measureText('DIARY').width)/4*.8;let q=l+96*k+gap+.5;for(const c of 'DIARY'){x.fillText(c,q,base-h*.07);q+=x.measureText(c).width+ls}x.restore()}
 
@@ -540,8 +554,8 @@ const pencil=(()=>{
 /* ---------- share picture: 1080x1920 story card, drawn on a canvas ---------- */
 async function shareCanvas(s){
   const W=270,H=480,K=4,cv=document.createElement('canvas');cv.width=W*K;cv.height=H*K;const x=cv.getContext('2d');x.scale(K,K);
-  try{await Promise.all(['500','600','700'].map(w=>document.fonts.load(w+' 20px "National Park"')))}catch(e){}
-  const F=(w,px)=>`${w} ${px}px "National Park", system-ui, sans-serif`;
+  try{await drawFonts()}catch(e){}
+  const F=drawFont;
   const cl=sessClimbs(s.id),sent=cl.filter(c=>c.sent),tries=cl.reduce((a,c)=>a+(+c.att||1),0),flashes=sent.filter(c=>(+c.att||1)===1).length;
   const dur=mins(s.start,s.end||hm(new Date()));
   /* highlight of the day, gentle and true */
@@ -572,7 +586,7 @@ async function shareCanvas(s){
   const hardest=[...new Set(sent.map(c=>c.grade))].sort((a,b)=>gi(a)-gi(b)).slice(-3);
   hardest.forEach((id,i)=>{const col=hex(G(id).color),t=holdTones(col),b=new Path2D(holdShape('d'+i)),[a,q]=[[208,142],[225,112],[240,82]][i];x.save();x.translate(a-8.5,q-8.5);x.scale(.17,.17);x.fillStyle=col;x.fill(b);x.save();x.clip(b);x.translate(16,20);x.fillStyle=t.shade;x.fill(b);x.restore();x.strokeStyle=t.light?p.ln:t.dark?'#24262a':t.edge;x.lineWidth=3;x.stroke(b);x.restore()});x.restore();
   /* headline, shrunk or wrapped so it never climbs onto the crag */
-  T(dateTxt,18,84,500,11.5,p.mute);let hs=30;x.font=F(700,hs);while(x.measureText(head).width>182&&hs>18){hs--;x.font=F(700,hs)}T(head,18,113,700,hs,p.ink);
+  T(dateTxt,18,84,500,11.5,p.mute);let hs=30;x.font=F(900,hs);while(x.measureText(head).width>182&&hs>18){hs--;x.font=F(900,hs)}T(head,18,113,900,hs,p.ink);
   let px=14,ls;for(;;px-=.5){x.font=F(500,px);ls=[''];sub.split(' ').forEach(w=>{const l=ls[ls.length-1],n=l?l+' '+w:w;if(l&&(x.measureText(n).width>152||/[.:]$/.test(l)))ls.push(w);else ls[ls.length-1]=n});if(ls.length<3||px<=11)break}ls.slice(0,2).forEach((l,i)=>T(l,18,133+i*16,500,px,p.ink,'left',165));
   /* one rock layer per grade, easiest on top, thicker with more tops; a grade that is only a project is outlined */
   const by={};cl.forEach(c=>{by[c.grade]=by[c.grade]||{t:0,p:0};c.sent?by[c.grade].t++:by[c.grade].p++});
@@ -751,7 +765,7 @@ function drawRoute(cv,route){const W=cv.width,H=cv.height,x=cv.getContext('2d'),
     const lw=Math.max(1.2*sc,Math.min(2.4*sc,q*.09));x.strokeStyle=edge;x.lineWidth=lw;shp();x.stroke();x.globalAlpha=.55;x.lineWidth=lw*.5;shp((j()-.5)*q*.07,(j()-.5)*q*.07,1.035);x.stroke();x.globalAlpha=1;
     if(q>9*sc){const b=Math.min(q*.13,4*sc);x.lineWidth=Math.max(.9*sc,b*.35);x.beginPath();x.arc(px-q*.08,py-q*.08,b,0,7);x.stroke()}});
   const ring=(px,py,q,c,id)=>{const j=rnd('ring'+id);x.strokeStyle=c;x.setLineDash([7*sc,5*sc]);x.lineWidth=2.6*sc;x.stroke(new Path2D(smooth(Array.from({length:10},(_,i)=>{const a=i/10*6.283,z=q+(6+j()*3)*sc;return[px+Math.cos(a)*z,py+Math.sin(a)*z]}),true)));x.setLineDash([])};
-  const tag=(t,px,py,c)=>{x.font=`700 ${13*sc}px "National Park",system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';const w=x.measureText(t).width/2+3*sc;px=clamp(px,w,W-w);x.lineWidth=5*sc;x.strokeStyle=p.rock;x.strokeText(t,px,py);x.fillStyle=c;x.fillText(t,px,py)};
+  const tag=(t,px,py,c)=>{x.font=drawFont(700,14*sc);x.textAlign='center';x.textBaseline='middle';const w=x.measureText(t).width/2+3*sc;px=clamp(px,w,W-w);x.lineWidth=5*sc;x.strokeStyle=p.rock;x.strokeText(t,px,py);x.fillStyle=c;x.fillText(t,px,py)};
   pts.forEach(({h,px,py,r:q})=>{const isS=starts.includes(h.id),isT=route.top===h.id;if(!isS&&!isT)return;ring(px,py,q,isS?p.start:p.top,h.id);
     if(isS)tag('START',px,Math.min(H-10*sc,py+q+20*sc),p.start);else tag('TOP',px,Math.max(11*sc,py-q-19*sc),p.top)})}
 /* the drawings follow the phone when it switches between light and dark */
@@ -847,7 +861,7 @@ function mergeHolds(a,b,ar){const A=ed.holds.find(h=>h.id===a),B=ed.holds.find(h
   ed.starts=ed.starts.filter(z=>z!==a&&z!==b);if(wasS)ed.starts.push(nh.id);if(wasT)ed.top=nh.id}
 function edPaint(){const cv=$('#edCv'),c=cv.getContext('2d');c.drawImage(ed.img,0,0);const W=cv.width,H=cv.height;
   const lw=Math.max(2,W/300),fs=Math.max(14,W/26);ed.holds.forEach(h=>{const R0=Math.max(ext(h)*W,8),S0=ed.starts.includes(h.id),T0=ed.top===h.id;if(h.poly)blob(c,h.x*W,h.y*H,0,null,h.poly,W);else{c.beginPath();c.arc(h.x*W,h.y*H,R0,0,7)}c.lineWidth=Math.max(3,W/180);c.strokeStyle='#000';c.stroke();c.lineWidth=lw;c.strokeStyle=h.id===ed.joinA?'#ffd166':'#fff';if(h.id===ed.joinA)c.lineWidth=lw*2.5;c.stroke();
-    if(S0||T0){const cc=S0?'#8fe0b8':'#ffc48a';c.beginPath();c.arc(h.x*W,h.y*H,R0+lw*3,0,7);c.lineWidth=lw*2.2;c.strokeStyle=cc;c.stroke();c.font=`700 ${fs}px "National Park",sans-serif`;c.textAlign='center';const ty=S0?h.y*H+R0+fs*1.4:h.y*H-R0-fs*.6;c.lineWidth=lw*2.5;c.strokeStyle='#000';c.strokeText(S0?'START':'TOP',h.x*W,ty);c.fillStyle=cc;c.fillText(S0?'START':'TOP',h.x*W,ty)}})}
+    if(S0||T0){const cc=S0?'#8fe0b8':'#ffc48a';c.beginPath();c.arc(h.x*W,h.y*H,R0+lw*3,0,7);c.lineWidth=lw*2.2;c.strokeStyle=cc;c.stroke();c.font=drawFont(700,fs);c.textAlign='center';const ty=S0?h.y*H+R0+fs*1.4:h.y*H-R0-fs*.6;c.lineWidth=lw*2.5;c.strokeStyle='#000';c.strokeText(S0?'START':'TOP',h.x*W,ty);c.fillStyle=cc;c.fillText(S0?'START':'TOP',h.x*W,ty)}})}
 function edForm(){return `<h2>Details</h2><label for="rName">Name</label><input id="rName" value="${esc(ed.name)}" placeholder="e.g. Blue overhang by the window">
   <label>Grade</label><div class="gradepick">${S.grades.map(g=>`<button data-rg="${esc(g.id)}" class="${g.id===ed.grade?'on':''}">${gHold(g)}${esc(g.name)}</button>`).join('')}</div>
   <label>Hold types</label>${tagPick('rh',HOLDS,ed.hts)}<label>Route style</label>${tagPick('rs',STYLES,ed.sts)}
@@ -885,7 +899,7 @@ views.stats=()=>{const[a,b,pa,pb]=range(period),inR=(x,lo,hi)=>x.date>=lo&&x.dat
     h+=`<h2>Progress over 10 weeks</h2><div class="card"><div class="heat" style="grid-template-columns:64px repeat(10,minmax(0,1fr))">`;
     [...S.grades].reverse().forEach(g=>{h+=`<span class="row" style="gap:4px;flex-wrap:nowrap">${dot(g.color,'style="width:14px;height:14px;background:'+esc(g.color)+'"')}<span style="overflow:hidden;text-overflow:ellipsis">${esc(g.name)}</span></span>`;
       wks.forEach(wk=>{const n=S.climbs.filter(c=>c.sent&&c.grade===g.id&&c.date>=wk&&c.date<addDays(wk,7)).length;h+=`<span class="c" style="${n?`background:${esc(g.color)};color:${isLight(g.color)?'#111':'#fff'}`:''}" title="${n} sends">${n||''}</span>`})});
-    h+=`<span></span>${wks.map((wk,i)=>`<span class="mute" style="text-align:center;font-size:11px">${i%2?'':esc(fmtShort(wk).replace(/\s.*/,''))}</span>`).join('')}</div><p class="mute small">Each square is a week. Numbers are sends at that grade. Watch colour creep up the ladder.</p></div>`}
+    h+=`<span></span>${wks.map((wk,i)=>`<span class="mute" style="text-align:center;font-size:12px">${i%2?'':esc(fmtShort(wk).replace(/\s.*/,''))}</span>`).join('')}</div><p class="mute small">Each square is a week. Numbers are sends at that grade. Watch colour creep up the ladder.</p></div>`}
   h+=bests()+skillsHtml()+conditionsHtml()+'</main>';return h};
 views.stats.mount=()=>$$('[data-per]').forEach(b=>b.onclick=()=>{period=b.dataset.per;render()});
 function isLight(hex){const n=parseInt(hex.slice(1),16);return((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>150}
@@ -947,7 +961,7 @@ views.settings=()=>header('Settings','Everything stays on this phone.')+`<main>
   <div class="seg">${Object.entries(FITS).map(([k,v])=>`<button data-fit="${k}" class="${getFit()===k?'on':''}">${v}</button>`).join('')}</div>
   <details style="margin-top:8px"><summary>Screen details</summary><pre id="diag" class="small" style="white-space:pre-wrap;margin:0"></pre></details></div>
   <div class="row" style="margin-top:20px"><button class="danger" id="wipe">Erase everything</button></div>
-  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 25 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
+  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 26 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
 views.settings.mount=()=>{
   $$('[data-gn]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gn].name=e.value.trim()||'Grade';save()});
   $$('[data-gc]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gc].color=e.value;save()});
@@ -984,7 +998,7 @@ addEventListener('hashchange',()=>{const same=location.hash===lastHash;lastHash=
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('.sheet-bg')&&!location.hash.startsWith('#newroute')&&!location.hash.startsWith('#edit-'))render()});
 
 (async()=>{applyFit();await DB.open();const s=await DB.get('state');if(s&&s.v){S=dropCycle(Object.assign(fresh(),s));save()}
-  if(!DB.db)setTimeout(()=>toast('Storage is not available here, so nothing will be kept after closing.',5000),800);render();document.fonts.load('700 20px "National Park"').then(redrawRoutes,()=>{})})();
+  if(!DB.db)setTimeout(()=>toast('Storage is not available here, so nothing will be kept after closing.',5000),800);render();drawFonts().then(redrawRoutes,()=>{})})();
 try{if('serviceWorker'in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 window.__bd={get S(){return S},render,detectHolds,drawRoute};
 }
