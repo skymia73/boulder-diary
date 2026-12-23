@@ -156,7 +156,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .logged{position:absolute;left:12px;right:12px;bottom:calc(196px + env(safe-area-inset-bottom));max-width:480px;margin:auto;z-index:22;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 8px 4px 16px;font-weight:600;line-height:1.3}.logged .r{display:flex;align-items:center;gap:2px}.logged button{background:none;color:inherit;padding:0 10px}.logged .r u{margin-left:auto;text-decoration:none}.logged .sq{font-size:24px;width:44px;padding:0}.logged .tx{text-decoration:underline;text-underline-offset:3px}
 /* history as a wall */
 .htop{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.htop h1{font-size:30px}
-.rockw{position:relative;overflow:hidden;max-width:720px;margin:0 auto}.rockw .ln,.rockw .lay,.rockw .rev{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}.rockw .lay,.rockw .rev{width:100%}.rockw .rev{overflow:hidden}
+.hadd{flex:none;margin-left:auto;min-height:44px;padding:8px 14px;font-size:15px}.htop:has(.hadd){align-items:center}.rockw{position:relative;overflow:hidden;max-width:720px;margin:0 auto -24px}.rockw .ln,.rockw .lay,.rockw .rev{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}.rockw .lay,.rockw .rev{width:100%}.rockw .rev{overflow:hidden}
 .rockw .tip{position:absolute;left:0;top:0;width:0;height:0;z-index:3;pointer-events:none}.rockw .tip svg{position:absolute;left:-24px;top:-24px;width:48px;height:48px}
 .stop{position:absolute;left:0;width:100%;height:120px;min-height:0;padding:0;background:none;display:block;z-index:2;text-align:left;font-weight:500}.stop .hs{position:absolute;width:62px;height:62px;top:29px;transition:transform .45s cubic-bezier(.3,1.8,.5,1);transform:scale(.8)}button.stop.on{background:none;color:var(--ink)}.stop.on .hs{transform:none}.stop .hs svg{width:100%;height:100%;display:block}
 .stop .lb{position:absolute;top:50%;transform:translateY(-50%);padding:6px 10px;border-radius:10px;background:var(--rock)}.ht{font-weight:700;font-size:18px;display:inline-block;transform-origin:0 0;line-height:1.15}.stop small{display:block;font-size:14px;line-height:1.25}
@@ -556,39 +556,42 @@ async function shareSheet(s,msg){
     if(canShare)$('[data-sh]',el).onclick=async()=>{try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')dl()}};
     else $('[data-dl]',el).onclick=dl})}
 
-/* The page is the wall. It opens at the foot on the latest session; scrolling up climbs back in time and draws the line. Native scrolling only. */
-const HSTEP=176,HPAGE=20;let histN=HPAGE,histFoot=null,histUpd=null,detSid=null,detSpr=null;
+/* The page is the wall. It opens on the latest session, just below a summit that is still to climb; scrolling down goes back in time and draws the line to the ground, where the oldest session sits. Native scrolling only. */
+const HSTEP=176,HPAGE=20;let histN=HPAGE,histTop=null,histUpd=null,detSid=null,detSpr=null;
 const topHold=s=>{const c=sessClimbs(s.id).filter(c=>c.sent);const g=c.length?S.grades[Math.max(0,...c.map(z=>gi(z.grade)))]:null;return hold(s.id,g?g.color:'#a9b8bf')};
 const sessDay=s=>s.date===todayS()?'Today':fmtDate(s.date);
 const sessSub=s=>{const cl=sessClimbs(s.id);return`${cl.filter(c=>c.sent).length} of ${cl.length} sent${s.end?', '+fmtDur(mins(s.start,s.end)):', in progress'}`};
-views.history=()=>{const n=S.sessions.length;return`<div class="htop"><h1>History</h1><span class="mute small">${n?`${plural(n,'session')}, ${plural(S.climbs.filter(c=>c.sent).length,'send')}`:''}</span></div>
-  ${n?'<div class="rockw" id="rockw"></div>':'<div class="empty">Nothing yet. Start a session on the Today tab, or add one from the past.</div>'}<main style="padding-top:14px"><button class="primary big" id="addSess">Add an earlier session</button></main>`};
+views.history=()=>{const n=S.sessions.length;return`<div class="htop"><h1>History</h1><span class="mute small">${n?`${plural(n,'session')}, ${plural(S.climbs.filter(c=>c.sent).length,'send')}`:''}</span>${n?'<button class="hadd" id="addSess">Add earlier</button>':''}</div>
+  ${n?'<div class="rockw" id="rockw"></div>':'<div class="empty">Nothing yet. Start a session on the Today tab, or add one from the past.</div><main style="padding-top:14px"><button class="primary big" id="addSess">Add an earlier session</button></main>'}`};
 function rockScene(W,H,pts){const r=rnd('crag');let far='',ink='',sh='';const str=a=>a.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L');
   for(let k=0;k<9;k++){const a=[];for(let y=-200;y<=H+200;y+=70)a.push([W*(-.05+k*.14)+Math.sin(y/210+k*.55)*34+Math.sin(y/90+k)*7,y]);far+=`<path d="${smooth(a)}"/>`}
-  const edge=x=>{const a=[];for(let y=30;y<=H-30;y+=24+r()*30)a.push([x+(r()-.5)*18+Math.sin(y/170)*9,y]);return a},l=edge(17),g=edge(W-17);
-  const body=`M${str(l)}L${l[l.length-1][0]} ${H-12}L${g[g.length-1][0]} ${H-12}L${str([...g].reverse())}Z`;
+  const edge=x=>{const a=[];for(let y=172;y<=H-30;y+=24+r()*30)a.push([x+(r()-.5)*18+Math.sin(y/170)*9,y]);a.push([x,H-22]);return a},l=edge(17),g=edge(W-17);
+  /* the summit ridge above the latest session */
+  const top=[[W*.13,140],[W*.22,128],[W*.33,86],[W*.4,80],[W*.5,40],[W*.56,30],[W*.63,48],[W*.7,92],[W*.8,106],[W*.89,146]].map(([x,y])=>[x+(r()-.5)*5,y+(r()-.5)*5]),ridge=[l[0],...top,g[0]];
+  const body=`M${str(l)}L${l[l.length-1][0]} ${H-12}L${g[g.length-1][0]} ${H-12}L${str([...g].reverse())}L${str([...top].reverse())}Z`;
   for(let y=60,k=0;y<H;y+=230,k++){const x=W*(k%2?.62:.3);sh+=`<path fill="var(--shade)" opacity=".5" d="${k%2?`M${W} ${y-30}L${x+40} ${y+30}L${x-20} ${y+170}L${x+60} ${y+250}L${W} ${y+200}Z`:`M0 ${y}L${x} ${y+40}L${x-40} ${y+190}L0 ${y+240}Z`}"/><path fill="var(--lite)" opacity=".5" d="${k%2?`M0 ${y+20}L${x-90} ${y}L${x-130} ${y+130}L0 ${y+170}Z`:`M${W} ${y+30}L${x+130} ${y+10}L${x+90} ${y+150}L${W} ${y+180}Z`}"/>`}
   pts.forEach(([x,y],i)=>{const m=y-88,l=i%2?W*.04:W*.42,w=W*.5,q=Array.from({length:12},(_,k)=>[l+w*k/11,m+Math.sin(k*1.1+i)*7+(r()-.5)*6]);
     if(i%2===0){sh+=`<path fill="var(--shade)" d="M${str(q)}L${l+w*.86} ${m+22}L${l+w*.5} ${m+34}L${l+w*.16} ${m+24}Z"/>`;ink+=`<path d="M${str(q)}" stroke-width="2"/>`+q.slice(1).filter((_,k)=>k%2).map(p=>`<path d="M${p[0]} ${p[1]}l-7 ${10+r()*7}" stroke-width="1.1"/>`).join('')}
     else{let cx=l+w*.3,cy=m+70,c=`M${cx} ${cy}`;for(let k=0;k<7;k++){cx+=(r()-.45)*20;cy-=16+r()*14;c+=`L${cx.toFixed(1)} ${cy.toFixed(1)}`;if(k===3)ink+=`<path d="M${cx} ${cy}l${18+r()*16} ${-14-r()*12}l9 -18" stroke-width="1"/>`}ink+=`<path d="${c}" stroke-width="1.6"/>`}});
   const gy=`M0 ${H-24}Q${W*.3} ${H-34} ${W*.6} ${H-24}T${W} ${H-26}`,sv=`<svg class="ln" width="${W}" height="${H}"`;
-  return`${sv}><clipPath id="rockc"><path d="${body}"/></clipPath><path d="${body}" fill="var(--rock)"/><g clip-path="url(#rockc)">${sh}</g></svg><div class="lay">${sv} fill="none" stroke="var(--cont)" stroke-width="1.3">${far}</svg></div>${sv} fill="none" stroke="var(--ln)" stroke-linejoin="round" stroke-linecap="round"><path d="M${str(l)}M${str(g)}" stroke-width="1.8"/>${ink}<path d="${gy}V${H+10}H0Z" fill="var(--shade)" stroke="none"/><path d="${gy}" stroke-width="2"/></svg>`}
+  return`${sv}><clipPath id="rockc"><path d="${body}"/></clipPath><path d="${body}" fill="var(--rock)"/><g clip-path="url(#rockc)">${sh}</g></svg><div class="lay">${sv} fill="none" stroke="var(--cont)" stroke-width="1.3">${far}</svg></div>${sv} fill="none" stroke="var(--ln)" stroke-linejoin="round" stroke-linecap="round"><path d="M${str(l)}M${str(g)}M${str(ridge)}" stroke-width="1.8"/><path d="M${W*.56} 32l-9 26l7 20l-12 24M${W*.7} 94l-10 18l4 14M${W*.33} 88l8 16l-6 12" stroke-width="1.1"/>${ink}<path d="${gy}V${H+10}H0Z" fill="var(--shade)" stroke="none"/><path d="${gy}" stroke-width="2"/></svg>`}
 views.history.mount=()=>{const A=$('#app'),w=$('#rockw');histUpd=null;$('#addSess').onclick=()=>sessionSheet(null);if(!w){showDet();return}
-  const all=sortedSessions(),ss=all.slice(0,histN),more=all.length-ss.length,W=w.clientWidth,vh=A.clientHeight,foot=150,top=more?190:130;
-  const H=Math.max(top+(ss.length-1)*HSTEP+foot,vh-w.offsetTop-108),pts=ss.map((_,i)=>[W*[.3,.66,.36,.7,.26,.6][i%6],H-foot-i*HSTEP]);
-  /* a wandering line that always gains height, so it can be uncovered from below */
-  const r=rnd('line'),P=[],raw=[[W*.5,H-34],...pts];raw.forEach((p,i)=>{P.push(p);const q=raw[i+1];if(!q)return;const n=Math.max(1,Math.round((p[1]-q[1])/46));for(let k=1;k<n;k++){const t=k/n,e=t*t*(3-2*t);P.push([lerp(p[0],q[0],e)+(r()-.5)*26,lerp(p[1],q[1],t)])}});
-  const xAt=y=>{for(let i=1;i<P.length;i++)if(y>=P[i][1]){const a=P[i-1],b=P[i];return lerp(a[0],b[0],clamp((a[1]-y)/(a[1]-b[1]||1),0,1))}return P[P.length-1][0]};
+  const all=sortedSessions(),ss=all.slice(0,histN),more=all.length-ss.length,W=w.clientWidth,vh=A.clientHeight,foot=more?200:128,top=252;
+  const H=Math.max(top+(ss.length-1)*HSTEP+foot,vh-w.offsetTop),pts=ss.map((_,i)=>[W*[.3,.66,.36,.7,.26,.6][i%6],H-foot-(ss.length-1-i)*HSTEP]);
+  /* a wandering line that only ever goes down, so it can be uncovered from above */
+  const r=rnd('line'),wander=raw=>{const P=[];raw.forEach((p,i)=>{P.push(p);const q=raw[i+1];if(!q)return;const n=Math.max(1,Math.round((q[1]-p[1])/46));for(let k=1;k<n;k++){const t=k/n,e=t*t*(3-2*t);P.push([lerp(p[0],q[0],e)+(r()-.5)*26,lerp(p[1],q[1],t)])}});return P};
+  const P=wander([...pts,[W*.5,H-34]]),up=wander([[W*.56,34],pts[0]]);
+  const xAt=y=>{for(let i=1;i<P.length;i++)if(y<=P[i][1]){const a=P[i-1],b=P[i];return lerp(a[0],b[0],clamp((y-a[1])/(b[1]-a[1]||1),0,1))}return P[P.length-1][0]};
   const d=smooth(P),y0=P[0][1],y1=P[P.length-1][1],sv=`<svg class="ln" width="${W}" height="${H}" fill="none"`;
-  w.style.height=H+'px';w.innerHTML=`${rockScene(W,H,pts)}${sv}><path d="${d}" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="2 9" stroke-linecap="round"/></svg>
+  w.style.height=H+'px';w.innerHTML=`${rockScene(W,H,pts)}${sv}><path d="${d}" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="2 9" stroke-linecap="round"/><path d="${smooth(up)}" stroke="var(--ln)" stroke-width="2.5" stroke-dasharray="2 9" stroke-linecap="round"/><path d="M${W*.56} 32V8" stroke="var(--ln)" stroke-width="2.5" stroke-linecap="round"/><path d="M${W*.56} 8l20 6l-20 7Z" fill="var(--acc)"/></svg>
     <div class="rev" style="height:${H}px"><div>${sv}><path d="${d}" stroke="var(--lite)" stroke-width="9"/><path d="${d}" stroke="var(--acc)" stroke-width="5" stroke-linecap="round"/></svg></div></div>
     ${ss.map((s,i)=>{const[x,y]=pts[i],left=x>W*.5;return`<button class="stop" data-sess="${esc(s.id)}" style="top:${y-60}px"><span class="hs" style="left:${x-31}px">${topHold(s)}</span><span class="lb" style="${left?`right:${W-x+39}px`:`left:${x+39}px`};max-width:${(left?x:W-x)-47}px"><span class="ht">${esc(sessDay(s))}</span><small>${esc(sessSub(s))}</small></span></button>`}).join('')}
     <div class="tip"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="8" fill="var(--acc)" stroke="var(--lite)" stroke-width="3"/></svg></div>
-    ${more?`<button id="older" style="position:absolute;left:50%;transform:translateX(-50%);top:46px;z-index:3;border:2px solid var(--line)">Show ${Math.min(more,HPAGE)} older</button>`:''}`;
+    ${more?`<button id="older" style="position:absolute;left:50%;transform:translateX(-50%);bottom:62px;z-index:3;border:2px solid var(--line)">Show ${Math.min(more,HPAGE)} older</button>`:''}`;
   const rev=$('.rev',w),inn=rev.firstElementChild,tip=$('.tip',w),lay=$('.lay',w),st=$$('.stop',w),off=w.offsetTop;
-  const sp=new Spring(y0,y=>{y=clamp(y,y1,y0);rev.style.transform=`translate3d(0,${y}px,0)`;inn.style.transform=`translate3d(0,${-y}px,0)`;tip.style.transform=`translate3d(${xAt(y)}px,${y}px,0)`;st.forEach((b,i)=>b.classList.toggle('on',pts[i][1]>=y-14))},120,17,.3);
-  const upd=()=>{const max=A.scrollHeight-vh,s=A.scrollTop;histFoot=max-s;if(reduce){sp.jump(y1);return}const y=max<8?y1:s-off+vh*lerp(.24,.6,clamp(s/max,0,1));sp.set(y);lay.style.transform=`translate3d(0,${(s-max)*.12}px,0)`};
-  A.scrollTop=A.scrollHeight-vh-(histFoot??0);upd();if(histFoot>4)sp.jump(sp.to);histUpd=upd;
+  const sp=new Spring(y0,y=>{y=clamp(y,y0,y1);rev.style.transform=`translate3d(0,${y-H}px,0)`;inn.style.transform=`translate3d(0,${H-y}px,0)`;tip.style.transform=`translate3d(${xAt(y)}px,${y}px,0)`;st.forEach((b,i)=>b.classList.toggle('on',pts[i][1]<=y+14))},120,17,.3);
+  const upd=()=>{const max=A.scrollHeight-vh,s=A.scrollTop;histTop=s;if(reduce){sp.jump(y1);return}const y=max<8?y1:s-off+vh*lerp(.52,1,clamp(s/max,0,1));sp.set(y);lay.style.transform=`translate3d(0,${s*.12}px,0)`};
+  A.scrollTop=histTop??0;upd();if(histTop>4)sp.jump(sp.to);histUpd=upd;
   st.forEach(b=>b.onclick=()=>{detSid=b.dataset.sess;showDet(b)});const o=$('#older');if(o)o.onclick=()=>{histN+=HPAGE;render()};
   showDet()};
 let histRaf=0;$('#app').addEventListener('scroll',()=>{if(histUpd&&!histRaf)histRaf=requestAnimationFrame(()=>{histRaf=0;histUpd&&histUpd()})},{passive:true});
@@ -894,7 +897,7 @@ views.settings=()=>header('Settings','Everything stays on this phone.')+`<main>
   <div class="seg">${Object.entries(FITS).map(([k,v])=>`<button data-fit="${k}" class="${getFit()===k?'on':''}">${v}</button>`).join('')}</div>
   <details style="margin-top:8px"><summary>Screen details</summary><pre id="diag" class="small" style="white-space:pre-wrap;margin:0"></pre></details></div>
   <div class="row" style="margin-top:20px"><button class="danger" id="wipe">Erase everything</button></div>
-  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 23 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
+  <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 24 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
 views.settings.mount=()=>{
   $$('[data-gn]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gn].name=e.value.trim()||'Grade';save()});
   $$('[data-gc]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gc].color=e.value;save()});
@@ -927,7 +930,7 @@ function render(){resetScroll();clearInterval(ticker);anims.forEach(a=>a.run=fal
   histUpd=null;if(v!=='history')hideDet();dock(v==='today');const app=$('#app');app.innerHTML=views[v](arg);views[v].mount&&views[v].mount(arg);
   const tab={route:'routes',edit:'routes',newroute:'routes'}[v]||v;$$('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===tab))}
 let lastHash=location.hash;
-addEventListener('hashchange',()=>{const same=location.hash===lastHash;lastHash=location.hash;if(!same){histFoot=null;histN=HPAGE;detSid=null;$('#app').scrollTop=0}render()});
+addEventListener('hashchange',()=>{const same=location.hash===lastHash;lastHash=location.hash;if(!same){histTop=null;histN=HPAGE;detSid=null;$('#app').scrollTop=0}render()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('.sheet-bg')&&!location.hash.startsWith('#newroute')&&!location.hash.startsWith('#edit-'))render()});
 
 (async()=>{applyFit();await DB.open();const s=await DB.get('state');if(s&&s.v){S=dropCycle(Object.assign(fresh(),s));save()}
