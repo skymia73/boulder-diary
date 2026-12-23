@@ -47,15 +47,14 @@ header.top .in{position:relative;z-index:1;max-width:720px;margin:0 auto}
 header.top .crag{position:absolute;right:0;bottom:0;width:100%;height:212px;display:block}
 header.top p{font-size:16px;margin-top:6px;max-width:min(27ch,52%);line-height:1.35}
 .brand{display:flex;align-items:center;gap:8px;margin:0 0 10px}.brand svg{width:34px;height:34px;display:block}.brand .w{display:flex;flex-direction:column;line-height:1}.brand span{font-weight:700;font-size:16px}.brand em{font-style:normal;font-size:8.6px;font-weight:600;letter-spacing:.42em;color:var(--mute);margin-top:3px}
-.firstc{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:66;background:#0005;animation:up .25s}.firstc .card{background:var(--bg);color:var(--ink);border-radius:28px;padding:26px 24px 22px;max-width:320px;width:86vw;text-align:center;box-shadow:0 16px 50px #0006;animation:broPop 4.2s ease forwards}.firstc .dot{width:54px;height:54px;border-radius:50%;margin:0 auto 12px;box-shadow:0 0 0 6px var(--rock),0 0 0 14px var(--lite)}.firstc h2{margin:0;font-size:28px;font-weight:600;letter-spacing:-.02em}.firstc p{margin:8px 0 0;opacity:.9;font-size:16px}
-.askc{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--up,92px) + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:14px 16px 12px;border-radius:16px;z-index:61;width:min(92vw,360px);text-align:center;animation:up .25s;box-shadow:0 10px 30px #0004}.askc b{display:block;font-weight:600;margin-bottom:10px}.askc .r{display:flex;gap:8px}.askc button{flex:1;min-height:44px;border-radius:12px;font:inherit;font-weight:600;border:0}.askc .y{background:var(--bg);color:var(--ink)}.askc .n{background:#8884;color:inherit}
+.firstc{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:72;pointer-events:none;background:#0006;animation:fade .2s}.firstc .card{max-width:320px;width:86vw;text-align:center;padding:26px 24px 22px;animation:pop .35s cubic-bezier(.3,1.5,.5,1)}.firstc .mh svg{width:84px;height:84px}.firstc h2{margin:6px 0 0}.firstc p{margin:8px 0 0}@keyframes pop{from{transform:scale(.85);opacity:0}}
 button,.btn{font:inherit;font-weight:500;border:0;border-radius:14px;min-height:44px;padding:10px 16px;background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 button.primary,.btn.primary{background:var(--brand);color:var(--brand-ink)}
 button.dark{background:var(--ink);color:var(--bg)}
 button.big{min-height:60px;font-size:18px;width:100%;border-radius:18px}
 button.ghost{background:transparent;border:2px solid var(--line)}
-button.danger{background:transparent;color:var(--danger);border:2px solid color-mix(in srgb,var(--danger) 45%,transparent)}
+button:disabled{opacity:.4}button.danger{background:transparent;color:var(--danger);border:2px solid color-mix(in srgb,var(--danger) 45%,transparent)}
 button.on{background:var(--ink);color:var(--bg)}
 input,select,textarea{font:inherit;font-size:16px;width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px}
 textarea{min-height:70px;resize:vertical}
@@ -79,7 +78,7 @@ label{display:block;font-weight:600;font-size:16px;margin:14px 0 6px}
 .gradepick button.on{border-color:var(--ink);background:var(--card);color:var(--ink)}
 .gradepick svg{width:40px;height:40px}
 .seg{display:flex;background:var(--card);border-radius:14px;padding:4px;gap:4px}
-.seg button{flex:1;min-height:40px;background:transparent;border-radius:10px;padding:6px 8px;font-size:16px}
+.seg button{flex:1;min-height:44px;background:transparent;border-radius:10px;padding:6px 8px;font-size:16px}
 .seg button.on{background:var(--ink);color:var(--bg)}
 .stepper{display:flex;align-items:center;gap:10px}
 .stepper button{width:52px;height:52px;font-size:28px;padding:0;border-radius:50%}
@@ -94,22 +93,11 @@ nav.tabs a.on{color:var(--ink)}nav.tabs a.on svg{stroke-width:2.8}
 .sheet h2{margin-top:4px}
 .sheet .actions{display:flex;gap:10px;margin-top:20px;position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));background:var(--bg);padding:10px 0}
 .sheet .actions>*{flex:1}
-.tp{display:flex;flex-wrap:wrap;gap:8px}.tp button{min-height:40px;padding:6px 14px;border-radius:999px;font-size:16px;background:var(--card);border:2px solid transparent}.tp button.on{background:var(--ink);color:var(--bg)}
+.tp{display:flex;flex-wrap:wrap;gap:8px}.tp button{min-height:44px;padding:6px 14px;border-radius:999px;font-size:16px;background:var(--card);border:2px solid transparent}.tp button.on{background:var(--ink);color:var(--bg)}
 .sk{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px;margin:6px 0}.sk .track{height:20px;background:var(--bg);border-radius:8px;overflow:hidden}.sk .track i{display:block;height:100%;background:var(--send)}.sk.low .track i{background:#d98a4e}.sk.few{opacity:.55}
 .ex{border-top:1px solid var(--line);padding:10px 0}.ex ul{margin:4px 0 8px;padding-left:20px}.ex li{margin:3px 0}
-.steps{display:flex;gap:6px;margin:16px 0 8px}.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--brand)}
-.wiz{position:sticky;bottom:0;display:flex;gap:10px;background:var(--bg);padding:12px 0;margin-top:12px;z-index:2}.wiz>*{flex:1;min-height:52px}
-.bro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:65}
-.bro .card{background:var(--bg);color:var(--ink);border-radius:28px;padding:18px 26px;box-shadow:0 12px 40px #0004;display:flex;flex-direction:column;align-items:center;animation:broPop 1.9s ease forwards}
-.bro .fists{display:flex;gap:0;animation:broHit .35s ease .42s}
-.bro .f{font-size:64px;line-height:1;display:inline-block}
-.bro .fl{animation:broL .45s cubic-bezier(.3,1.5,.5,1) both}.bro .fr{margin-left:-8px;animation:broR .45s cubic-bezier(.3,1.5,.5,1) both}
-.bro b{font-weight:600;font-size:22px;margin-top:6px;letter-spacing:-.01em;animation:broT .3s ease .45s both}
-@keyframes broPop{0%{opacity:0;transform:scale(.85)}10%{opacity:1;transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:scale(.96)}}
-@keyframes broL{from{transform:translateX(-70px) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
-@keyframes broR{from{transform:translateX(70px) rotate(12deg);opacity:0}to{transform:none;opacity:1}}
-@keyframes broHit{50%{transform:scale(1.15)}}
-@keyframes broT{from{opacity:0;transform:translateY(6px)}}
+.steps{display:flex;gap:6px;margin:8px 0 10px}.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--brand)}
+.wiz{position:sticky;bottom:-24px;display:flex;gap:10px;background:var(--bg);padding:12px 0;margin-top:12px;z-index:2}.wiz>*{flex:1;min-height:52px}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 @keyframes fade{from{opacity:0}}
 .toast.free{pointer-events:none}.toast{position:fixed;left:0;right:0;margin:auto;bottom:calc(var(--up,92px) + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;max-width:92vw;width:max-content;text-align:center;animation:up .25s}
@@ -149,7 +137,7 @@ nav.tabs a.on{color:var(--ink)}nav.tabs a.on svg{stroke-width:2.8}
 .flexsp{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{min-height:36px;padding:0 14px;border-radius:999px;font-size:14px;background:var(--card);border:1px solid var(--line)}.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{min-height:44px;padding:0 14px;border-radius:999px;font-size:14px;background:var(--card);border:1px solid var(--line)}.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .rpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;max-height:330px;overflow-y:auto;padding:2px}.rpick button{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px;border-radius:14px;background:var(--card);border:2px solid transparent;text-align:left;min-height:0;font-weight:500}.rpick button.on{background:var(--card);color:var(--ink);border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 25%,transparent)}.rpick canvas{width:100%;border-radius:9px;display:block;background:var(--wall);aspect-ratio:3/4;object-fit:cover}.rpick span{display:flex;align-items:center;gap:5px;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rpick em{font-style:normal;font-size:12px;color:var(--mute)}
 .setlogo{width:52px;height:52px}
 /* two-tap logging */
@@ -158,8 +146,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 #dock .rack{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(46px,1fr);overflow-x:auto;max-width:720px;margin:auto}
 #dock .rack button{background:none;flex-direction:column;gap:1px;padding:2px 0;min-height:74px;font-size:14px;font-weight:600;border-radius:12px;touch-action:manipulation}#dock .rack svg{width:48px;height:48px}#dock .rack span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dock .rack button:active svg{transform:scale(.9)}
 #dock .res{display:grid;grid-template-columns:52px 1fr 1fr 1fr;gap:8px;max-width:720px;margin:auto}#dock .res button{flex-direction:column;gap:3px;min-height:74px;padding:4px;font-weight:700;font-size:18px;line-height:1.1;touch-action:manipulation}#dock .res small{font-weight:500;font-size:14px}
-.hasdock{--up:204px}
-.logged{position:absolute;left:12px;right:12px;bottom:calc(196px + env(safe-area-inset-bottom));max-width:480px;margin:auto;z-index:22;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 8px 4px 16px;font-weight:600;line-height:1.3}.logged .r{display:flex;align-items:center;gap:2px}.logged button{background:none;color:inherit;padding:0 10px}.logged .r u{margin-left:auto;text-decoration:none}.logged .sq{font-size:22px;width:44px;padding:0}.logged .tx{text-decoration:underline;text-underline-offset:3px}
+.logged .q{display:flex;align-items:center;gap:8px;margin:8px 8px 4px 0}.logged .q span{flex:1}.logged .q button{padding:0 16px}.logged .q .y{color:var(--ink)}.logged{position:relative;flex:none;width:calc(100% - 24px);max-width:480px;margin:4px auto 8px;z-index:22;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 8px 4px 16px;font-weight:600;line-height:1.3}.logged .r{display:flex;align-items:center;gap:2px}.logged button{background:none;color:inherit;padding:0 10px}.logged .r u{margin-left:auto;text-decoration:none}.logged .sq{font-size:22px;width:44px;padding:0}.logged .tx{text-decoration:underline;text-underline-offset:3px}
 /* history as a wall */
 .htop{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.htop h1{font-size:32px}
 .hadd{flex:none;margin-left:auto;min-height:44px;padding:8px 14px;font-size:16px}.htop:has(.hadd){align-items:center}.rockw{position:relative;overflow:hidden;max-width:720px;margin:0 auto -24px}.rockw .ln,.rockw .lay,.rockw .rev{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}.rockw .lay,.rockw .rev{width:100%}.rockw .rev{overflow:hidden}
@@ -179,8 +166,8 @@ svg.pk{position:absolute;z-index:-1;overflow:visible;pointer-events:none;max-wid
 input:not([type=range]):not([type=color]),select,textarea{border-color:transparent;border-radius:0;background:var(--ul1) 0 100%/100% 10px no-repeat;padding-left:4px;padding-right:4px}input:nth-of-type(even),textarea{background-image:var(--ul2)!important}input:nth-of-type(3n){background-size:112% 10px!important}
 input[type=color]{border-color:transparent;border-radius:0;background:none}
 .card,.sess,.guess{padding-left:2px;padding-right:2px}.fig{padding:12px 2px}.fig>span{display:block;margin-top:12px}.figs{gap:10px}
-.firstc .card,.bro .card{padding-left:24px;padding-right:24px}
-.bar .track,.sk .track{background:none;overflow:visible;border-radius:0}.heat .c{border-radius:3px 1px 4px 2px/2px 4px 1px 3px;background:var(--card)}
+.firstc .card{padding-left:24px;padding-right:24px}
+.bar .track,.sk .track{background:none;overflow:visible;border-radius:0}.heat .c{border-radius:3px 1px 4px 2px/2px 4px 1px 3px;background:var(--card)}.heat .c.f{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ln) 75%,transparent)}.bests{grid-template-columns:repeat(3,minmax(0,1fr))}.bests b{font-size:28px!important;white-space:nowrap}
 .rcard{background:none;padding:0}.stage,.rcard canvas,.rpick canvas,.shareimg{border-radius:0;box-shadow:none;clip-path:polygon(.6% .7%,14% .2%,31% .9%,52% .3%,70% 1%,86% .2%,99.5% .8%,99.9% 17%,99.1% 36%,99.8% 58%,99.2% 81%,99.6% 99.4%,83% 99.9%,64% 99.2%,45% 99.8%,26% 99.1%,11% 99.8%,.4% 99.3%,.9% 79%,.1% 60%,.8% 38%,.2% 18%)}
 .cmp div{background:none;border-radius:0;padding:4px 0}.pill{background:none;color:var(--brand);border-radius:0;padding:0}
 .sheet{border-radius:0;clip-path:polygon(0 6px,9% 3px,22% 5px,37% 1px,55% 4px,71% 2px,88% 6px,100% 3px,100% 100%,0 100%)}.sheet .grab{border-radius:0;height:3px;transform:rotate(-1.5deg)}
@@ -191,6 +178,10 @@ input[type=color]{border-color:transparent;border-radius:0;background:none}
 h2,h3,.timer,.fig b,.ht,.stepper output{font-family:Notes,Figtree,sans-serif;font-weight:400;letter-spacing:0}
 h1,.sheet>h2:first-of-type,.firstc h2,#det .dt{font-family:Sketch,Notes,sans-serif;font-weight:400;letter-spacing:0;-webkit-text-stroke:.012em}
 h1{font-size:40px;text-wrap:balance;overflow-wrap:break-word}header.top h1{max-width:74%}.htop h1{flex:none;font-size:36px}h2{font-size:28px}h3{font-size:22px}.sheet>h2:first-of-type,.firstc h2,#det .dt{font-size:36px}
+.mini{min-height:90px!important;padding:14px 16px 12px!important}.mini .crag{height:90px!important}.mini .in{display:flex;align-items:center;gap:12px;min-height:62px}.mini .in>svg{width:36px;height:36px;flex:none}.mini h1{font-size:30px;max-width:none!important}.mini p{font-size:14px!important;margin:3px 0 0;max-width:32ch!important}
+.slim{min-height:0!important;padding:6px 16px 4px!important;display:flex;align-items:baseline;justify-content:space-between;gap:12px;max-width:720px;margin:auto}.slim h1{font-size:26px;flex:none;max-width:none!important}.slim p{margin:0;font-size:14px!important;max-width:none!important;text-align:right}
+details.sec{margin:18px 0 0}details.sec>summary{gap:12px;min-height:56px;list-style:none;padding:8px 0;border-top:1px solid var(--line)}details.sec>summary::-webkit-details-marker{display:none}details.sec>summary h2{margin:0;font-size:24px}details.sec>summary p{margin:2px 0 0;font-weight:500}details.sec>summary>div{flex:1}details.sec>summary>svg{width:22px;height:22px;flex:none;color:var(--mute);transition:transform .2s}details.sec[open]>summary>svg{transform:rotate(90deg)}details.sec+details.sec{margin-top:4px}
+.grow{display:flex;align-items:center;border-bottom:1px solid var(--line);background:var(--bg);position:relative}.grow button{background:none;border-radius:0}.grip{width:48px;min-height:54px;padding:0;flex:none;touch-action:none;color:var(--mute);cursor:grab}.grip svg{width:24px;height:24px}.ged{flex:1;justify-content:flex-start;padding:6px 4px;min-height:54px;gap:12px}.ged .holdsvg{width:36px;height:36px}.ged>svg:last-child{width:20px;height:20px;margin-left:auto;color:var(--mute)}.grs.go .grow{transition:transform .16s}.grs .grow.drag{z-index:2;transition:none!important}
 .fig b{font-size:36px}.timer{font-size:58px}.brand span{font-size:18px;font-weight:600;letter-spacing:-.01em}.brand em{font-size:9.5px;letter-spacing:.66em}.ht{font-size:22px}
 </style>
 </head>
@@ -243,6 +234,7 @@ const HOLDS=['Jug','Crimp','Pinch','Sloper','Pocket','Sidepull','Undercling','Ed
 const STYLES=['Slab','Vertical','Overhang','Roof','Dyno','Traverse','Compression','Mantle','Coordination'];
 const FEELS=['Easy','Good','Hard','Brutal'];
 const FUN=['Meh','Okay','Fun','Great','Best day'];
+const ATE={yes:'Well',so:'So-so',no:'Not well'},MEALS=['Breakfast','Lunch','Dinner','Snacks'],hasMeals=d=>!!d.meals&&MEALS.some(m=>d.meals[m]);
 const MOODS=['Low','Meh','Okay','Good','Great'];
 const fresh=()=>({v:1,grades:DEFAULT_GRADES.map(([name,color])=>({id:uid(),name,color})),sessions:[],climbs:[],routes:[],days:{},glass:250});
 /* cycle tracking was removed: clear anything stored earlier */
@@ -261,10 +253,6 @@ const activeSession=()=>openSessions().find(s=>Date.now()-startMs(s)<OPEN_MS)||n
 const forgotten=()=>openSessions().find(s=>Date.now()-startMs(s)>=OPEN_MS)||null;
 const sortedSessions=()=>[...S.sessions].sort((a,b)=>(b.date+(b.start||'')).localeCompare(a.date+(a.start||'')));
 
-/* cycle tracking removed in v19; kept as stubs so older code paths stay quiet */
-function cycleDay(date){return null}
-function phase(date){return null}
-
 /* forgiving streak: weeks in a row with a session, one empty week in between is forgiven */
 function weekStreak(){const weeks=new Set(S.sessions.map(s=>weekStart(s.date)));let w=weekStart(todayS()),n=0,gap=0;if(!weeks.has(w))w=addDays(w,-7);
   for(let i=0;i<200;i++){if(weeks.has(w)){n++;gap=0}else{gap++;if(gap>1)break}w=addDays(w,-7)}return n}
@@ -272,7 +260,7 @@ function weekStreak(){const weeks=new Set(S.sessions.map(s=>weekStart(s.date)));
 /* ---------- ui primitives ---------- */
 /* a message looks for a free spot, so it never sits on a button or a field, and taps go through it */
 function placeToast(t){const h=t.offsetHeight,w=t.offsetWidth,W=innerWidth,H=innerHeight,x=(W-w)/2,box=$$('.sheet-bg').pop(),tb=$('#tabs').getBoundingClientRect(),app=$('#app').getBoundingClientRect(),lo=app.top+8,hi=(box?H:tb.top)-h-8;
-  const hit=(q,a)=>$$(q,box||document.body).filter(e=>!e.closest('.toast,#fx')).map(e=>[e.getBoundingClientRect(),a]),
+  const hit=(q,a)=>$$(q,box||document.body).filter(e=>!e.closest('.toast,#fx')).map(e=>{let b=e;if(a===1&&e.matches('h1,h2,h3,p')){b=document.createRange();b.selectNodeContents(e)}return[b.getBoundingClientRect(),a]}),
     rs=[...hit('button,a,input:not([hidden]),textarea,select,summary,label.btn,#edCv',60),...hit('h1,h2,h3,p,label,output,.fig,.timer,canvas,.dh',1)].filter(([b])=>b.width&&b.right>x&&b.left<x+w);
   let best=hi,cost=1/0;for(let y=hi;y>=lo;y-=6){let c=0;for(const[b,a]of rs)c+=a*Math.max(0,Math.min(y+h+4,b.bottom)-Math.max(y-4,b.top))*Math.max(0,Math.min(x+w,b.right)-Math.max(x,b.left));if(c<cost-1){cost=c;best=y;if(!c)break}}
   t.style.top=Math.round(best)+'px';t.style.bottom='auto'}
@@ -281,7 +269,7 @@ function toast(msg,ms=2600){$$('.toast').forEach(t=>t.remove());const t=document
 /* a form hands back a snapshot function from its mount; leaving asks first only when that snapshot changed */
 let sheetClose=null,sheetSnap=null,sheetBase='',askClose=null;
 const sheetBg=(html,role)=>{const bg=document.createElement('div');bg.className='sheet-bg';bg.innerHTML=`<div class="sheet" role="${role}" aria-modal="true"><div class="grab"></div>${html}</div>`;document.body.append(bg);return bg};
-function sheet(html,mount){closeSheet();const bg=sheetBg(html,'dialog'),el=$('.sheet',bg);
+function sheet(html,mount){closeSheet();$$('.toast.free').forEach(t=>t.remove());const bg=sheetBg(html,'dialog'),el=$('.sheet',bg);
   bg.addEventListener('click',e=>{if(e.target===bg)leaveSheet()});document.body.style.overflow='hidden';sheetClose=()=>{bg.remove();document.body.style.overflow=''};
   const snap=mount&&mount(el);if(typeof snap==='function'){sheetSnap=snap;sheetBase=snap()}return el}
 function closeSheet(){askClose&&askClose(false);sheetClose&&sheetClose();sheetClose=sheetSnap=null;resetScroll()}
@@ -308,10 +296,9 @@ function ask(q,yes,no='Cancel'){askClose&&askClose(false);return new Promise(res
   askClose=v=>{askClose=null;bg.remove();under.forEach(u=>u.inert=false);res(v)};
   bg.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b||e.target===bg)askClose(!!b&&b.dataset.a==='1')});$('[data-a="0"]',bg).focus({preventScroll:true})})}
 
-function brofist(){$$('.bro').forEach(e=>e.remove());const b=document.createElement('div');b.className='bro';b.setAttribute('aria-live','polite');
-  b.innerHTML='<div class="card"><div class="fists"><span class="f fl" aria-hidden="true">🤜</span><span class="f fr" aria-hidden="true">🤛</span></div></div>';document.body.append(b);setTimeout(()=>b.remove(),1950)}
-function confetti(colors,N=140){if(reduce)return;const c=$('#fx'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight;const ps=Array.from({length:N},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.55,vx:(Math.random()-.5)*14,vy:-Math.random()*16-6,r:Math.random()*6+4,c:colors[Math.floor(Math.random()*colors.length)],a:Math.random()*6}));
-  let f=0;(function step(){x.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++f<110)requestAnimationFrame(step);else x.clearRect(0,0,W,H)})()}
+let confN=0;
+function confetti(colors,N=140){const me=++confN,c=$('#fx'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight;if(reduce||!colors)return;const ps=Array.from({length:N},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.55,vx:(Math.random()-.5)*14,vy:-Math.random()*16-6,r:Math.random()*6+4,c:colors[Math.floor(Math.random()*colors.length)],a:Math.random()*6}));
+  let f=0;(function step(){if(me!==confN)return;x.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++f<110)requestAnimationFrame(step);else x.clearRect(0,0,W,H)})()}
 
 /* ---------- views ---------- */
 const views={};
@@ -359,6 +346,10 @@ function drawLogo(x,p,cx,base,h){const F=drawFont,k=h/92,L=LOGO2;x.save();x.text
 function crag(){const W=402,X=x=>+(W*(.5+(x-.22)*.645)).toFixed(1),p=a=>a.map(([x,y],i)=>`${i?'L':'M'}${X(x)} ${y}`).join('');let c='';for(let k=0;k<6;k++)c+=`<path d="M-10 ${120+k*20}C${W*.2} ${70+k*22} ${W*.45} ${165+k*12} ${W*.7} ${96+k*20}S${W} ${92+k*20} ${W+10} ${70+k*24}" stroke="var(--cont)" stroke-width="1.3"/>`;
   const Q=[[.42,212],[.47,176],[.55,150],[.6,120],[.7,102],[.78,72],[.845,46]].map(([x,y])=>[X(x),y]),gs=S.grades,pin=[[.47,176,0],[.6,120,1],[.78,72,2]].filter(q=>gs[q[2]]);
   return`<svg class="crag" viewBox="0 0 402 212" preserveAspectRatio="xMaxYMax slice" fill="none" stroke="var(--ln)" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${c}<path fill="var(--shade)" stroke="none" opacity=".55" d="${p([[-.75,214],[-.75,184],[-.5,160],[-.2,180],[.1,150],[.2,166],[.34,128],[.5,160],[.5,214]])}Z"/><path fill="var(--rock)" stroke-width="2" d="${p([[.22,214],[.3,182],[.38,172],[.46,136],[.56,122],[.64,84],[.74,74],[.8,44],[.88,38],[.94,62],[1.02,70],[1.02,214]])}"/><path fill="var(--shade)" stroke="none" d="${p([[.88,39],[.94,62],[1.02,70],[1.02,214],[.8,214],[.82,170],[.79,142],[.86,108]])}Z"/><path fill="var(--lite)" stroke="none" opacity=".7" d="${p([[.64,85],[.74,75],[.8,45],[.76,100],[.66,128],[.58,170],[.5,176],[.56,123]])}Z"/>${Array.from({length:8},(_,i)=>`<path stroke-width="1.1" d="M${X(.56+i*.045)} ${205-i*12}l${-7-i*3%5} ${12+i*5%8}"/>`).join('')}<path stroke-width="1.5" d="${p([[.8,214],[.82,170],[.79,142],[.86,108]])}${p([[.82,170],[.92,150],[1,156]])}"/><path d="${smooth(Q)}" stroke="var(--acc)" stroke-width="4.5"/>${pin.map(([x,y,i])=>`<svg x="${X(x)-14}" y="${y-14}" width="28" height="28" viewBox="0 0 100 100">${gHold(gs[i])}</svg>`).join('')}</svg>`}
+/* the whole mountain is for Today; other pages get a low ridge, the route editor a slim bar */
+const ridge=()=>`<svg class="crag" viewBox="0 0 402 90" preserveAspectRatio="xMaxYMax slice" fill="none" stroke="var(--ln)" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><g transform="translate(161 0) scale(.6 1)"><path fill="var(--shade)" stroke="none" opacity=".45" d="M0 92L46 78L88 84L150 66L196 80L252 58L300 74L402 52V92Z"/><path fill="var(--rock)" stroke-width="1.6" d="M196 92L232 76L258 72L296 44L318 48L352 20L372 26L404 8V92"/><path fill="var(--shade)" stroke="none" d="M352 21L372 27L402 10V92H342L356 62Z"/><path stroke-width="1.1" d="M352 21L356 62L342 90M296 45L300 66M318 74l-7 12M330 66l-8 14M272 78l-5 9"/></g></svg>`;
+const mini=(title,sub)=>`<header class="top mini">${ridge()}<div class="in">${logoMark()}<div><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</div></div></header>`;
+const slim=(title,sub='')=>`<header class="top slim"><h1>${title}</h1><p class="small mute" id="edStep">${sub}</p></header>`;
 function header(title,sub){return `<header class="top">${crag()}<div class="in"><div class="brand">${logoMark()}<div class="w"><span>boulder</span><em>DIARY</em></div></div><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</div></header>`}
 
 function encouragement(){const t=todayS(),wk=weekStart(t),lastWk=addDays(wk,-7);
@@ -378,7 +369,7 @@ const dayName=d=>d===todayS()?'today':d===addDays(todayS(),-1)?'yesterday':fmtDa
 views.today=()=>{const t=todayS(),a=activeSession(),wk=weekStart(t);
   const wkS=S.sessions.filter(s=>s.date>=wk),wkC=S.climbs.filter(c=>c.date>=wk),sends=wkC.filter(c=>c.sent).length,streak=weekStreak();
   const d=S.days[t]||{};const L=((d.water||0)*S.glass/1000).toFixed(2).replace(/0$/,'');
-  const cd=cycleDay(t);
+  
   const nd=new Date();let h=header(esc(nd.toLocaleDateString(undefined,{weekday:'long'})),esc(nd.toLocaleDateString(undefined,{day:'numeric',month:'long'})+'. '+encouragement()))+'<main>';
   if(a){const cl=sessClimbs(a.id);
     h+=`<div class="live"><div><span class="mute">Session since ${esc(a.start)}</span><div class="timer" id="timer">0:00</div></div><button class="ghost" id="endBtn">End session</button></div>
@@ -388,16 +379,17 @@ views.today=()=>{const t=todayS(),a=activeSession(),wk=weekStart(t);
     h+=`<div class="card"><h3>Ready to climb?</h3><p class="mute">Start a session when you arrive at the gym. It keeps the time for you.</p>
       <div class="row" style="margin-top:14px"><button class="primary big" id="startBtn">Start session</button></div>
       <div class="row" style="margin-top:10px"><button class="ghost" id="pastBtn">Add an earlier session</button></div></div>`}
+  if(a)return h+'</main>';
   h+=`<div class="figs" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="fig"><b>${wkS.length}</b><span>sessions this week</span></div><div class="fig"><b>${sends}</b><span>sends this week</span></div>
       <div class="fig"><b>${streak}</b><span>${streak===1?'week':'weeks'} in a row</span>${streak?'<em>a missed week won’t break it</em>':''}</div></div>`;
   h+=`<h2>Your day</h2><div class="card"><div class="flexsp"><div><b>Water</b><div class="mute small">${plural(d.water||0,'glass').replace('glasss','glasses')} · ${L} L</div></div>
       <div class="stepper"><button id="wMinus" aria-label="One glass less">−</button><output>${d.water||0}</output><button id="wPlus" class="primary" aria-label="One glass more">+</button></div></div>
-      <p class="mute small" style="margin-top:12px">${[d.sleep?`Slept ${d.sleep}h`:'',d.mood?`Mood: ${MOODS[d.mood-1]}`:'',cd?`Cycle day ${cd}`:'',(d.meals&&Object.values(d.meals).some(Boolean))?'Meals logged':''].filter(Boolean).join(' · ')||'Sleep, mood and meals are optional.'}</p>
-      <button class="ghost" style="width:100%;margin-top:8px" id="dayBtn">Sleep, meals, mood</button></div>`;
+      <p class="mute small" style="margin-top:12px">${[d.sleep?`Slept ${d.sleep}h`:'',d.mood?`Mood: ${MOODS[d.mood-1]}`:'',d.ate?`Ate ${ATE[d.ate].toLowerCase()}`:'',hasMeals(d)?'Meal notes':''].filter(Boolean).join(' · ')||'Sleep, food and mood are optional.'}</p>
+      <button class="ghost" style="width:100%;margin-top:8px" id="dayBtn">Sleep, food, mood</button></div>`;
   return h+'</main>'};
 views.today.mount=()=>{const t=todayS(),a=activeSession();
   if(a){const tick=()=>{const el=$('#timer');if(!el)return;const s0=a.startTs||pd(a.date).getTime()+mins('00:00',a.start)*6e4;const m=Math.max(0,Math.floor((Date.now()-s0)/1000));el.textContent=`${Math.floor(m/3600)}:${pad(Math.floor(m/60)%60)}`+(m<3600?`:${pad(m%60)}`:'')};tick();ticker=setInterval(tick,1000);
-    $('#endBtn').onclick=()=>endSheet(a);$$('[data-climb]').forEach(b=>b.onclick=()=>climbSheet(S.climbs.find(c=>c.id===b.dataset.climb)))}
+    $('#endBtn').onclick=()=>endSheet(a);$$('[data-climb]').forEach(b=>b.onclick=()=>climbSheet(S.climbs.find(c=>c.id===b.dataset.climb)));return}
   else{$('#startBtn').onclick=()=>{const n=new Date();S.sessions.push({id:uid(),date:todayS(),start:hm(n),startTs:n.getTime(),end:null,fun:null,note:''});save();render();toast('Session started. Have fun up there.')};$('#pastBtn').onclick=()=>sessionSheet(null);
     const f=forgotten();if(f)$('#fSave').onclick=()=>{const v=$('#fEnd').value;if(!v){toast('Pick the time you finished.');return}if(mins(f.start,v)>16*60){toast(`That is before it started at ${f.start}.`);return}f.end=v;save();render();toast('Session closed.')}}
   const w=dd=>{const d=S.days[t]=S.days[t]||{};d.water=Math.max(0,(d.water||0)+dd);save();render()};$('#wPlus').onclick=()=>w(1);$('#wMinus').onclick=()=>w(-1);$('#dayBtn').onclick=()=>daySheet(t)};
@@ -411,16 +403,14 @@ const toggle=(a,v)=>{const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)};
 const tagPick=(k,list,sel)=>`<div class="tp">${list.map(t=>`<button type="button" data-${k}="${t}" class="${sel.includes(t)?'on':''}">${t}</button>`).join('')}</div>`;
 /* usual grade: median of your last 30 climbs from the last 60 days (needs 4+) */
 function typicalGrade(){const lo=addDays(todayS(),-60),r=S.climbs.filter(c=>c.date>=lo).sort((a,b)=>b.ts-a.ts).slice(0,30);if(r.length<4)return null;const x=r.map(c=>gi(c.grade)).filter(i=>i>=0).sort((a,b)=>a-b);return x.length?x[Math.floor(x.length/2)]:null}
-/* after a send of a grade new to the diary: was it really the first ever? */
-function askFirstEver(rec){$$('.askc').forEach(e=>e.remove());$$('.toast').forEach(t=>t.remove());const g=G(rec.grade),k=document.createElement('div');k.className='askc';
-  k.innerHTML=`<b>Was this your first ever ${esc(g.name)} climb?</b><div class="r"><button class="n">No</button><button class="y">Yes, first ever!</button></div>`;document.body.append(k);
-  const done=v=>{clearTimeout(tm);k.remove();const c=S.climbs.find(z=>z.id===rec.id);if(c){c.firstEver=v;save()}if(v)firstEverParty(g)};
-  const tm=setTimeout(()=>k.remove(),15000);k.querySelector('.y').onclick=()=>done(true);k.querySelector('.n').onclick=()=>done(false)}
-function firstEverParty(g){$$('.firstc').forEach(e=>e.remove());const cols=[g.color,g.color,'#ffffff','#ffd60a','#e8845a','#9ec5d6','#6fcf9f'];
-  const m=[`Your first ever ${g.name}! You should be really proud.`,`First ${g.name} ever. That is a milestone, and it is all yours.`,`A brand new grade: ${g.name}! Today you climbed something you never had before.`][Math.floor(Math.random()*3)];
-  const b=document.createElement('div');b.className='firstc';b.setAttribute('role','alert');b.innerHTML=`<div class="card"><div class="dot" style="background:${g.color}"></div><h2>First ever ${esc(g.name)}!</h2><p>${esc(m)}</p><div style="font-size:40px;margin-top:12px" aria-hidden="true">🤜🤛</div></div>`;
-  document.body.append(b);b.onclick=()=>b.remove();setTimeout(()=>b.remove(),4200);
-  confetti(cols,320);setTimeout(()=>confetti(cols,260),550);setTimeout(()=>confetti(cols,220),1100)}
+/* one big moment, only for a new hardest grade or a first ever. Any tap ends it and still does what it was meant to do */
+let endMoment=null;
+function moment(g,title,text,then){endMoment&&endMoment(true);dropCard();$$('.toast').forEach(t=>t.remove());
+  const b=document.createElement('div');b.className='firstc';b.setAttribute('role','status');b.innerHTML=`<div class="card"><div class="mh">${gHold(g)}</div><h2>${esc(title)}</h2><p>${esc(text)}</p></div>`;document.body.append(b);
+  const tm=setTimeout(()=>end(),3600),ts=reduce?[]:[0,500].map((d,i)=>setTimeout(()=>confetti([g.color,g.color,'#ffffff','#e8845a','#9ec5d6','#6fcf9f'],240-i*60),d));
+  const end=quiet=>{clearTimeout(tm);ts.forEach(clearTimeout);removeEventListener('pointerdown',tap,true);confetti(null);b.remove();endMoment=null;if(!quiet&&then)then()};
+  /* the tap that ends it lands first, so a quick next climb wins over the old card */
+  const tap=()=>{const n=cardN;setTimeout(()=>{if(endMoment===end)end(n!==cardN||!!sheetClose)},350)};addEventListener('pointerdown',tap,true);endMoment=end}
 function sendMsg(rec,typ,firstOfGrade,newHardest){const g=G(rec.grade),i=gi(rec.grade),u=typ==null?null:S.grades[typ],att=rec.att||1,hard=rec.feel==='Hard'||rec.feel==='Brutal',pick=a=>a[Math.floor(Math.random()*a.length)];
   if(!rec.sent){if(u&&i>typ)return pick([`A ${g.name} when you usually climb ${u.name}. Trying it takes guts!`,`Reaching up to ${g.name} is how progress starts. Good tries.`]);return pick(['Every try teaches your body the moves.','Projects are where the fun lives.','Good tries. It will go.'])}
   if(newHardest)return `New hardest grade in your diary: a ${g.name}! Take a moment to enjoy this one.`;
@@ -445,25 +435,25 @@ function addClimb(d,opts={}){let s=opts.sid?S.sessions.find(z=>z.id===opts.sid):
   if(!s){const n=new Date();s={id:uid(),date:todayS(),start:hm(n),startTs:n.getTime(),end:null,fun:null,note:''};S.sessions.push(s);made=true}
   const firstOfGrade=d.sent&&!S.climbs.some(z=>z.sent&&z.grade===d.grade);
   const hardest=Math.max(-1,...S.climbs.filter(z=>z.sent).map(z=>gi(z.grade)));
-  const typ=typicalGrade();const rec={id:uid(),sid:s.id,date:s.date,ts:Date.now(),...d};delete rec.tagsOpen;delete rec.useR;delete rec.rf;S.climbs.push(rec);save();render();
-  const above=typ!=null&&gi(d.grade)>typ,newH=firstOfGrade&&gi(d.grade)>hardest&&hardest>=0;
-  const msg=sendMsg(rec,typ,firstOfGrade&&rec.sent,newH);if(opts.quick)loggedCard(rec,(made?'Session started. ':'')+msg,made?s.id:null);else setTimeout(()=>toast((made?'Started a session for you. ':'')+msg,d.sent?4600:3600),150);
-  if(d.sent){const g=G(d.grade);puff(opts.x??innerWidth/2,opts.y??innerHeight*.6);brofist();
-    /* the big confetti is kept for climbs that stand out */
-    if(above||newH)confetti([g.color,'#ffffff','#e8845a','#9ec5d6','#6fcf9f'],260);
-    if(firstOfGrade&&!(typ!=null&&gi(d.grade)<typ))setTimeout(()=>{if(S.climbs.some(z=>z.id===rec.id))askFirstEver(rec)},3300)}
+  const typ=typicalGrade(),rec={id:uid(),sid:s.id,date:s.date,ts:Date.now(),...d};delete rec.tagsOpen;delete rec.useR;delete rec.rf;S.climbs.push(rec);save();render();if(opts.quick)$('#app').scrollTop=0;
+  const newH=firstOfGrade&&gi(d.grade)>hardest&&hardest>=0,q=firstOfGrade&&!(typ!=null&&gi(d.grade)<typ),g=G(d.grade);
+  const card=()=>{if(S.climbs.includes(rec))loggedCard(rec,(made?'Session started. ':'')+sendMsg(rec,typ,firstOfGrade&&rec.sent,newH),made?s.id:null,q,newH)};
+  if(d.sent&&opts.quick)puff(opts.x,opts.y);
+  if(newH)moment(g,`${g.name} is your new hardest`,'A grade you had not sent before.',card);else card()
   return rec}
-/* after two taps: fix the tries, add details or undo, all optional */
-let cardTm=0;const dropCard=()=>{clearTimeout(cardTm);$$('.logged').forEach(e=>e.remove())};
-function loggedCard(rec,msg,newSid){dropCard();$$('.toast').forEach(t=>t.remove());const k=document.createElement('div');k.className='logged';k.setAttribute('role','status');document.body.append(k);
-  const stay=()=>{clearTimeout(cardTm);cardTm=setTimeout(dropCard,8000)};
-  const draw=()=>{k.innerHTML=`<div>${esc(msg)}</div><div class="r"><button class="sq" data-t="-1" aria-label="One less try">−</button><span>${plural(rec.att,'try').replace('trys','tries')}</span><button class="sq" data-t="1" aria-label="One more try">+</button><u></u><button class="tx" data-de>Details</button><button class="tx" data-un>Undo</button></div>`;
+/* after logging: fix the tries, add details or undo, all optional. The card has its own place above the rack, so it covers nothing */
+let cardTm=0,cardN=0;const dropCard=()=>{clearTimeout(cardTm);$$('.logged').forEach(e=>e.remove())};
+function loggedCard(rec,msg,newSid,ask1,big){dropCard();cardN++;$$('.toast').forEach(t=>t.remove());const k=document.createElement('div');k.className='logged';k.setAttribute('role','status');
+  const stay=()=>{clearTimeout(cardTm);cardTm=setTimeout(dropCard,ask1?15000:8000)};
+  const draw=()=>{const g=G(rec.grade),det=$('#det');if(det.hidden)$('#dock').before(k);else $('.foot',det).before(k);
+    k.innerHTML=`<div>${esc(msg)}</div>${ask1?`<div class="q"><span>Was this your first ever ${esc(g.name)}?</span><button class="n">No</button><button class="y">Yes</button></div>`:''}<div class="r"><button class="sq" data-t="-1" aria-label="One less try">−</button><span>${plural(rec.att,'try').replace('trys','tries')}</span><button class="sq" data-t="1" aria-label="One more try">+</button><u></u><button class="tx" data-de>Details</button><button class="tx" data-un>Undo</button></div>`;
+    if(ask1){const done=v=>{ask1=false;rec.firstEver=v;save();if(v&&!big)moment(g,`Your first ever ${g.name}`,'It is marked in your diary.',()=>{if(S.climbs.includes(rec))loggedCard(rec,`First ever ${g.name}, saved.`,newSid)});else{if(v)msg=`First ever ${g.name}, saved.`;draw();stay()}};$('.y',k).onclick=()=>done(true);$('.n',k).onclick=()=>done(false)}
     $$('[data-t]',k).forEach(b=>b.onclick=()=>{rec.att=Math.max(1,rec.att+ +b.dataset.t);save();render();draw();stay()});
     $('[data-de]',k).onclick=()=>{dropCard();climbSheet(rec)};
-    $('[data-un]',k).onclick=()=>{dropCard();$$('.askc,.bro').forEach(e=>e.remove());S.climbs=S.climbs.filter(c=>c.id!==rec.id);if(newSid&&!sessClimbs(newSid).length)S.sessions=S.sessions.filter(z=>z.id!==newSid);save();render();toast('Climb removed')}};
+    $('[data-un]',k).onclick=()=>{dropCard();S.climbs=S.climbs.filter(c=>c.id!==rec.id);if(newSid&&!sessClimbs(newSid).length)S.sessions=S.sessions.filter(z=>z.id!==newSid);save();render();toast('Climb removed')}};
   draw();stay()}
 let dockPick=null;
-function dock(on){const k=$('#dock');k.hidden=!on;document.body.classList.toggle('hasdock',on);if(!on){dockPick=null;dropCard();return}
+function dock(on){const k=$('#dock');k.hidden=!on;if(!on){dockPick=null;dropCard();return}
   const g=dockPick&&S.grades.find(z=>z.id===dockPick);
   if(!g){k.innerHTML=`<div class="dh"><span>Log a climb: tap its grade</span><button data-full>Full form</button></div><div class="rack">${S.grades.map(z=>`<button data-q="${esc(z.id)}">${gHold(z)}<span>${esc(z.name)}</span></button>`).join('')}</div>`;
     $('[data-full]',k).onclick=()=>climbSheet({});$$('[data-q]',k).forEach(b=>b.onclick=()=>{dockPick=b.dataset.q;dropCard();dock(true)});return}
@@ -528,23 +518,25 @@ function sessionSheet(s){const isNew=!s;const d=s?{...s}:{date:todayS(),start:'1
     $('[data-ok]',el).onclick=()=>{grab();if(isNew){const n={id:uid(),...d,end:d.end||null};if(!n.end&&n.date!==todayS())n.end=n.start;S.sessions.push(n);save();closeSheet();location.hash='history';render();toast('Session added. Tap “Add climb” to fill it in.')}
       else{Object.assign(s,d);S.climbs.forEach(c=>{if(c.sid===s.id)c.date=d.date});save();closeSheet();render();toast('Saved')}}};draw();return()=>{grab();return JSON.stringify([d.date,d.start,d.end||'',d.fun,d.note])}})}
 
-function daySheet(date){const d=JSON.parse(JSON.stringify(S.days[date]||{}));d.meals=d.meals||{};
-  sheet('',el=>{const grab=()=>{const sl=$('#dSleep',el).value;d.sleep=sl===''?null:+sl;delete d.cycle;d.note=$('#dNote',el).value;['Breakfast','Lunch','Dinner','Snacks'].forEach(m=>d.meals[m]=$('#meal'+m,el).value)};
+function daySheet(date){openSec.delete('meals');const d=JSON.parse(JSON.stringify(S.days[date]||{}));const meals=hasMeals(d);
+  sheet('',el=>{const grab=()=>{const sl=$('#dSleep',el).value;d.sleep=sl===''?null:+sl;delete d.cycle;d.note=$('#dNote',el).value;if(meals)MEALS.forEach(m=>d.meals[m]=$('#meal'+m,el).value)};
     const draw=()=>{
     el.innerHTML=`<div class="grab"></div><h2>${esc(fmtDate(date))}</h2><p class="mute small">All optional. It helps you spot what goes with your good sessions.</p>
     <label>Water (glasses of ${S.glass} ml)</label><div class="stepper"><button data-w="-1" aria-label="One glass less">−</button><output>${d.water||0}</output><button data-w="1" class="primary" aria-label="One glass more">+</button><span class="mute">${((d.water||0)*S.glass/1000).toFixed(2)} L</span></div>
     <label for="dSleep">Sleep last night (hours)</label><input type="number" inputmode="decimal" step="0.5" min="0" max="16" id="dSleep" value="${esc(d.sleep??'')}">
     <label>Mood</label><div class="moods">${MOODS.map((m,i)=>`<button data-m="${i+1}" class="${d.mood===i+1?'on':''}"><b>${i+1}</b>${m}</button>`).join('')}</div>
-    <label>Meals</label>${['Breakfast','Lunch','Dinner','Snacks'].map(m=>`<input id="meal${m}" placeholder="${m}" value="${esc(d.meals[m]||'')}" style="margin-bottom:8px">`).join('')}
+    <label>Ate well?</label><div class="seg">${[['yes','Yes'],['so','So-so'],['no','No']].map(([k,v])=>`<button data-ate="${k}" class="${d.ate===k?'on':''}">${v}</button>`).join('')}</div>
+    ${meals?`<details class="sec" data-sec="meals" ${openSec.has('meals')?'open':''}><summary><div>Meal notes</div>${chev}</summary>${MEALS.map(m=>`<label for="meal${m}">${m}</label><input id="meal${m}" value="${esc(d.meals[m]||'')}">`).join('')}</details>`:''}
     <label for="dNote">Anything else (stress, soreness…)</label><textarea id="dNote">${esc(d.note||'')}</textarea>
     <div class="actions"><button class="ghost" data-x>Cancel</button><button class="primary" data-ok>Save</button></div>`;
     $$('[data-w]',el).forEach(b=>b.onclick=()=>{grab();d.water=Math.max(0,(d.water||0)+ +b.dataset.w);draw()});
+    $$('[data-ate]',el).forEach(b=>b.onclick=()=>{grab();if(d.ate===b.dataset.ate)delete d.ate;else d.ate=b.dataset.ate;draw()});
     $$('[data-m]',el).forEach(b=>b.onclick=()=>{grab();d.mood=d.mood===+b.dataset.m?null:+b.dataset.m;draw()});
     $('[data-x]',el).onclick=leaveSheet;$('[data-ok]',el).onclick=()=>{grab();S.days[date]=d;save();closeSheet();render();toast('Saved')}};draw();return()=>{grab();return JSON.stringify([d.water||0,d.sleep??null,d.mood||null,d.ate||null,d.note,d.meals])}})}
 
 /* ---- pencil: draws the hand-made shape behind every button, bar, number and card ---- */
 const pencil=(()=>{
-  const SEL='button:not(.stop):not(.climb),.btn,.card,.sess,.guess,.fig,.seg,.track i,.toast,.logged,.askc',NOT='.rack *,.dh *,.swatches *,.logged *';
+  const SEL='button:not(.stop):not(.climb),.btn,.card,.sess,.guess,.fig,.seg,.track i,.toast,.logged',NOT='.rack *,.dh *,.swatches *,.logged .r *,.grow *';
   const seeded=id=>{const r=rnd(id);for(let i=0;i<6;i++)r();return r},L=p=>'M'+p.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L')+'Z';
   const P=(d,fill,st,w,o)=>`<path d="${d}" fill="${fill||'none'}"${st?` stroke="${st}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`:''}${o?` opacity="${o}"`:''}/>`;
   const run=(r,a,b,c,d,amp,step)=>{const l=Math.hypot(c-a,d-b)||1,n=Math.max(2,Math.round(l/step)),nx=(b-d)/l,ny=(c-a)/l;return smooth(Array.from({length:n+1},(_,i)=>{const t=i/n,j=(r()-.5)*2*amp;return[a+(c-a)*t+nx*j,b+(d-b)*t+ny*j]}))};
@@ -563,8 +555,8 @@ const pencil=(()=>{
     fig:(w,h,r,c,y)=>P(run(r,1,y+4+r()*2,56+r()*30,y+3+r()*2.5,.9,24),0,'var(--acc)',1.9)+P(run(r,5,y+7+r()*2,46+r()*30,y+6+r()*2,.8,24),0,'var(--acc)',1.1,.8),
     seg:(w,h,r)=>P(run(r,0,h+1,w,h,1.2,40),0,'var(--ln)',1.5),
     card:(w,h,r)=>P(run(r,0,1,w,0,1.6,40),0,'var(--ln)',1.8)+P(run(r,w*.06,4,w*(.6+r()*.25),4,1,40),0,'var(--ln)',.9)};
-  const kind=e=>{const m=q=>e.matches(q);if(e.tagName==='I')return'bar';if(m('.fig,.seg'))return e.classList[0];if(m('.firstc .card,.bro .card'))return'paper';if(m('.card,.sess,.guess'))return'card';if(m('.toast,.logged,.askc'))return'dark';
-    if(m('.askc .y'))return'yes';if(m('.askc .n,.danger'))return'line';if(m('.gradepick *,.rpick *'))return m('.on')?'picked':'pale';if(m('.primary'))return'primary';if(m('.on,.dark'))return'dark';if(m('.ghost'))return'ghost';if(m('.seg *'))return'';if(m('#older'))return'solid';return m('.tp *,.chips *')?'tag':'soft'};
+  const kind=e=>{const m=q=>e.matches(q);if(e.tagName==='I')return'bar';if(m('.fig,.seg'))return e.classList[0];if(m('.firstc .card'))return'paper';if(m('.card,.sess,.guess'))return'card';if(m('.toast,.logged'))return'dark';
+    if(m('.logged .y'))return'yes';if(m('.logged .n,.danger'))return'line';if(m('.gradepick *,.rpick *'))return m('.on')?'picked':'pale';if(m('.primary'))return'primary';if(m('.on,.dark'))return'dark';if(m('.ghost'))return'ghost';if(m('.seg *'))return'';if(m('#older'))return'solid';return m('.tp *,.chips *')?'tag':'soft'};
   const memo=new WeakMap(),ro=new ResizeObserver(()=>sync());
   /* measure everything first, then draw, so a tap costs one layout at most */
   const sync=()=>{const todo=[];for(const e of document.querySelectorAll(SEL)){if(e.matches(NOT))continue;const w=e.offsetWidth,h=e.offsetHeight;if(!w||!h)continue;const k=kind(e),key=k+w+'x'+h,m=memo.get(e);if(m&&m.key===key&&(!k||m.svg.parentNode===e))continue;const b=k==='fig'&&e.querySelector('b');todo.push([e,w,h,k,key,m,b?b.offsetTop+b.offsetHeight-(b.offsetParent===e?0:e.offsetTop):47])}
@@ -695,7 +687,7 @@ let histW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==histW){histW
 function hideDet(){const o=detSpr;detSpr=null;detSid=null;if(o){springs.delete(o);if(o.src)o.src.style.visibility=''}$('#det').hidden=true}
 function showDet(src){const det=$('#det'),s=detSid&&S.sessions.find(z=>z.id===detSid);if(!s){hideDet();return}
   const keep=!src&&!det.hidden?$('.body',det)?.scrollTop||0:0,cl=sessClimbs(s.id),sent=cl.filter(c=>c.sent),dy=S.days[s.date]||{};if(detSpr){springs.delete(detSpr);detSpr=null}
-  const day=[dy.water?`${(dy.water*S.glass/1000).toFixed(1)} L water`:'',dy.sleep?`${dy.sleep}h sleep`:'',dy.mood?`mood ${MOODS[dy.mood-1].toLowerCase()}`:''].filter(Boolean).join(' · ');
+  const day=[dy.water?`${(dy.water*S.glass/1000).toFixed(1)} L water`:'',dy.sleep?`${dy.sleep}h sleep`:'',dy.ate?`ate ${ATE[dy.ate].toLowerCase()}`:'',dy.mood?`mood ${MOODS[dy.mood-1].toLowerCase()}`:''].filter(Boolean).join(' · ');
   det.hidden=false;det.style.clipPath='none';det.innerHTML=`<div class="body"><div><div class="dhold">${topHold(s)}</div></div><div><span class="dt">${esc(sessDay(s))}</span></div><div class="rest">
     <p class="mute">${esc(s.start||'')}${s.end?'–'+esc(s.end)+' · '+fmtDur(mins(s.start,s.end)):openWord(s).replace(',',' ·')}${s.fun?` · fun ${s.fun}/5 (${FUN[s.fun-1]})`:''}</p>
     <div class="figs" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="fig"><b>${sent.length}</b><span>${sent.length===1?'send':'sends'}</span></div><div class="fig"><b>${cl.length}</b><span>${cl.length===1?'route':'routes'} tried</span></div><div class="fig"><b>${sent.filter(c=>(c.att||1)===1).length}</b><span>flashed</span></div></div>
@@ -804,7 +796,7 @@ const redrawRoutes=()=>{if(/^#route(s|-)/.test(location.hash)&&!$('.sheet-bg'))r
 function sizeCanvas(cv,route,w){cv.width=w;cv.height=Math.round(w*(route.ar||1.33))}
 
 let routeFilter='all';
-views.routes=()=>{let h=header('Routes','Turn a photo of a route into a hand-drawn map of its holds.')+'<main><div class="row" style="margin-top:16px"><button class="primary big" id="newR">New route from a photo</button></div>';
+views.routes=()=>{let h=mini('Routes','Photos turned into hand-drawn maps of the holds.')+'<main><div class="row" style="margin-top:16px"><button class="primary big" id="newR">New route from a photo</button></div>';
   const shown=[...S.routes].sort((a,b)=>(b.ts||0)-(a.ts||0)).filter(r=>routeIn(r,routeFilter));
   if(S.routes.length)h+=`<div class="chips" style="margin-top:14px">${Object.entries(RF).map(([k,v])=>`<button data-rfl="${k}" class="${k===routeFilter?'on':''}">${v}</button>`).join('')}</div>`;
   if(S.routes.length&&!shown.length)h+=`<div class="empty">No routes saved ${RF[routeFilter].toLowerCase()}.</div>`;
@@ -813,8 +805,8 @@ views.routes=()=>{let h=header('Routes','Turn a photo of a route into a hand-dra
   return h+'</main>'};
 views.routes.mount=()=>{$('#newR').onclick=()=>{location.hash='newroute'};$$('[data-rfl]').forEach(b=>b.onclick=()=>{routeFilter=b.dataset.rfl;render()});$$('canvas[data-r]').forEach(cv=>{const r=S.routes.find(z=>z.id===cv.dataset.r);sizeCanvas(cv,r,300);drawRoute(cv,r,Infinity)})};
 
-views.route=id=>{const r=S.routes.find(z=>z.id===id);if(!r)return header('Route not found')+'<main><p><a href="#routes">Back to routes</a></p></main>';const g=G(r.grade),cl=S.climbs.filter(c=>c.rid===r.id),sent=cl.find(c=>c.sent),tries=cl.reduce((a,c)=>a+(c.att||1),0);
-  return header(esc(r.name||'Unnamed route'),`${esc(g.name)} · ${r.holds.length} holds${r.ts?' · saved '+esc(fmtShort(routeDay(r))):''}${[...(r.sts||[]),...(r.hts||[])].length?' · '+esc([...(r.sts||[]),...(r.hts||[])].join(', ')):''}`)+`<main><div class="stage" style="margin-top:16px"><canvas id="big"></canvas><img id="ph" alt="Route photo" style="display:none;width:100%"></div>
+views.route=id=>{const r=S.routes.find(z=>z.id===id);if(!r)return mini('Route not found')+'<main><p><a href="#routes">Back to routes</a></p></main>';const g=G(r.grade),cl=S.climbs.filter(c=>c.rid===r.id),sent=cl.find(c=>c.sent),tries=cl.reduce((a,c)=>a+(c.att||1),0);
+  return mini(esc(r.name||'Unnamed route'),`${esc(g.name)} · ${r.holds.length} holds${r.ts?' · saved '+esc(fmtShort(routeDay(r))):''}${[...(r.sts||[]),...(r.hts||[])].length?' · '+esc([...(r.sts||[]),...(r.hts||[])].join(', ')):''}`)+`<main><div class="stage" style="margin-top:16px"><canvas id="big"></canvas><img id="ph" alt="Route photo" style="display:none;width:100%"></div>
   <div class="row" style="margin-top:10px"><button id="photoT">Show photo</button><button id="editR">Edit holds</button></div>
   <div class="figs"><div class="fig"><b>${tries}</b><span>tries logged</span></div><div class="fig"><b>${sent?'Yes':'Not yet'}</b><span>${sent?'sent on '+esc(fmtShort(sent.date)):'it will go'}</span></div></div>
   <button class="primary big" id="logR">Log a try on this route</button>
@@ -829,16 +821,16 @@ views.route.mount=async id=>{const r=S.routes.find(z=>z.id===id);if(!r)return;co
 let ed=null;
 const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
 function scaledCanvas(src,w0,h0,max=1000){const k=Math.min(1,max/Math.max(w0,h0)),c=document.createElement('canvas');c.width=Math.round(w0*k);c.height=Math.round(h0*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c}
-views.newroute=()=>header('New route','One photo of the whole boulder works best, taken from a few steps back.')+`<main id="edMain"></main>`;
+views.newroute=()=>slim('New route')+`<main id="edMain"></main>`;
 views.newroute.mount=()=>{ed={id:uid(),step:1,sub:'pick',starts:[],top:null,em:'start',hts:[],sts:[],holds:[],target:null,tol:.5,mode:'pick',name:'',grade:lastGrade||S.grades[0].id,img:null,isNew:true};edDraw()};
-views.edit=id=>header('Edit route','Tap holds to add or remove them.')+`<main id="edMain"></main>`;
+views.edit=id=>slim('Edit route')+`<main id="edMain"></main>`;
 views.edit.mount=async id=>{const r=S.routes.find(z=>z.id===id);if(!r){location.hash='routes';return}const u=await DB.get('photo:'+id);
   ed={id,step:1,sub:'add',starts:[...(r.starts||[])],top:r.top||null,em:'start',hts:[...(r.hts||[])],sts:[...(r.sts||[])],holds:JSON.parse(JSON.stringify(r.holds)),target:r.target||null,tol:r.tol??.5,mode:'edit',name:r.name||'',grade:r.grade,hex:r.hex,img:null,isNew:false};
   if(u){const i=await loadImg(u);ed.img=scaledCanvas(i,i.naturalWidth,i.naturalHeight)}edDraw()};
 function edDraw(){const m=$('#edMain');if(!m)return;
-  if(!ed.img){m.innerHTML=`<div class="card" style="margin-top:16px"><label class="btn primary" style="width:100%;min-height:60px;font-size:18px;margin:0" for="fPhoto">Take or choose a photo</label><input type="file" id="fPhoto" accept="image/*" hidden>
+  if(!ed.img){$('#edStep').textContent='';m.innerHTML=`<div class="card" style="margin-top:16px"><label class="btn primary" style="width:100%;min-height:60px;font-size:18px;margin:0" for="fPhoto">Take or choose a photo</label><input type="file" id="fPhoto" accept="image/*" hidden>
     <label class="btn" style="width:100%;margin:10px 0 0" for="fVid">Pick a frame from a video</label><input type="file" id="fVid" accept="video/*" hidden>
-    <p class="mute small" style="margin-top:12px">Your photo stays on this phone.</p></div><div id="vidBox"></div>
+    <p class="mute small" style="margin-top:12px">One photo of the whole boulder works best, taken from a few steps back. It stays on this phone.</p></div><div id="vidBox"></div>
     ${!ed.isNew?'<div class="guess">This route has no saved photo, so you can only rename it or change its grade.</div>':''}${!ed.isNew?edForm():''}`;
     $('#fPhoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);try{const i=await loadImg(u);ed.img=scaledCanvas(i,i.naturalWidth,i.naturalHeight);edDraw()}catch(err){toast('Could not open that photo.')}};
     $('#fVid').onchange=e=>{const f=e.target.files[0];if(!f)return;const vb=$('#vidBox');vb.innerHTML=`<div class="card"><video id="vid" playsinline muted preload="auto" style="width:100%;border-radius:12px;background:#000"></video><label for="vSeek">Scrub to the frame that shows the whole route</label><input type="range" id="vSeek" min="0" max="1000" value="0" style="padding:0"><button class="primary big" id="vUse" style="margin-top:10px">Use this frame</button></div>`;
@@ -849,7 +841,8 @@ function edDraw(){const m=$('#edMain');if(!m)return;
   const st=ed.step||1;ed.mode=st===1?(ed.sub==='pick'?'pick':'edit'):'ends';ed.em=st===3?'top':'start';
   const titles=['Route and holds','Start holds','Top hold','Preview and details'];
   const hint=st===1?(ed.sub==='pick'?'Tap one hold of your route on the photo, or choose its colour below.':ed.sub==='join'?(ed.joinA?'Now tap the other piece of the same hold.':'Tap two pieces that belong to the same hold to join them.'):'Tap an outline to remove it. Tap anywhere else to add a hold there.'):st===2?'Tap the hold or holds where your hands start. You can pick up to two.':st===3?'Tap the top hold, the one you finish on.':'';
-  m.innerHTML=`<div class="steps" aria-hidden="true">${[1,2,3,4].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div><p class="small mute" style="margin:0">Step ${st} of 4</p><h2 style="margin-top:2px">${titles[st-1]}</h2>
+  $('#edStep').textContent=`Step ${st} of 4: ${titles[st-1].toLowerCase()}`;
+  m.innerHTML=`<div class="steps" aria-hidden="true">${[1,2,3,4].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>
     ${st===1?`<div class="seg"><button data-sub="pick" class="${ed.sub==='pick'?'on':''}">Pick colour</button><button data-sub="add" class="${ed.sub==='add'?'on':''}">Add / remove</button><button data-sub="join" class="${ed.sub==='join'?'on':''}" ${n>1?'':'disabled'}>Join</button></div>`:''}
     ${st<4?`<p class="small" style="margin:10px 0" id="edHint">${hint}</p><div class="stage"><canvas id="edCv"></canvas></div>`:''}
     ${st===1?`<p class="small" style="margin:8px 0"><b id="edCount">${plural(n,'hold')}</b> ${ed.target?'found':''}</p>
@@ -880,7 +873,9 @@ function edDraw(){const m=$('#edMain');if(!m)return;
   const clr=$('#clr');if(clr)clr.onclick=()=>{ed.holds=[];ed.starts=[];ed.top=null;edDraw()};
   const pv=$('#pv');if(pv){const r={id:ed.id,holds:ed.holds,hex:ed.hex,ar:ed.img.height/ed.img.width,starts:ed.starts,top:ed.top};sizeCanvas(pv,r,Math.min(800,Math.round(pv.parentElement.clientWidth*devicePixelRatio)||500));drawRoute(pv,r)}
   edFormMount();if(st===4){const rc=$('#rCancel');rc.textContent='Back';rc.onclick=()=>go(3)}}
-function runDetect(){if(!ed.target)return;ed.starts=[];ed.top=null;ed.hex=holdHex(ed.target);ed.holds=detectHolds(ed.img,ed.target,ed.tol).map(h=>({...h,id:uid()}))}
+/* the grade whose colour is nearest to the picked hold; greys and very dark holds are matched by brightness, the rest by hue */
+function closestGrade([h,s,v]){const grey=s<.22||v<.2;let best=null,bd=1/0;for(const g of S.grades){const[a,b,c]=rgb2hsv(...hexRgb(/^#[0-9a-f]{6}$/i.test(g.color)?g.color:'#999999')),gg=b<.22||c<.2,dh=Math.abs(h-a),d=(gg!==grey?500:0)+(grey?Math.abs(v-c)*100:Math.min(dh,360-dh)+Math.abs(v-c)*12);if(d<bd){bd=d;best=g.id}}return best}
+function runDetect(){if(!ed.target)return;if(ed.isNew&&!ed.graded)ed.grade=closestGrade(ed.target)||ed.grade;ed.starts=[];ed.top=null;ed.hex=holdHex(ed.target);ed.holds=detectHolds(ed.img,ed.target,ed.tol).map(h=>({...h,id:uid()}))}
 /* join two pieces: new outline = farthest outline point per direction from the combined centre */
 function mergeHolds(a,b,ar){const A=ed.holds.find(h=>h.id===a),B=ed.holds.find(h=>h.id===b);if(!A||!B)return;const NA=36,pts=[];
   for(const h of[A,B]){const pr=h.poly||Array(NA).fill(h.r),n=pr.length;for(let i=0;i<n;i++){const an=i/n*Math.PI*2;pts.push([h.x+Math.cos(an)*pr[i],h.y*ar+Math.sin(an)*pr[i]])}}
@@ -898,7 +893,7 @@ function edForm(){return `<h2>Details</h2><label for="rName">Name</label><input 
   <label>Hold types</label>${tagPick('rh',HOLDS,ed.hts)}<label>Route style</label>${tagPick('rs',STYLES,ed.sts)}
   <div class="row" style="margin-top:18px"><button class="ghost" id="rCancel">Cancel</button><button class="primary" id="rSave">Save route</button></div>`}
 function edFormMount(){const nm=$('#rName');if(!nm)return;nm.oninput=()=>ed.name=nm.value;
-  $$('[data-rg]').forEach(b=>b.onclick=()=>{ed.grade=b.dataset.rg;$$('[data-rg]').forEach(z=>z.classList.toggle('on',z===b))});
+  $$('[data-rg]').forEach(b=>b.onclick=()=>{ed.grade=b.dataset.rg;ed.graded=true;$$('[data-rg]').forEach(z=>z.classList.toggle('on',z===b))});
   $$('[data-rh]').forEach(b=>b.onclick=()=>{toggle(ed.hts,b.dataset.rh);b.classList.toggle('on')});$$('[data-rs]').forEach(b=>b.onclick=()=>{toggle(ed.sts,b.dataset.rs);b.classList.toggle('on')});
   $('#rCancel').onclick=()=>{location.hash=ed.isNew?'routes':'route-'+ed.id};
   $('#rSave').onclick=async()=>{if(ed.img&&!ed.holds.length){toast('Add at least one hold first.');return}
@@ -908,6 +903,10 @@ function edFormMount(){const nm=$('#rName');if(!nm)return;nm.oninput=()=>ed.name
 
 /* ---------- progress / analytics ---------- */
 let period='week';
+/* sections that open on tap and remember it while the app is running */
+const openSec=new Set(),chev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 4.6c2 2.6 4.2 5 6.4 7.2c-2.3 2.300-4.400 4.700-6.100 7.400"/></svg>';
+const sec=(id,title,sum,html)=>`<details class="sec" data-sec="${id}" ${openSec.has(id)?'open':''}><summary><div><h2>${title}</h2>${sum?`<p class="mute small">${esc(sum)}</p>`:''}</div>${chev}</summary>${html}</details>`;
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.sec;if(k)openSec[e.target.open?'add':'delete'](k)},true);
 function range(p){const t=todayS();if(p==='day')return[t,t,t,t];if(p==='week'){const a=weekStart(t);return[a,t,addDays(a,-7),addDays(a,-1)]}
   if(p==='month'){const a=monthStart(t),d=pd(a);d.setMonth(d.getMonth()-1);return[a,t,ymd(d),addDays(a,-1)]}return['0000-00-00',t,null,null]}
 views.stats=()=>{const[a,b,pa,pb]=range(period),inR=(x,lo,hi)=>x.date>=lo&&x.date<=hi;
@@ -916,29 +915,30 @@ views.stats=()=>{const[a,b,pa,pb]=range(period),inR=(x,lo,hi)=>x.date>=lo&&x.dat
   const label={day:'today',week:'this week',month:'this month',all:'so far'}[period],plabel={day:'',week:'last week',month:'last month'}[period];
   let title;if(!S.climbs.length)title='Your progress will grow here';else if(!cl.length)title=period==='all'?'Nothing logged yet':`No climbs logged ${label} yet`;else{title=`${plural(sends,'send')} ${label}`}
   let sub='';if(plabel&&cl.length){const d=sends-prevSends;sub=d>0?`${d} more than ${plabel}.`:d===0&&sends?`Same as ${plabel}. Steady is good.`:prevSends?`${plabel[0].toUpperCase()+plabel.slice(1)} you had ${prevSends}. Every week is different.`:''}
-  let h=header(esc(title),esc(sub))+`<main><div class="seg" style="margin-top:16px">${['day','week','month','all'].map(p=>`<button data-per="${p}" class="${p===period?'on':''}">${{day:'Today',week:'Week',month:'Month',all:'All time'}[p]}</button>`).join('')}</div>
+  let h=mini(esc(title),esc(sub))+`<main><div class="seg" style="margin-top:16px">${['day','week','month','all'].map(p=>`<button data-per="${p}" class="${p===period?'on':''}">${{day:'Today',week:'Week',month:'Month',all:'All time'}[p]}</button>`).join('')}</div>
    <div class="figs"><div class="fig"><b>${ss.length}</b><span>sessions</span></div><div class="fig"><b>${sends}</b><span>sends</span></div><div class="fig"><b>${tries}</b><span>tries</span></div><div class="fig"><b>${time?fmtDur(time):'–'}</b><span>on the wall</span></div></div>`;
-  /* sends by grade */
-  const max=Math.max(1,...S.grades.map(g=>cl.filter(c=>c.grade===g.id).length));
-  h+=`<h2>By grade</h2><div class="card bars">${S.grades.map(g=>{const all=cl.filter(c=>c.grade===g.id),s=all.filter(c=>c.sent).length,o=all.length-s;return `<div class="bar"><span class="row" style="gap:6px;flex-wrap:nowrap">${dot(g.color)}<span>${esc(g.name)}</span></span><div class="track"><i style="width:${s/max*100}%;background:${esc(g.color)}"></i><i style="width:${o/max*100}%;background:${esc(g.color)};opacity:.3"></i></div><b>${s}${o?`<span class="mute">/${s+o}</span>`:''}</b></div>`}).join('')}<p class="mute small" style="margin:4px 0 0">Solid: sent. Faded: still projects.</p></div>`;
-  /* sends per session */
-  const last=sortedSessions().filter(s=>period==='all'||inR(s,a,b)).slice(0,10).reverse();
-  if(last.length){const mx=Math.max(1,...last.map(s=>sessClimbs(s.id).filter(c=>c.sent).length));
-    h+=`<h2>Sends per session</h2><div class="card bars">${last.map(s=>{const n=sessClimbs(s.id).filter(c=>c.sent).length;return `<div class="bar"><span>${esc(fmtShort(s.date))}</span><div class="track"><i style="width:${n/mx*100}%;background:var(--brand)"></i></div><b>${n}</b></div>`}).join('')}</div>`}
-  /* grade ladder over 10 weeks */
+  /* ten weeks at a glance */
   if(S.climbs.length){const wks=[];let w=weekStart(todayS());for(let i=0;i<10;i++){wks.unshift(w);w=addDays(w,-7)}
-    h+=`<h2>Progress over 10 weeks</h2><div class="card"><div class="heat" style="grid-template-columns:64px repeat(10,minmax(0,1fr))">`;
+    h+=`<h2>Ten weeks</h2><div class="heat" style="grid-template-columns:64px repeat(10,minmax(0,1fr))">`;
     [...S.grades].reverse().forEach(g=>{h+=`<span class="row" style="gap:4px;flex-wrap:nowrap">${dot(g.color,'style="width:14px;height:14px;background:'+esc(g.color)+'"')}<span style="overflow:hidden;text-overflow:ellipsis">${esc(g.name)}</span></span>`;
-      wks.forEach(wk=>{const n=S.climbs.filter(c=>c.sent&&c.grade===g.id&&c.date>=wk&&c.date<addDays(wk,7)).length;h+=`<span class="c" style="${n?`background:${esc(g.color)};color:${isLight(g.color)?'#111':'#fff'}`:''}" title="${n} sends">${n||''}</span>`})});
-    h+=`<span></span>${wks.map((wk,i)=>`<span class="mute" style="text-align:center;font-size:12px">${i%2?'':esc(fmtShort(wk).replace(/\s.*/,''))}</span>`).join('')}</div><p class="mute small">Each square is a week. Numbers are sends at that grade. Watch colour creep up the ladder.</p></div>`}
-  h+=bests()+skillsHtml()+conditionsHtml()+'</main>';return h};
+      wks.forEach(wk=>{const n=S.climbs.filter(c=>c.sent&&c.grade===g.id&&c.date>=wk&&c.date<addDays(wk,7)).length;h+=`<span class="c${n?' f':''}" style="${n?`background:${esc(g.color)};color:${isLight(g.color)?'#111':'#fff'}`:''}" title="${n} sends">${n||''}</span>`})});
+    h+=`<span></span>${wks.map((wk,i)=>`<span class="mute" style="text-align:center;font-size:12px;white-space:nowrap">${i%2?'':esc(fmtShort(wk))}</span>`).join('')}</div><p class="mute small">Each square is a week, each number the sends at that grade.</p>`}
+  h+=bests();
+  const max=Math.max(1,...S.grades.map(g=>cl.filter(c=>c.grade===g.id).length));
+  h+=`<h2>By grade</h2><div class="bars">${S.grades.map(g=>{const all=cl.filter(c=>c.grade===g.id),s=all.filter(c=>c.sent).length,o=all.length-s;return `<div class="bar"><span class="row" style="gap:6px;flex-wrap:nowrap">${dot(g.color)}<span>${esc(g.name)}</span></span><div class="track"><i style="width:${s/max*100}%;background:${esc(g.color)}"></i><i style="width:${o/max*100}%;background:${esc(g.color)};opacity:.3"></i></div><b>${s}${o?`<span class="mute">/${s+o}</span>`:''}</b></div>`}).join('')}</div><p class="mute small">Solid: sent. Faded: still projects.</p>`;
+  const last=sortedSessions().filter(s=>period==='all'||inR(s,a,b)).slice(0,10).reverse(),ns=last.map(s=>sessClimbs(s.id).filter(c=>c.sent).length);
+  if(last.length){const mx=Math.max(1,...ns);
+    h+=sec('sess','Sends per session',`${(ns.reduce((x,y)=>x+y,0)/ns.length).toFixed(1)} on average over ${ns.length===1?'1 session':`the last ${ns.length} sessions`}.`,`<div class="bars">${last.map((s,i)=>`<div class="bar"><span>${esc(fmtShort(s.date))}</span><div class="track"><i style="width:${ns[i]/mx*100}%;background:var(--brand)"></i></div><b>${ns[i]}</b></div>`).join('')}</div>`)}
+  const fs=S.grades.map(g=>S.climbs.filter(c=>c.sent&&c.grade===g.id).sort((x,y)=>x.ts-y.ts)[0]).filter(Boolean);
+  if(fs.length){const n=fs.reduce((m,c)=>c.ts>m.ts?c:m);h+=sec('firsts','First sends',`Newest: ${G(n.grade).name}, ${fmtShort(n.date)}.`,fs.map(c=>`<p class="row" style="gap:8px;flex-wrap:nowrap;margin:8px 0"><span style="flex:none;display:flex">${dot(G(c.grade).color)}</span><span>First ${esc(G(c.grade).name)} on ${esc(fmtDate(c.date))}</span></p>`).join(''))}
+  h+=sec('skills','Strengths and practice',...skillsHtml())+sec('pat','What goes with good sessions',...conditionsHtml());
+  return h+'</main>'};
 views.stats.mount=()=>$$('[data-per]').forEach(b=>b.onclick=()=>{period=b.dataset.per;render()});
 function isLight(hex){const n=parseInt(hex.slice(1),16);return((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>150}
 function bests(){const sent=S.climbs.filter(c=>c.sent);if(!sent.length)return'';const hard=sent.reduce((m,c)=>gi(c.grade)>gi(m.grade)?c:m);
   const per=S.sessions.map(s=>[s,sessClimbs(s.id).filter(c=>c.sent).length]).sort((a,b)=>b[1]-a[1])[0];
-  const firsts=S.grades.map(g=>sent.filter(c=>c.grade===g.id).sort((a,b)=>a.ts-b.ts)[0]).filter(Boolean);const flashes=sent.filter(c=>c.att===1).length;
-  return `<h2>Personal bests</h2><div class="figs"><div class="fig"><b>${dot(G(hard.grade).color)} ${esc(G(hard.grade).name)}</b><span>hardest send, ${esc(fmtShort(hard.date))}</span></div><div class="fig"><b>${per[1]}</b><span>most sends in one session</span></div><div class="fig"><b>${flashes}</b><span>flashes</span></div></div>
-  <div class="card"><h3>First sends</h3>${firsts.map(c=>`<p class="row" style="gap:8px;flex-wrap:nowrap;margin:8px 0">${dot(G(c.grade).color)}<span>First ${esc(G(c.grade).name)} on ${esc(fmtDate(c.date))}</span></p>`).join('')}</div>`}
+  const flashes=sent.filter(c=>c.att===1).length;
+  return `<h2>Personal bests</h2><div class="figs bests"><div class="fig"><b>${dot(G(hard.grade).color)} ${esc(G(hard.grade).name)}</b><span>hardest send, ${esc(fmtShort(hard.date))}</span></div><div class="fig"><b>${per[1]}</b><span>most sends in one session</span></div><div class="fig"><b>${flashes}</b><span>flashes</span></div></div>`}
 const EX={
 Jug:['Climb steep jug routes with straight arms and quiet feet. Efficiency is the goal.','Dead hangs from a towel over a bar, 20 s, 3 sets.'],
 Crimp:['Climb easy crimpy routes with an open hand and good footwork, then add a grade slowly.','Hangboard: short hangs on a big edge, 5 to 7 s, 3 to 5 sets, only when warm and pain free.'],
@@ -959,51 +959,60 @@ Compression:['Squeeze between holds and keep body tension from hands through the
 Mantle:['Practise mantles on low boulders: high foot first, then push like a push-up.','Chair dips or push-ups, 3 x 8, plus ankle mobility.'],
 Coordination:['Technique games: flagging, drop knees and one new skill on each easy route.','Hip mobility: frog stretch and pigeon pose, 1 min each side.']};
 function skillsHtml(){const rows=[];[['hts',HOLDS,'Hold types'],['sts',STYLES,'Route styles']].forEach(([k,list])=>list.forEach(t=>{const cl=S.climbs.filter(c=>(c[k]||[]).includes(t));if(cl.length)rows.push({t,k,n:cl.length,s:cl.filter(c=>c.sent).length,hard:cl.filter(c=>c.feel==='Hard'||c.feel==='Brutal').length})}));
-  let h='<h2>Strengths and what to work on</h2>';
-  if(!rows.length)return h+'<div class="card empty">Add hold types and route style when you log a climb (or on a route) and this will show what you climb well.</div>';
+  let h='';if(!rows.length)return['Needs hold types or route styles.','<p class="mute">Add hold types and route style when you log a climb (or on a route) and this will show what you climb well.</p>'];
   rows.forEach(r=>r.score=r.s/r.n-0.1*r.hard/r.n);const ok=rows.filter(r=>r.n>=3),strong=[...ok].filter(r=>r.s/r.n>=.6).sort((a,b)=>b.score-a.score).slice(0,3),weak=[...ok].filter(r=>r.s/r.n<.75&&!strong.includes(r)).sort((a,b)=>a.score-b.score).slice(0,3);
   h+=`<div class="card"><p class="mute small" style="margin-top:0">Share of climbs sent, from all your climbs. Faded rows need 3 or more climbs to count.</p>${[...rows].sort((a,b)=>b.n-a.n).map(r=>`<div class="sk ${r.n<3?'few':r.s/r.n<.5?'low':''}"><span>${esc(r.t)}</span><div class="track"><i style="width:${Math.round(r.s/r.n*100)}%"></i></div><b>${r.s}/${r.n}</b></div>`).join('')}</div>`;
   h+=strong.length?`<div class="card"><h3>You climb these well</h3><p>${strong.map(r=>esc(r.t)).join(', ')}. Keep enjoying them!</p></div>`:'';
   if(weak.length)h+=`<div class="card"><h3>Worth some practice</h3><p class="mute small">Not weaknesses, just where there is the most room to grow.</p>${weak.map(r=>`<div class="ex"><b>${esc(r.t)}</b> <span class="mute small">(${r.s} of ${r.n} sent)</span><details><summary>Ideas to try</summary><p class="small" style="margin:4px 0"><b>At the gym</b></p><ul class="small"><li>${esc(EX[r.t][0])}</li></ul><p class="small" style="margin:4px 0"><b>At home</b></p><ul class="small"><li>${esc(EX[r.t][1])}</li></ul></details></div>`).join('')}<p class="mute small">Warm up first, rest between sessions, and skip any finger training if you feel pain. This is general advice, not a coach or medical guidance.</p></div>`;
   else if(ok.length)h+='<div class="card"><h3>Worth some practice</h3><p>Nothing stands out as weak yet. Try new styles to learn more.</p></div>';
-  return h}
+  return[strong.length||weak.length?[strong.length?`Going well: ${strong.map(r=>r.t).join(', ')}.`:'',weak.length?`To practise: ${weak.map(r=>r.t).join(', ')}.`:''].filter(Boolean).join(' '):'Needs 3 or more climbs of one type.',h]}
 /* fun and sends are compared separately, and only once both sides have enough sessions */
 const NEED=5,low=l=>/^\d/.test(l)?l:l.toLowerCase();
-function conditionsHtml(){const now=activeSession(),rows=S.sessions.filter(s=>s!==now&&(s.fun||sessClimbs(s.id).length)).map(s=>{const d=S.days[s.date]||{};return{fun:s.fun||null,sends:sessClimbs(s.id).filter(c=>c.sent).length,water:d.water>0?d.water*S.glass/1000:null,sleep:d.sleep??null,mood:d.mood||null}});
+function conditionsHtml(){const now=activeSession(),rows=S.sessions.filter(s=>s!==now&&(s.fun||sessClimbs(s.id).length)).map(s=>{const d=S.days[s.date]||{};return{fun:s.fun||null,sends:sessClimbs(s.id).filter(c=>c.sent).length,water:d.water>0?d.water*S.glass/1000:null,sleep:d.sleep??null,mood:d.mood||null,ate:d.ate||null}});
   const avg=(a,k)=>{const v=a.map(r=>r[k]).filter(x=>x!=null);return v.length>=NEED?v.reduce((s,x)=>s+x,0)/v.length:null};
-  const tests=[['Water','water',v=>v>=1.5,'1.5 L or more','Less than 1.5 L'],['Sleep','sleep',v=>v>=7,'7 hours or more','Under 7 hours'],['Mood','mood',v=>v>=4,'Good mood','Lower mood']];
-  let h='<h2>What goes with good sessions</h2><p class="mute small">Patterns from your own log, not rules.</p>',any=false;
+  const tests=[['Water','water',v=>v>=1.5,'1.5 L or more','Less than 1.5 L'],['Sleep','sleep',v=>v>=7,'7 hours or more','Under 7 hours'],['Food','ate',v=>v==='yes','Ate well','So-so or not'],['Mood','mood',v=>v>=4,'Good mood','Lower mood']];
+  let h='<p class="mute small">Patterns from your own log, not rules.</p>',any=false,ready=false;const found=[];
   tests.forEach(([nm,k,yes,ly,ln])=>{const on=rows.filter(r=>r[k]!=null),A=on.filter(r=>yes(r[k])),B=on.filter(r=>!yes(r[k]));if(!on.length)return;any=true;
-    const need=[[A,ly],[B,ln]].filter(([a])=>a.length<NEED).map(([a,l])=>`${NEED-a.length} more with “${low(l)}”`);
-    const line=(key,word,gap)=>{const a=avg(A,key),b=avg(B,key);if(a==null||b==null)return key==='fun'?`Rate the fun of at least ${NEED} sessions on each side to compare it.`:'';const d=a-b;return Math.abs(d)<gap(a,b)?`${word}: about the same.`:`${word}: ${d>0?'higher':'lower'} with “${low(ly)}”.`};
+    if(A.length>=NEED&&B.length>=NEED)ready=true;const need=[[A,ly],[B,ln]].filter(([a])=>a.length<NEED).map(([a,l])=>`${NEED-a.length} more with “${low(l)}”`);
+    const line=(key,word,gap)=>{const a=avg(A,key),b=avg(B,key);if(a==null||b==null)return key==='fun'?`Rate the fun of at least ${NEED} sessions on each side to compare it.`:'';const d=a-b;if(Math.abs(d)>=gap(a,b))found.push(`${key==='fun'?(d>0?'More fun':'Less fun'):(d>0?'More sends':'Fewer sends')} with “${low(ly)}”.`);return Math.abs(d)<gap(a,b)?`${word}: about the same.`:`${word}: ${d>0?'higher':'lower'} with “${low(ly)}”.`};
     const side=(a,l)=>`<div><span class="small">${l}</span>${need.length?'':`<b>${avg(a,'sends').toFixed(1)} sends</b>${avg(a,'fun')==null?'':`<span class="small">fun ${avg(a,'fun').toFixed(1)} of 5</span><br>`}`}<span class="mute small">${plural(a.length,'session')}</span></div>`;
     h+=`<div class="card"><h3>${nm}</h3><div class="cmp">${side(A,ly)}${side(B,ln)}</div><p class="small">${need.length?`To compare, log ${need.join(' and ')}.`:`${line('sends','Sends',(a,b)=>Math.max(.5,Math.max(a,b)*.15))} ${line('fun','Fun',()=>.4)}`}</p></div>`});
-  if(!any)h+='<div class="empty card">Log water, sleep or mood on a few climbing days and your patterns will show up here.</div>';return h}
+  if(!any)h+='<div class="empty card">Log water, sleep or mood on a few climbing days and your patterns will show up here.</div>';return[found[0]||(ready?'About the same so far.':'Needs a few more sessions to compare.'),h]}
 
 /* ---------- settings ---------- */
-views.settings=()=>header('Settings','Everything stays on this phone.')+`<main>
-  <h2>Grade colours</h2><p class="mute small">Easiest at the top. Rename, recolour and reorder to match your gym.</p>
-  <div class="card">${S.grades.map((g,i)=>`<div class="row" style="flex-wrap:nowrap;margin:8px 0"><input type="color" value="${esc(g.color)}" data-gc="${i}" aria-label="Colour of ${esc(g.name)}" style="flex:0 0 52px;padding:4px;height:46px"><input value="${esc(g.name)}" data-gn="${i}" aria-label="Grade name" style="flex:1"><button data-up="${i}" aria-label="Move up" style="flex:0 0 46px;padding:0" ${i?'':'disabled'}>↑</button><button data-dn="${i}" aria-label="Move down" style="flex:0 0 46px;padding:0" ${i<S.grades.length-1?'':'disabled'}>↓</button><button data-rm="${i}" aria-label="Remove" style="flex:0 0 46px;padding:0">✕</button></div>`).join('')}
-  <button class="ghost" id="addG" style="width:100%;margin-top:6px">Add a grade</button></div>
+function gradeSheet(i){const g=S.grades[i],isNew=!g,n=S.grades.length+(isNew?1:0),d={name:g?g.name:'',color:g?g.color:'#8a5cff',at:isNew?n-1:i},used=g&&(S.climbs.some(c=>c.grade===g.id)||S.routes.some(r=>r.grade===g.id));
+  sheet('',el=>{const grab=()=>{d.name=$('#gName',el).value;d.color=$('#gCol',el).value},draw=()=>{el.innerHTML=`<div class="grab"></div><h2>${isNew?'Add a grade':'Edit grade'}</h2>
+    <label for="gName">Name</label><input id="gName" value="${esc(d.name)}" placeholder="e.g. Orange"><label for="gCol">Colour</label><input type="color" id="gCol" value="${esc(d.color)}" style="padding:4px;height:52px">
+    <label>Place, 1 is the easiest</label><div class="stepper"><button data-pl="-1" aria-label="Move easier" ${d.at?'':'disabled'}>−</button><output>${d.at+1}</output><button data-pl="1" aria-label="Move harder" ${d.at<n-1?'':'disabled'}>+</button><span class="mute">of ${n}</span></div>
+    ${isNew?'':used?`<p class="mute small" style="margin-top:18px">${esc(g.name)} is used in your log, so it can’t be removed.</p>`:n>2?'<button class="danger" data-rm style="width:100%;margin-top:20px">Remove this grade</button>':''}
+    <div class="actions"><button class="ghost" data-x>Cancel</button><button class="primary" data-ok>Save</button></div>`;
+    $$('[data-pl]',el).forEach(b=>b.onclick=()=>{grab();d.at=clamp(d.at+ +b.dataset.pl,0,n-1);const w=b.dataset.pl;draw();const q=$(`[data-pl="${w}"]`,el);q.disabled||q.focus({preventScroll:true})});
+    const rm=$('[data-rm]',el);if(rm)rm.onclick=async()=>{if(await ask(`Remove ${g.name}?`,'Remove')){S.grades=S.grades.filter(x=>x!==g);save();render()}};
+    $('[data-x]',el).onclick=leaveSheet;$('[data-ok]',el).onclick=()=>{grab();const z=g||{id:uid()};z.name=d.name.trim()||g?.name||'New grade';z.color=d.color;S.grades=S.grades.filter(x=>x!==z);S.grades.splice(d.at,0,z);save();closeSheet();render()}};
+    draw();return()=>{grab();return JSON.stringify(d)}})}
+
+views.settings=()=>mini('Settings','Everything stays on this phone.')+`<main>
+  <h2>Grade colours</h2><p class="mute small">Easiest at the top. Drag the lines to reorder, tap a grade to change it.</p>
+  <div class="grs" id="grs">${S.grades.map((g,i)=>`<div class="grow"><button class="grip" data-grip="${i}" aria-label="Move ${esc(g.name)}, ${i+1} of ${S.grades.length}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.500 8.400c5-.9 10 .5 15-.3M4.300 15.800c5.200.7 10.300-.6 15.300.1"/></svg></button><button class="ged" data-ge="${i}" aria-label="Edit ${esc(g.name)}">${gHold(g)}<span>${esc(g.name)}</span>${chev}</button></div>`).join('')}</div>
+  <button class="ghost" id="addG" style="width:100%;margin-top:14px">Add a grade</button>
 
   <h2>Water</h2><div class="card"><label for="glass" style="margin-top:0">One glass is (ml)</label><input type="number" inputmode="numeric" id="glass" min="50" max="1500" step="50" value="${S.glass}"></div>
   <h2>Backup</h2><div class="card"><p class="small">Your data lives only in this app on this phone. Save a backup now and then, for example to Files or iCloud Drive.</p>
   <div class="row"><button class="dark" id="bDown">Save backup file</button><button id="bCopy">Copy backup</button></div>
   <label class="btn ghost" for="bIn" style="width:100%;margin-top:10px;border:2px solid var(--line)">Restore from a backup file</label><input type="file" id="bIn" accept=".json,application/json" hidden>
   </div>
-  <h2>Screen fit</h2><div class="card"><p class="small" style="margin-top:0">If the menu doesn't sit at the very bottom of your screen, try these and keep the one that fits.</p>
+  <details class="sec" data-sec="adv" ${openSec.has('adv')?'open':''}><summary><div><h2>Advanced</h2></div>${chev}</summary><h3>Screen fit</h3><div><p class="small" style="margin-top:0">If the menu doesn't sit at the very bottom of your screen, try these and keep the one that fits.</p>
   <div class="seg">${Object.entries(FITS).map(([k,v])=>`<button data-fit="${k}" class="${getFit()===k?'on':''}">${v}</button>`).join('')}</div>
-  <details style="margin-top:8px"><summary>Screen details</summary><pre id="diag" class="small" style="white-space:pre-wrap;margin:0"></pre></details></div>
+  <details style="margin-top:8px"><summary>Screen details</summary><pre id="diag" class="small" style="white-space:pre-wrap;margin:0"></pre></details></div></details>
   <div class="row" style="margin-top:20px"><button class="danger" id="wipe">Erase everything</button></div>
   <div style="display:flex;justify-content:center;margin:28px 0 0">${logoMark('setlogo')}</div><p class="mute small" style="margin:8px 0 24px;text-align:center">Boulder diary · version 28 · stored on this device · ${plural(S.climbs.length,'climb')}, ${plural(S.routes.length,'route')}</p></main>`;
 views.settings.mount=()=>{
-  $$('[data-gn]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gn].name=e.value.trim()||'Grade';save()});
-  $$('[data-gc]').forEach(e=>e.onchange=()=>{S.grades[+e.dataset.gc].color=e.value;save()});
-  const mv=(i,d)=>{const g=S.grades;[g[i],g[i+d]]=[g[i+d],g[i]];save();render()};
-  $$('[data-up]').forEach(b=>b.onclick=()=>mv(+b.dataset.up,-1));$$('[data-dn]').forEach(b=>b.onclick=()=>mv(+b.dataset.dn,1));
-  $$('[data-rm]').forEach(b=>b.onclick=async()=>{const g=S.grades[+b.dataset.rm],used=S.climbs.some(c=>c.grade===g.id)||S.routes.some(r=>r.grade===g.id);
-    if(S.grades.length<2)return;if(used){toast(`${g.name} is used in your log, so it stays. You can rename it.`);return}if(await ask(`Remove ${g.name}?`,'Remove')){S.grades=S.grades.filter(x=>x!==g);save();render()}});
-  $('#addG').onclick=()=>{S.grades.push({id:uid(),name:'New grade',color:'#8a5cff'});save();render()};
+  const mv=(i,j)=>{const g=S.grades.splice(i,1)[0];S.grades.splice(j,0,g);save();render()},box=$('#grs'),rows=$$('.grow',box);
+  $$('[data-ge]').forEach(b=>b.onclick=()=>gradeSheet(+b.dataset.ge));$('#addG').onclick=()=>gradeSheet(-1);
+  $$('[data-grip]').forEach((b,i)=>{b.onkeydown=e=>{const j=i+(e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0);if(j===i||j<0||j>=rows.length)return;e.preventDefault();mv(i,j);$$('[data-grip]')[j].focus()};
+    b.onpointerdown=e=>{if(e.button)return;e.preventDefault();b.setPointerCapture(e.pointerId);const row=rows[i],h=row.offsetHeight,y0=e.clientY;let j=i;box.classList.add('go');row.classList.add('drag');
+      b.onpointermove=m=>{const dy=clamp(m.clientY-y0,-i*h,(rows.length-1-i)*h);j=clamp(i+Math.round(dy/h),0,rows.length-1);row.style.transform=`translateY(${dy}px)`;rows.forEach((r,k)=>{if(r!==row)r.style.transform=k>i&&k<=j?`translateY(${-h}px)`:k<i&&k>=j?`translateY(${h}px)`:''})};
+      const end=ok=>{b.onpointermove=b.onpointerup=b.onpointercancel=null;box.classList.remove('go');row.classList.remove('drag');rows.forEach(r=>r.style.transform='');if(ok&&j!==i)mv(i,j)};b.onpointerup=()=>end(true);b.onpointercancel=()=>end(false)}});
   $('#glass').onchange=e=>{S.glass=Math.max(50,+e.target.value||250);save()};
   const dump=async()=>{const photos={};for(const r of S.routes){const u=await DB.get('photo:'+r.id);if(u)photos[r.id]=u}return JSON.stringify({app:'boulder-diary',saved:new Date().toISOString(),state:S,photos})};
   $('#bDown').onclick=async()=>{try{const b=new Blob([await dump()],{type:'application/json'}),f=new File([b],`boulder-backup-${todayS()}.json`,{type:'application/json'});
