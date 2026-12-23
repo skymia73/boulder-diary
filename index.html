@@ -665,9 +665,9 @@ async function shareCanvas(s){
   /* headline, shrunk or wrapped so it never climbs onto the crag */
   T(dateTxt,18,80,500,11,p.mute);let hs=32;x.font=F(900,hs);while(x.measureText(head).width>168&&hs>18){hs--;x.font=F(900,hs)}T(head,18,111,900,hs,p.ink);
   x.font=F(500,13);const fits=x.measureText(sub).width<=158,ls=[''];if(fits)ls[0]=sub;else sub.split(' ').forEach(w=>{const l=ls[ls.length-1],n=l?l+' '+w:w;if(l&&(x.measureText(n).width>148||/[.:]$/.test(l)))ls.push(w);else ls[ls.length-1]=n});ls.slice(0,2).forEach((l,i)=>T(l,18,132+i*16,500,13,p.ink,'left',150));
-  /* one rock layer per grade, easiest on top, thicker with more tops; a grade that is only a project is outlined */
+  /* one rock layer per grade, hardest on top like in the month picture, thicker with more tops; a grade that is only a project is outlined */
   const by={};cl.forEach(c=>{by[c.grade]=by[c.grade]||{t:0,p:0};c.sent?by[c.grade].t++:by[c.grade].p++});
-  const rows=Object.keys(by).sort((a,b)=>gi(a)-gi(b)).slice(-8),raw=rows.map(id=>by[id].t?24+10*Math.min(by[id].t-1,4):22),sum=raw.reduce((a,b)=>a+b,0)||1,low=13.5,fit=Math.max(0,130-low*rows.length)/sum;
+  const rows=Object.keys(by).sort((a,b)=>gi(b)-gi(a)).slice(0,8),raw=rows.map(id=>by[id].t?24+10*Math.min(by[id].t-1,4):22),sum=raw.reduce((a,b)=>a+b,0)||1,low=13.5,fit=Math.max(0,130-low*rows.length)/sum;
   /* straight-edged rock like the crag; the layers are the chart, so their words stay small. All names share one size and one left edge, all counts one size and one right edge, each centred on the lit part of its layer */
   const XS=[-10,40,96,150,204,280],wave=(y,i)=>XS.map((a,k)=>[a,y+Math.sin(k*2.1+i*1.7)*2.6]),edge=a=>'M'+a.map(q=>q.join(' ')).join('L'),hs2=raw.map(v=>Math.min(low+v*fit,58)),fs=clamp(Math.min(...hs2)*.44,8.5,10.5),ns=Math.max(7.5,fs*.86);
   const cap=(w,px)=>{x.font=F(w,px);return x.measureText('H').actualBoundingBoxAscent};let y=Y0;
@@ -677,8 +677,8 @@ async function shareCanvas(s){
     x.font=F(600,fs);const nw=Math.min(x.measureText(g.name).width,140),b=ml+cap(600,fs)/2;T(g.name,18,b,600,fs,ink,'left',140);
     const note=firsts.includes(id)?'first ever':!r.t?(r.p>1?`${r.p} projects`:'still a project'):r.p?`+${plural(r.p,'project')}`:'';if(note)T(note,18+nw+8,b,500,ns,!r.t?p.mute:ink);
     if(r.t)T('×'+r.t,252,mr+cap(600,fs)/2,600,fs,ink,'right');y+=h});
-  /* pencil lines between the layers; under a project the line is dashed, it is not climbed yet */
-y=Y0;path(rows.length?edge(wave(y,0)):'',0,p.ln,1.4);rows.forEach((id,i)=>{y+=hs2[i];const t=by[id].t;path(edge(wave(y,i+1)),0,t?p.ln:hex(G(id).color),t?.9:1.6,t?0:[6,5])});
+  /* pencil lines between the layers; over a project the line is dashed, it is not climbed yet */
+y=Y0;rows.forEach((id,i)=>{const t=by[id].t;path(edge(wave(y,i)),0,t?p.ln:hex(G(id).color),!t?1.6:i?.9:1.4,t?0:[6,5]);y+=hs2[i]});if(rows.length)path(edge(wave(y,rows.length)),0,p.ln,.9);
   /* bedrock: the three main numbers */
   const bt=rows.length?y+16:Y0,bw=[[-10,bt+2],[40,bt-4],[96,bt+4],[150,bt-5],[204,bt+3],[280,bt-4]];path(shape([...bw,[280,500],[-10,500]]),p.shade);path(shape([[150,bt-5],[204,bt+3],[280,bt-4],[280,500],[176,500],[196,410]]),p.deep);path(shape([[-10,bt+2],[40,bt-4],[96,bt+4],[62,384],[-10,410]]),p.rock);path(edge(bw),0,p.ln,1.4);
   const kp=[['time',fmtDur(dur),'session duration'],['tries',String(tries),tries===1?'try':'tries'],['flash',String(flashes),flashes===1?'flash':'flashes']];figures(kp,Math.min(371,bt+(424-bt)*.5));
