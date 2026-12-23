@@ -145,6 +145,11 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .dock .rack button{background:none;flex-direction:column;gap:1px;padding:2px 0;min-height:74px;font-size:14px;font-weight:600;border-radius:12px;touch-action:manipulation}.dock .rack svg{width:48px;height:48px}.dock .rack span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dock .rack button:active svg{transform:scale(.9)}
 .dock .res{display:grid;grid-template-columns:52px 1fr 1fr 1fr;gap:8px;max-width:720px;margin:auto}.dock .res button{flex-direction:column;gap:3px;min-height:74px;padding:4px;font-weight:700;font-size:18px;line-height:1.1;touch-action:manipulation}.dock .res small{font-weight:500;font-size:14px}
 .dock .res.r3{grid-template-columns:repeat(3,1fr)}.dock .dh{gap:8px}.dock .dh span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dock .dh button{flex:none}#det .dock{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+#det .climb{scroll-margin-bottom:120px}
+.dtop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.dtop button{flex:none;margin-top:12px}
+.dellink{display:block;background:none;color:var(--danger);padding:0 2px;margin:18px 0 0;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.fig b.mid{font-size:24px;line-height:35px;display:flex;align-items:center;gap:6px}.fig b.mid i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}button.small{font-size:14px;padding:8px}
+.nag{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin:4px 0}.nag p{flex:1 0 100%;margin:0}.nag button{background:none;padding:0 2px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .pact{display:flex;gap:10px;padding:0 0 12px 46px}.pact button{flex:1}
 .wbtn{background:none;padding:0;width:52px;flex:none;align-self:flex-end;position:relative}.wbtn .bottle{width:34px;height:62px}.wbtn b{position:absolute;right:0;bottom:-2px;min-width:20px;height:20px;border-radius:46% 54% 58% 42%/54% 44% 56% 46%;background:var(--ink);color:var(--bg);font-size:12px;line-height:20px;font-weight:600;text-align:center}.live .ghost{padding:10px 12px}@media(max-width:389px){.live{gap:8px}.live .timer{font-size:40px!important}}.live .timer{font-size:44px}
 .logged .q{display:flex;align-items:center;gap:8px;margin:8px 8px 4px 0}.logged .q span{flex:1}.logged .q button{padding:0 16px}.logged .q .y{color:var(--ink)}.logged{position:relative;flex:none;width:calc(100% - 24px);max-width:480px;margin:4px auto 8px;z-index:22;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 8px 4px 16px;font-weight:600;line-height:1.3}.logged .r{display:flex;align-items:center;gap:2px}.logged button{background:none;color:inherit;padding:0 10px}.logged .r u{margin-left:auto;text-decoration:none}.logged .sq{font-size:22px;width:44px;padding:0}.logged .tx{text-decoration:underline;text-underline-offset:3px}
@@ -421,9 +426,14 @@ views.today=()=>{const t=todayS(),a=activeSession(),wk=weekStart(t);
       <p class="mute" style="margin:0 0 8px">${plural(cl.filter(c=>c.sent).length,'send')} · ${plural(cl.length,'route')} tried</p>
       ${cl.length?`<div>${cl.slice().reverse().map(climbRow).join('')}</div>`:''}`}
   else{const f=forgotten();if(f)h+=`<div class="card"><h3>Your session from ${esc(dayName(f.date))} is still open</h3><label for="fEnd">When did you finish?</label><div class="row" style="flex-wrap:nowrap"><input type="time" id="fEnd" value="${esc(lastTime(f))}"><button class="primary" id="fSave">Save</button></div><p class="mute small">${esc(lastNote(f))}</p></div>`;
-    h+=`<div class="card"><h3>Ready to climb?</h3><p class="mute">Start a session when you arrive at the gym. It keeps the time for you.</p>
+    const z=mtSess();
+    if(z){const cl=sessClimbs(z.id).filter(c=>c.sent),hard=cl.reduce((m,c)=>!m||gi(c.grade)>gi(m.grade)?c:m,null),hg=hard&&G(hard.grade);
+      h+=`<div class="card" id="doneCard"><h3>${z.date===t?'Today’s session':'Your last session'}</h3><div class="figs" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="fig"><b>${cl.length}</b><span>${cl.length===1?'send':'sends'}</span></div><div class="fig"><b class="mid">${fmtDur(mins(z.start,z.end))}</b><span>duration</span></div><div class="fig"><b class="mid">${hg?`${dot(hg.color)}<i>${esc(hg.name)}</i>`:'–'}</b><span>hardest</span></div></div>
+      <button class="primary" id="doneShare" style="width:100%;min-height:52px">Share</button><div class="row" style="margin-top:10px"><button class="ghost small" id="startBtn">Start another session</button><button class="ghost small" id="pastBtn">Add an earlier session</button></div></div>`}
+    else h+=`<div class="card"><h3>Ready to climb?</h3><p class="mute">Start a session when you arrive at the gym. It keeps the time for you.</p>
       <div class="row" style="margin-top:14px"><button class="primary big" id="startBtn">Start session</button></div>
-      <div class="row" style="margin-top:10px"><button class="ghost" id="pastBtn">Add an earlier session</button></div></div>`}
+      <div class="row" style="margin-top:10px"><button class="ghost" id="pastBtn">Add an earlier session</button></div></div>`;
+    const due=backupDue();if(due)h+=`<div class="nag"><p class="mute small">${esc(due)}</p><button id="nagSave">Save a backup</button><button id="nagHush">Not now</button></div>`}
   if(a)return h+'</main>';
   h+=`<div class="figs" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="fig"><b>${wkS.length}</b><span>sessions this week</span></div><div class="fig"><b>${sends}</b><span>sends this week</span></div>
       <div class="fig"><b>${streak}</b><span>${streak===1?'week':'weeks'} in a row</span>${streak?'<em>a missed week won’t break it</em>':''}</div></div>`;
@@ -435,7 +445,8 @@ views.today=()=>{const t=todayS(),a=activeSession(),wk=weekStart(t);
 views.today.mount=()=>{const t=todayS(),a=activeSession();mountain();
   if(a){const tick=()=>{const el=$('#timer');if(!el)return;const s0=a.startTs||pd(a.date).getTime()+mins('00:00',a.start)*6e4;const m=Math.max(0,Math.floor((Date.now()-s0)/1000));el.textContent=`${Math.floor(m/3600)}:${pad(Math.floor(m/60)%60)}`+(m<3600?`:${pad(m%60)}`:'')};tick();ticker=setInterval(tick,1000);
     $('#endBtn').onclick=()=>endSheet(a);bindRows($('#app'));$('#wAdd').onclick=()=>addGlass(a.date);fillBottle(a.date,(S.days[a.date]||{}).water||0);return}
-  else{$('#startBtn').onclick=()=>{const n=new Date();S.sessions.push({id:uid(),date:todayS(),start:hm(n),startTs:n.getTime(),end:null,fun:null,note:''});save();render();toast('Session started.')};$('#pastBtn').onclick=()=>sessionSheet(null);
+  else{$('#startBtn').onclick=()=>{const n=new Date();S.sessions.push({id:uid(),date:todayS(),start:hm(n),startTs:n.getTime(),end:null,fun:null,note:''});save();render();toast('Session started.')};$('#pastBtn').onclick=()=>sessionSheet(null);const ds=$('#doneShare');if(ds)ds.onclick=()=>{const z=mtSess();shareSheet(z,sessionLine(z))};
+    const nb=$('#nagSave');if(nb){nb.onclick=saveBackup;$('#nagHush').onclick=()=>{S.backupHush=Date.now()+7*864e5;save();render()}}
     const f=forgotten();if(f)$('#fSave').onclick=()=>{const v=$('#fEnd').value;if(!v){toast('Pick the time you finished.');return}if(mins(f.start,v)>16*60){toast(`That is before it started at ${f.start}.`);return}f.end=v;save();render();toast('Session closed.')}}
   const w=dd=>{const d=S.days[t]=S.days[t]||{};d.water=Math.max(0,(d.water||0)+dd);save();render()};$('#wPlus').onclick=()=>w(1);$('#wMinus').onclick=()=>w(-1);$('#dayBtn').onclick=()=>daySheet(t);fillBottle(t,(S.days[t]||{}).water||0)};
 
@@ -548,7 +559,8 @@ function climbSheet(c,opts={}){const isNew=!c.id;const d={grade:c.grade||opts.gr
     <label>Extra</label><button class="${d.love?'on':'ghost'}" data-love style="width:100%">${d.love?'Loved this one':'Mark as a favourite move'}</button>
     <details ${d.tagsOpen||d.hts.length||d.sts.length?'open':''} id="cTags"><summary>Hold types and route style (optional)</summary><label>Holds on this route</label>${tagPick('th',HOLDS,d.hts)}<label>Route style</label>${tagPick('ts',STYLES,d.sts)}</details>
     <label for="cNote">Note</label><textarea id="cNote" placeholder="Beta, what clicked, how it felt">${esc(d.note)}</textarea>
-    <div class="actions">${isNew?'<button class="ghost" data-x>Cancel</button>':'<button class="danger" data-del>Delete</button>'}<button class="primary" data-ok>Save</button></div>`;
+    ${isNew?'':'<button class="dellink" data-del>Delete this climb</button>'}
+    <div class="actions"><button class="ghost" data-x>Cancel</button><button class="primary" data-ok>Save</button></div>`;
     $$('[data-g]',el).forEach(b=>b.onclick=()=>{d.grade=b.dataset.g;const r=S.routes.find(z=>z.id===d.rid);if(r&&r.grade!==d.grade)d.rid='';draw(el)});
     $$('[data-ur]',el).forEach(b=>b.onclick=()=>{d.useR=b.dataset.ur==='1';if(!d.useR)d.rid='';draw(el)});
     $$('[data-rf]',el).forEach(b=>b.onclick=()=>{d.rf=b.dataset.rf;draw(el)});
@@ -560,23 +572,28 @@ function climbSheet(c,opts={}){const isNew=!c.id;const d={grade:c.grade||opts.gr
     $('[data-love]',el).onclick=()=>{d.love=!d.love;draw(el)};
     const det=$('#cTags',el);det.ontoggle=()=>d.tagsOpen=det.open;
     $$('[data-th]',el).forEach(b=>b.onclick=()=>{toggle(d.hts,b.dataset.th);b.classList.toggle('on')});$$('[data-ts]',el).forEach(b=>b.onclick=()=>{toggle(d.sts,b.dataset.ts);b.classList.toggle('on')});$('#cNote',el).oninput=e=>d.note=e.target.value;
-    const x=$('[data-x]',el);if(x)x.onclick=leaveSheet;
+    $('[data-x]',el).onclick=leaveSheet;
     const del=$('[data-del]',el);if(del)del.onclick=async()=>{if(await ask('Delete this climb?','Delete')){S.climbs=S.climbs.filter(z=>z.id!==c.id);save();render()}};
     $('[data-ok]',el).onclick=()=>{lastGrade=d.grade;
       if(isNew){closeSheet();addClimb(d,opts)}
       else{const old={...c};Object.assign(c,d);delete c.tagsOpen;delete c.useR;delete c.rf;closeSheet();if(!old.sent&&c.sent)sentNow(c,old);else{save();render();toast('Saved')}}}};
   sheet('',el=>{draw(el);return()=>JSON.stringify([d.grade,d.sent,d.att,d.feel,d.love,d.rid,d.note,[...d.hts].sort(),[...d.sts].sort()])})}
 
-function endSheet(s){const d={fun:s.fun||null,end:hm(new Date()),note:s.note||''};
+function endSheet(s){openSec.delete('slp');const dy=S.days[s.date]||{},d={fun:s.fun||null,end:hm(new Date()),note:s.note||'',sleep:String(dy.sleep??''),mood:dy.mood||null},grab=el=>{d.end=$('#eEnd',el).value;d.note=$('#eNote',el).value;d.sleep=$('#eSleep',el).value};
   sheet('',el=>{const draw=()=>{const cl=sessClimbs(s.id);el.innerHTML=`<div class="grab"></div><h2>Finish session</h2><p class="mute">${plural(cl.filter(c=>c.sent).length,'send')} from ${plural(cl.length,'route')}. How fun was it?</p>
     <div class="moods" style="margin-top:12px">${FUN.map((f,i)=>`<button data-fun="${i+1}" class="${d.fun===i+1?'on':''}">${face(FUNF[i])}${f}</button>`).join('')}</div>
     <label for="eEnd">Ended at</label><input type="time" id="eEnd" value="${esc(d.end)}">
     <label for="eNote">Anything to remember?</label><textarea id="eNote" placeholder="What went well today">${esc(d.note)}</textarea>
+    <details class="sec" data-sec="slp" ${openSec.has('slp')?'open':''}><summary><div><h2>Sleep and mood</h2><p class="mute small">${[d.sleep?`${esc(d.sleep)}h sleep`:'',d.mood?`mood ${MOODS[d.mood-1].toLowerCase()}`:''].filter(Boolean).join(' · ')||'Optional.'}</p></div>${chev}</summary>
+    <label for="eSleep">Sleep last night (hours)</label><input type="number" inputmode="decimal" step="0.5" min="0" max="16" id="eSleep" value="${esc(d.sleep)}">
+    <label>Mood</label><div class="moods">${MOODS.map((m,i)=>`<button data-m="${i+1}" class="${d.mood===i+1?'on':''}">${face(MOODF[i])}${m}</button>`).join('')}</div></details>
     <div class="actions"><button class="ghost" data-x>Not yet</button><button class="primary" data-ok>Finish session</button></div>`;
-    $$('[data-fun]',el).forEach(b=>b.onclick=()=>{d.fun=+b.dataset.fun;d.end=$('#eEnd',el).value;d.note=$('#eNote',el).value;draw()});
+    $$('[data-fun]',el).forEach(b=>b.onclick=()=>{grab(el);d.fun=+b.dataset.fun;draw()});$$('[data-m]',el).forEach(b=>b.onclick=()=>{grab(el);d.mood=d.mood===+b.dataset.m?null:+b.dataset.m;draw()});
     $('[data-x]',el).onclick=leaveSheet;
-    $('[data-ok]',el).onclick=()=>{s.end=$('#eEnd',el).value||hm(new Date());s.note=$('#eNote',el).value;s.fun=d.fun;save();closeSheet();render();
-      dropCard();const pic=sharePic(s);plantFlag().then(()=>shareSheet(s,sessionLine(s),pic))}};draw();return()=>JSON.stringify([d.fun,$('#eEnd',el).value,$('#eNote',el).value])})}
+    $('[data-ok]',el).onclick=()=>{grab(el);s.end=d.end||hm(new Date());s.note=d.note;s.fun=d.fun;
+      /* a blank here never wipes what the day already holds */
+      if(d.sleep!==''||d.mood){const q=S.days[s.date]=S.days[s.date]||{};if(d.sleep!=='')q.sleep=+d.sleep;if(d.mood)q.mood=d.mood}save();closeSheet();render();
+      dropCard();const pic=sharePic(s);plantFlag().then(()=>shareSheet(s,sessionLine(s),pic))}};draw();return()=>{grab(el);return JSON.stringify([d.fun,d.end,d.note,d.sleep,d.mood])}})}
 
 function sessionSheet(s){const isNew=!s;const d=s?{...s}:{date:todayS(),start:'18:00',end:'20:00',fun:null,note:''};
   sheet('',el=>{const grab=()=>{d.date=$('#sDate',el).value||todayS();d.start=$('#sStart',el).value;d.end=$('#sEnd',el).value;d.note=$('#sNote',el).value};
@@ -585,9 +602,10 @@ function sessionSheet(s){const isNew=!s;const d=s?{...s}:{date:todayS(),start:'1
     <div class="grid2"><div><label for="sStart">From</label><input type="time" id="sStart" value="${esc(d.start||'')}"></div><div><label for="sEnd">Until</label><input type="time" id="sEnd" value="${esc(d.end||'')}"></div></div>
     <label>How fun was it?</label><div class="moods">${FUN.map((f,i)=>`<button data-fun="${i+1}" class="${d.fun===i+1?'on':''}">${face(FUNF[i])}${f}</button>`).join('')}</div>
     <label for="sNote">Note</label><textarea id="sNote">${esc(d.note||'')}</textarea>
-    <div class="actions">${isNew?'<button class="ghost" data-x>Cancel</button>':'<button class="danger" data-del>Delete</button>'}<button class="primary" data-ok>Save</button></div>`;
+    ${isNew?'':'<button class="dellink" data-del>Delete this session</button>'}
+    <div class="actions"><button class="ghost" data-x>Cancel</button><button class="primary" data-ok>Save</button></div>`;
     $$('[data-fun]',el).forEach(b=>b.onclick=()=>{grab();d.fun=+b.dataset.fun;draw()});
-    const x=$('[data-x]',el);if(x)x.onclick=leaveSheet;
+    $('[data-x]',el).onclick=leaveSheet;
     const del=$('[data-del]',el);if(del)del.onclick=async()=>{if(await ask(`Delete this session and its ${plural(sessClimbs(s.id).length,'climb')}?`,'Delete')){S.sessions=S.sessions.filter(z=>z.id!==s.id);S.climbs=S.climbs.filter(c=>c.sid!==s.id);save();render()}};
     $('[data-ok]',el).onclick=()=>{grab();if(isNew){const n={id:uid(),...d,end:d.end||null};if(!n.end&&n.date!==todayS())n.end=n.start;S.sessions.push(n);save();closeSheet();openSession(n.id);toast('Session added. Tap a grade to add climbs.')}
       else{Object.assign(s,d);S.climbs.forEach(c=>{if(c.sid===s.id)c.date=d.date});save();closeSheet();render();toast('Saved')}}};draw();return()=>{grab();return JSON.stringify([d.date,d.start,d.end||'',d.fun,d.note])}})}
@@ -610,7 +628,7 @@ function daySheet(date){openSec.delete('meals');const d=JSON.parse(JSON.stringif
 
 /* ---- pencil: draws the hand-made shape behind every button, bar, number and card ---- */
 const pencil=(()=>{
-  const SEL='button:not(.stop):not(.climb),.btn,.card,.sess,.guess,.fig,.seg,.track i,.toast,.logged',NOT='.wbtn,.rack *,.dh *,.swatches *,.logged .r *,.grow *';
+  const SEL='button:not(.stop):not(.climb),.btn,.card,.sess,.guess,.fig,.seg,.track i,.toast,.logged',NOT='.wbtn,.dellink,.nag *,.rack *,.dh *,.swatches *,.logged .r *,.grow *';
   const seeded=id=>{const r=rnd(id);for(let i=0;i<6;i++)r();return r},L=p=>'M'+p.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L')+'Z';
   const P=(d,fill,st,w,o)=>`<path d="${d}" fill="${fill||'none'}"${st?` stroke="${st}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`:''}${o?` opacity="${o}"`:''}/>`;
   const run=(r,a,b,c,d,amp,step)=>{const l=Math.hypot(c-a,d-b)||1,n=Math.max(2,Math.round(l/step)),nx=(b-d)/l,ny=(c-a)/l;return smooth(Array.from({length:n+1},(_,i)=>{const t=i/n,j=(r()-.5)*2*amp;return[a+(c-a)*t+nx*j,b+(d-b)*t+ny*j]}))};
@@ -807,17 +825,17 @@ function hideDet(){if(!$('#det').hidden){dockPick=null;dropCard()}const o=detSpr
 function showDet(src){const det=$('#det'),s=detSid&&S.sessions.find(z=>z.id===detSid);if(!s){hideDet();return}
   const keep=!src&&!det.hidden?$('.body',det)?.scrollTop||0:0,cl=sessClimbs(s.id),sent=cl.filter(c=>c.sent),dy=S.days[s.date]||{};if(detSpr){springs.delete(detSpr);detSpr=null}
   const day=[dy.water?`${(dy.water*S.glass/1000).toFixed(1)} L water`:'',dy.sleep?`${dy.sleep}h sleep`:'',dy.ate?`ate ${ATE[dy.ate].toLowerCase()}`:'',dy.mood?`mood ${MOODS[dy.mood-1].toLowerCase()}`:''].filter(Boolean).join(' · ');
-  det.hidden=false;det.style.clipPath='none';det.innerHTML=`<div class="body"><div><div class="dhold">${topHold(s)}</div></div><div><span class="dt">${esc(sessDay(s))}</span></div><div class="rest">
+  det.hidden=false;det.style.clipPath='none';det.innerHTML=`<div class="body"><div><div class="dhold">${topHold(s)}</div></div><div class="dtop"><span class="dt">${esc(sessDay(s))}</span>${s.end?'<button data-share>Share</button>':''}</div><div class="rest">
     <p class="mute">${esc(s.start||'')}${s.end?'–'+esc(s.end)+' · '+fmtDur(mins(s.start,s.end)):openWord(s).replace(',',' ·')}${s.fun?` · fun ${s.fun}/5 (${FUN[s.fun-1]})`:''}</p>
     <div class="figs" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="fig"><b>${sent.length}</b><span>${sent.length===1?'send':'sends'}</span></div><div class="fig"><b>${cl.length}</b><span>${cl.length===1?'route':'routes'} tried</span></div><div class="fig"><b>${sent.filter(c=>(c.att||1)===1).length}</b><span>flashed</span></div></div>
     ${day?`<p class="mute small">${day}</p>`:''}${s.note?`<p>${esc(s.note)}</p>`:''}<div style="margin-top:12px">${cl.map(climbRow).join('')}</div>
-    <div class="row" style="margin-top:10px"><button data-edit>Edit</button><button data-day>Day</button>${s.end?'<button data-share>Share</button>':''}</div></div></div><div class="dock"></div>`;if(src)dockPick=null;drawDock($('.dock',det),{sid:s.id});
+    <div class="row" style="margin-top:10px"><button data-edit>Edit</button><button data-day>Day</button></div></div></div><div class="dock"></div>`;if(src)dockPick=null;drawDock($('.dock',det),{sid:s.id});
   $('[data-edit]',det).onclick=()=>sessionSheet(s);$('[data-day]',det).onclick=()=>daySheet(s.date);const sh=$('[data-share]',det);if(sh)sh.onclick=()=>shareSheet(s);
   bindRows(det);
   $('.body',det).scrollTop=keep;if(!src||reduce){return}
-  const D=det.getBoundingClientRect(),hs=$('.hs',src),dh=$('.dhold',det),dt=$('.dt',det),rest=$('.rest',det),rel=(a,b)=>{const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();return[p.left-q.left,p.top-q.top,p.height/q.height]},h=rel(hs,dh),t=rel($('.ht',src),dt),v=hs.getBoundingClientRect(),cx=v.left+v.width/2-D.left,cy=v.top+v.height/2-D.top,R=Math.hypot(D.width,D.height);
+  const D=det.getBoundingClientRect(),hs=$('.hs',src),dh=$('.dhold',det),dt=$('.dt',det),rest=$('.rest',det),shb=$('.dtop button',det),rel=(a,b)=>{const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();return[p.left-q.left,p.top-q.top,p.height/q.height]},h=rel(hs,dh),t=rel($('.ht',src),dt),v=hs.getBoundingClientRect(),cx=v.left+v.width/2-D.left,cy=v.top+v.height/2-D.top,R=Math.hypot(D.width,D.height);
   hs.style.visibility='hidden';const mv=(e,r,p)=>{e.style.transform=`translate(${r[0]*(1-p)}px,${r[1]*(1-p)}px) scale(${lerp(r[2],1,p)})`};
-  const sp=new Spring(0,p=>{const q=clamp(p,0,1);det.style.clipPath=q>.995?'none':`circle(${lerp(31,R,q)}px at ${cx}px ${cy}px)`;mv(dh,h,p);mv(dt,t,p);rest.style.opacity=clamp(q*2.6-1.6,0,1);if(sp.closing&&q<.02&&detSpr===sp)hideDet()},190,25,.002);
+  const sp=new Spring(0,p=>{const q=clamp(p,0,1);det.style.clipPath=q>.995?'none':`circle(${lerp(31,R,q)}px at ${cx}px ${cy}px)`;mv(dh,h,p);mv(dt,t,p);rest.style.opacity=clamp(q*2.6-1.6,0,1);if(shb)shb.style.opacity=rest.style.opacity;if(sp.closing&&q<.02&&detSpr===sp)hideDet()},190,25,.002);
   sp.src=hs;detSpr=sp;sp.fn(0);sp.set(1)}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('.sheet-bg')&&!$('#det').hidden)$('[data-back]',$('#det')).click()});
 
@@ -1124,6 +1142,20 @@ function conditionsHtml(){const now=activeSession(),rows=S.sessions.filter(s=>s!
   if(!cards.length)h+='<div class="empty card">Log water, sleep or mood on a few climbing days and your patterns will show up here.</div>';
   const f=found[0];return[f?`${f.up?'More':f.k==='fun'?'Less':'Fewer'} ${f.k} with “${low(f.c.ly)}”.`:cmps.length?'No clear difference yet.':'Needs a few more sessions to compare.',h]}
 
+/* ---------- backup ---------- */
+const dump=async()=>{const photos={};for(const r of S.routes){const u=await DB.get('photo:'+r.id);if(u)photos[r.id]=u}return JSON.stringify({app:'boulder-diary',saved:new Date().toISOString(),state:S,photos})};
+/* only a backup that really left the app counts: a cancelled share throws before this */
+const backedUp=()=>{S.backup={at:Date.now(),n:S.sessions.length};delete S.backupHush;save();render()};
+async function saveBackup(){try{const b=new Blob([await dump()],{type:'application/json'}),f=new File([b],`boulder-backup-${todayS()}.json`,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Boulder diary backup'});
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.append(a);a.click();a.remove()}
+  backedUp();toast('Backup saved.')}catch(e){if(e.name!=='AbortError')toast('Saving a file is blocked here. Use Copy backup in Settings instead.')}}
+const backupOn=()=>S.backup?.at?fmtDate(ymd(new Date(S.backup.at))):'';
+/* a quiet line on Today after 10 sessions or 30 days without a backup */
+function backupDue(){const n=S.sessions.length,b=S.backup;if(!n||S.backupHush>Date.now())return'';
+  const since=b?.at||Math.min(...S.sessions.map(startMs),Date.now()),more=n-(b?.n||0);if(more<10&&Date.now()-since<30*864e5)return'';
+  return b?.at?`Your last backup was on ${backupOn()}.`:'Your diary has no backup yet. It lives only on this phone.'}
+
 /* ---------- settings ---------- */
 function gradeSheet(i){const g=S.grades[i],isNew=!g,n=S.grades.length+(isNew?1:0),d={name:g?g.name:'',color:g?g.color:'#8a5cff',at:isNew?n-1:i},used=g&&(S.climbs.some(c=>c.grade===g.id)||S.routes.some(r=>r.grade===g.id));
   sheet('',el=>{const grab=()=>{d.name=$('#gName',el).value;d.color=$('#gCol',el).value},draw=()=>{el.innerHTML=`<div class="grab"></div><h2>${isNew?'Add a grade':'Edit grade'}</h2>
@@ -1142,7 +1174,7 @@ views.settings=()=>mini('Settings','Everything stays on this phone.')+`<main>
   <button class="ghost" id="addG" style="width:100%;margin-top:14px">Add a grade</button>
 
   <h2>Water</h2><div class="card"><label for="glass" style="margin-top:0">One glass is (ml)</label><input type="number" inputmode="numeric" id="glass" min="50" max="1500" step="50" value="${S.glass}"></div>
-  <h2>Backup</h2><div class="card"><p class="small">Your data lives only in this app on this phone. Save a backup now and then, for example to Files or iCloud Drive.</p>
+  <h2>Backup</h2><div class="card"><p class="small">Your data lives only in this app on this phone. Save a backup now and then, for example to Files or iCloud Drive.</p><p class="small"><b>${S.backup?.at?`Last backup: ${esc(backupOn())}`:'No backup saved yet'}</b></p>
   <div class="row"><button class="dark" id="bDown">Save backup file</button><button id="bCopy">Copy backup</button></div>
   <label class="btn ghost" for="bIn" style="width:100%;margin-top:10px;border:2px solid var(--line)">Restore from a backup file</label><input type="file" id="bIn" accept=".json,application/json" hidden>
   </div>
@@ -1159,13 +1191,10 @@ views.settings.mount=()=>{
       b.onpointermove=m=>{const dy=clamp(m.clientY-y0,-i*h,(rows.length-1-i)*h);j=clamp(i+Math.round(dy/h),0,rows.length-1);row.style.transform=`translateY(${dy}px)`;rows.forEach((r,k)=>{if(r!==row)r.style.transform=k>i&&k<=j?`translateY(${-h}px)`:k<i&&k>=j?`translateY(${h}px)`:''})};
       const end=ok=>{b.onpointermove=b.onpointerup=b.onpointercancel=null;box.classList.remove('go');row.classList.remove('drag');rows.forEach(r=>r.style.transform='');if(ok&&j!==i)mv(i,j)};b.onpointerup=()=>end(true);b.onpointercancel=()=>end(false)}});
   $('#glass').onchange=e=>{S.glass=Math.max(50,+e.target.value||250);save()};
-  const dump=async()=>{const photos={};for(const r of S.routes){const u=await DB.get('photo:'+r.id);if(u)photos[r.id]=u}return JSON.stringify({app:'boulder-diary',saved:new Date().toISOString(),state:S,photos})};
-  $('#bDown').onclick=async()=>{try{const b=new Blob([await dump()],{type:'application/json'}),f=new File([b],`boulder-backup-${todayS()}.json`,{type:'application/json'});
-      if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Boulder diary backup'});return}
-      const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.append(a);a.click();a.remove()}catch(e){if(e.name!=='AbortError')toast('Saving a file is blocked here. Use Copy backup instead.')}};
-  $('#bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(await dump());toast('Backup copied. Paste it into a note to keep it.')}catch(e){toast('Copy was blocked.')}};
+  $('#bDown').onclick=saveBackup;
+  $('#bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(await dump());backedUp();toast('Backup copied. Paste it into a note to keep it.')}catch(e){toast('Copy was blocked.')}};
   $('#bIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='boulder-diary'||!j.state)throw 0;
-      if(!await ask('Replace everything in the app with this backup?','Restore'))return;S=dropCycle(Object.assign(fresh(),j.state));await save();for(const[k,v]of Object.entries(j.photos||{}))await DB.set('photo:'+k,v);render();toast('Backup restored')}catch(err){toast('That file is not a Boulder diary backup.')}};
+      if(!await ask('Replace everything in the app with this backup?','Restore'))return;S=dropCycle(Object.assign(fresh(),j.state));const at=Date.parse(j.saved);if(at)S.backup={at,n:S.sessions.length};await save();for(const[k,v]of Object.entries(j.photos||{}))await DB.set('photo:'+k,v);render();toast('Backup restored')}catch(err){toast('That file is not a Boulder diary backup.')}};
   $$('[data-fit]').forEach(b=>b.onclick=()=>{const prev=getFit(),f=b.dataset.fit,set=v=>{try{localStorage.setItem('bd-fit',v)}catch(e){}applyFit()};set(f);render();if(f==='auto'){toast('Screen fit: Standard');return}
     /* like a display setting: switch back after 12 s unless kept, in case the menu ends up off screen */
     const k=document.createElement('div');k.className='toast';k.style.bottom='calc(50% - 40px)';k.innerHTML='<div>Does the menu sit at the bottom now?</div><button class="primary" style="margin-top:10px;width:100%">Keep this</button>';$$('.toast').forEach(t=>t.remove());document.body.append(k);
